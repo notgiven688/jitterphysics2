@@ -23,7 +23,7 @@ description: A fast, lightweight 3D physics engine written entirely in C#. Explo
     <div class="demo-shell">
       <div class="jp-playground-heading"><span><span class="jp-dot"></span> THE PLAYGROUND</span><span>01 — 05</span></div>
       <div class="demo-card" id="demo_card">
-        <img class="jp-demo-art" src="docs/images/playground.svg" alt="A colorful illustration of stacked blocks and bouncing balls" width="800" height="600">
+        <img class="jp-demo-art" src="docs/images/playground.svg" alt="Colorful cubes and bouncing balls on an isometric grid" width="800" height="400">
         <div class="demo-copy">
           <h2>Give physics a little push.</h2>
           <p>Five scenes. Real physics. Right in your browser.</p>
@@ -115,9 +115,10 @@ body:has(#jp-landing) .content { max-width: none; }
 .jp-playground-heading .jp-dot { width: 6px; height: 6px; background: #339170; }
 .jp-playground-heading > span:last-child { color: var(--jp-muted); }
 .demo-card, .demo-frame-wrap { width: 100%; aspect-ratio: 4 / 3; background: var(--jp-stage); position: relative; }
+.demo-card { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 16rem; padding-bottom: 4%; }
 #jp-landing [hidden] { display: none !important; }
-.jp-demo-art { display: block; width: 100%; height: 100%; object-fit: cover; }
-.demo-copy { position: absolute; bottom: 5%; left: 4%; right: 4%; text-align: center; }
+.jp-demo-art { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.demo-copy { padding-inline: 4%; text-align: center; }
 #jp-landing .demo-copy h2 { font-size: clamp(1.1rem, 2vw, 1.5rem); margin: 0 0 .35rem; letter-spacing: -.03em; }
 .demo-copy p { color: var(--jp-muted); font-size: .8rem; margin-bottom: 1rem; }
 .demo-copy .jp-button { font-size: .85rem !important; }
@@ -161,7 +162,7 @@ html[data-bs-theme="dark"] .jp-green { color: #9cddba; background: #254337; }
 .jp-bottom { display: flex; justify-content: space-between; gap: 1.5rem; border-top: 1px solid var(--jp-border); padding: 1.5rem 0 2rem; font-size: .8rem; color: var(--jp-muted); }
 .jp-bottom a { color: var(--jp-blue); }
 @media (max-width: 900px) { .jp-hero { gap: 1.5rem; } .jp-actions { gap: 1rem; } .jp-features { gap: 1.5rem; } .jp-start { padding: 1.75rem; gap: 2rem; } }
-@media (max-width: 700px) { .demo-card { overflow: hidden; } .jp-demo-art { transform: translateY(-24px); } .jp-hero { grid-template-columns: 1fr; padding: 2rem 0; gap: 2rem; } #jp-landing h1 { font-size: clamp(2.8rem, 10vw, 4rem); } .jp-lead { max-width: 34rem; } .demo-shell { width: 100%; max-width: 560px; margin: 0 auto; } .jp-features, .jp-start, .jp-resources { grid-template-columns: 1fr; } .jp-features { gap: 1.8rem; } .jp-feature { position: relative; padding-left: 60px; } .jp-feature-mark { position: absolute; left: 0; top: 0; } .jp-start { padding: 1.25rem; } .jp-bottom { flex-direction: column; gap: .5rem; } .jp-playground-footer { padding: .75rem; font-size: .65rem; } }
+@media (max-width: 700px) { .jp-hero { grid-template-columns: 1fr; padding: 2rem 0; gap: 2rem; } #jp-landing h1 { font-size: clamp(2.8rem, 10vw, 4rem); } .jp-lead { max-width: 34rem; } .demo-shell { width: 100%; max-width: 560px; margin: 0 auto; } .jp-features, .jp-start, .jp-resources { grid-template-columns: 1fr; } .jp-features { gap: 1.8rem; } .jp-feature { position: relative; padding-left: 60px; } .jp-feature-mark { position: absolute; left: 0; top: 0; } .jp-start { padding: 1.25rem; } .jp-bottom { flex-direction: column; gap: .5rem; } .jp-playground-footer { padding: .75rem; font-size: .65rem; } }
 @media (prefers-reduced-motion: reduce) { #jp-landing .jp-button { transition: none; } }
 </style>
 
