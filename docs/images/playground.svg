@@ -1,1 +1,161 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600"><defs><pattern id="grid" width="42" height="24" patternUnits="userSpaceOnUse"><path d="M0 24 42 0M0 0 42 24" fill="none" stroke="#92a7b8" stroke-opacity=".25" stroke-width="1"/></pattern><radialGradient id="ball" cx="30%" cy="25%"><stop stop-color="#ffe89a"/><stop offset="1" stop-color="#efb331"/></radialGradient></defs><path d="M0 190 400 80 800 190V380H0Z" fill="url(#grid)"/><ellipse cx="404" cy="340" rx="240" ry="24" fill="#122536" fill-opacity=".08"/><g stroke="#ffffff" stroke-opacity=".3" stroke-linejoin="round"><path d="M284 274l62 -27.900000000000002 62 27.900000000000002 -62 27.900000000000002Z" fill="#8ab4f3"/><path d="M284 274l62 27.900000000000002v56l-62 -27.900000000000002Z" fill="#547fd3"/><path d="M346 301.9l62 -27.900000000000002v56l-62 27.900000000000002Z" fill="#3563b7"/></g><g stroke="#ffffff" stroke-opacity=".3" stroke-linejoin="round"><path d="M408 274l62 -27.900000000000002 62 27.900000000000002 -62 27.900000000000002Z" fill="#f69a8f"/><path d="M408 274l62 27.900000000000002v56l-62 -27.900000000000002Z" fill="#e5796c"/><path d="M470 301.9l62 -27.900000000000002v56l-62 27.900000000000002Z" fill="#c75c58"/></g><g stroke="#ffffff" stroke-opacity=".3" stroke-linejoin="round"><path d="M346 223l62 -27.900000000000002 62 27.900000000000002 -62 27.900000000000002Z" fill="#93ceb4"/><path d="M346 223l62 27.900000000000002v56l-62 -27.900000000000002Z" fill="#65ad8d"/><path d="M408 250.9l62 -27.900000000000002v56l-62 27.900000000000002Z" fill="#418b73"/></g><g stroke="#ffffff" stroke-opacity=".3" stroke-linejoin="round"><path d="M284 167l62 -27.900000000000002 62 27.900000000000002 -62 27.900000000000002Z" fill="#ffc67b"/><path d="M284 167l62 27.900000000000002v56l-62 -27.900000000000002Z" fill="#ed9e48"/><path d="M346 194.9l62 -27.900000000000002v56l-62 27.900000000000002Z" fill="#cf7c32"/></g><g stroke="#ffffff" stroke-opacity=".3" stroke-linejoin="round"><path d="M408 167l62 -27.900000000000002 62 27.900000000000002 -62 27.900000000000002Z" fill="#b6a3e4"/><path d="M408 167l62 27.900000000000002v56l-62 -27.900000000000002Z" fill="#967cca"/><path d="M470 194.9l62 -27.900000000000002v56l-62 27.900000000000002Z" fill="#7961ad"/></g><g stroke="#ffffff" stroke-opacity=".3" stroke-linejoin="round"><path d="M346 116l62 -27.900000000000002 62 27.900000000000002 -62 27.900000000000002Z" fill="#8ab4f3"/><path d="M346 116l62 27.900000000000002v56l-62 -27.900000000000002Z" fill="#547fd3"/><path d="M408 143.9l62 -27.900000000000002v56l-62 27.900000000000002Z" fill="#3563b7"/></g><g stroke="#ffffff" stroke-opacity=".3" stroke-linejoin="round"><path d="M169 286l42 -18.900000000000002 42 18.900000000000002 -42 18.900000000000002Z" fill="#f69a8f"/><path d="M169 286l42 18.900000000000002v40l-42 -18.900000000000002Z" fill="#e5796c"/><path d="M211 304.9l42 -18.900000000000002v40l-42 18.900000000000002Z" fill="#c75c58"/></g><g stroke="#ffffff" stroke-opacity=".3" stroke-linejoin="round"><path d="M557 276l43 -19.35 43 19.35 -43 19.35Z" fill="#93ceb4"/><path d="M557 276l43 19.35v43l-43 -19.35Z" fill="#65ad8d"/><path d="M600 295.35l43 -19.35v43l-43 19.35Z" fill="#418b73"/></g><circle cx="230" cy="156" r="39" fill="url(#ball)"/><path d="M229 85c-7-24 5-48 21-59M194 100c-13-12-21-17-33-20" fill="none" stroke="#e4b64e" stroke-width="3" stroke-linecap="round"/><circle cx="571" cy="223" r="31" fill="url(#ball)"/><circle cx="615" cy="104" r="8" fill="#e89989"/><circle cx="139" cy="216" r="5" fill="#70ac94"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="800" height="400" viewBox="0 0 800 400">
+  <defs>
+    <pattern id="grid" width="86" height="40" patternUnits="userSpaceOnUse">
+      <path d="M-43 20 43-20 M0 40 86 0 M43 60 129 20
+               M-43 20 43 60 M0 0 86 40 M43-20 129 20"
+            fill="none" stroke="#7197b4" stroke-opacity=".5"/>
+    </pattern>
+    <radialGradient id="grid-fade">
+      <stop offset=".25" stop-color="white"/>
+      <stop offset=".72" stop-color="white" stop-opacity=".57"/>
+      <stop offset="1" stop-color="white" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="grid-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="800" height="400">
+      <ellipse cx="400" cy="277" rx="403" ry="121" fill="url(#grid-fade)"/>
+    </mask>
+    <radialGradient id="stage-glow">
+      <stop stop-color="#86b7ef" stop-opacity=".27"/>
+      <stop offset="1" stop-color="#86b7ef" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="shadow">
+      <stop stop-color="#182b50" stop-opacity=".5"/>
+      <stop offset=".48" stop-color="#213756" stop-opacity=".23"/>
+      <stop offset="1" stop-color="#213756" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Upright cubes share an orthographic projection and meet the floor at the origin. -->
+    <path id="cube-top" d="M0-96 58-69 0-42-58-69Z"/>
+    <path id="cube-left" d="M-58-69 0-42V27L-58 0Z"/>
+    <path id="cube-right" d="M0-42 58-69V0L0 27Z"/>
+    <path id="cube-rim" d="M0-96-58-69 0-42 58-69 M0-42V27"
+          fill="none" stroke="#fff" stroke-opacity=".38" stroke-linecap="round"/>
+    <clipPath id="cube-top-clip">
+      <use xlink:href="#cube-top"/>
+    </clipPath>
+
+    <linearGradient id="blue-top" x2=".8" y2="1">
+      <stop stop-color="#c2dcff"/>
+      <stop offset="1" stop-color="#81adf2"/>
+    </linearGradient>
+    <linearGradient id="blue-left" x2=".75" y2="1">
+      <stop stop-color="#7cacf6"/>
+      <stop offset="1" stop-color="#4875ce"/>
+    </linearGradient>
+    <linearGradient id="blue-right" x2=".55" y2="1">
+      <stop stop-color="#4d7bd8"/>
+      <stop offset="1" stop-color="#29499a"/>
+    </linearGradient>
+    <linearGradient id="mint-top" x2=".8" y2="1">
+      <stop stop-color="#d4f3df"/>
+      <stop offset="1" stop-color="#8dceaf"/>
+    </linearGradient>
+    <linearGradient id="mint-left" x2=".8" y2="1">
+      <stop stop-color="#92d1b8"/>
+      <stop offset="1" stop-color="#58a390"/>
+    </linearGradient>
+    <linearGradient id="mint-right" x2=".55" y2="1">
+      <stop stop-color="#5aa58e"/>
+      <stop offset="1" stop-color="#327467"/>
+    </linearGradient>
+    <linearGradient id="coral-top" x2=".8" y2="1">
+      <stop stop-color="#ffdfcd"/>
+      <stop offset="1" stop-color="#fca891"/>
+    </linearGradient>
+    <linearGradient id="coral-left" x2=".8" y2="1">
+      <stop stop-color="#ffa990"/>
+      <stop offset="1" stop-color="#e47163"/>
+    </linearGradient>
+    <linearGradient id="coral-right" x2=".55" y2="1">
+      <stop stop-color="#e87b6e"/>
+      <stop offset="1" stop-color="#b74851"/>
+    </linearGradient>
+    <linearGradient id="violet-top" x2=".8" y2="1">
+      <stop stop-color="#ede3ff"/>
+      <stop offset="1" stop-color="#c4a8f3"/>
+    </linearGradient>
+    <linearGradient id="violet-left" x2=".8" y2="1">
+      <stop stop-color="#c1a2f2"/>
+      <stop offset="1" stop-color="#8c67d0"/>
+    </linearGradient>
+    <linearGradient id="violet-right" x2=".55" y2="1">
+      <stop stop-color="#a482df"/>
+      <stop offset="1" stop-color="#6147a7"/>
+    </linearGradient>
+
+    <radialGradient id="ball" cx="32%" cy="26%" r="73%" fx="29%" fy="23%">
+      <stop stop-color="#fff4c3"/>
+      <stop offset=".23" stop-color="#ffe28b"/>
+      <stop offset=".67" stop-color="#f8bb44"/>
+      <stop offset=".91" stop-color="#e69827"/>
+      <stop offset="1" stop-color="#f0ab36"/>
+    </radialGradient>
+    <linearGradient id="incoming-trail" x1="122" y1="144" x2="251" y2="106"
+                    gradientUnits="userSpaceOnUse">
+      <stop stop-color="#d99a40" stop-opacity="0"/>
+      <stop offset="1" stop-color="#e9a635" stop-opacity=".92"/>
+    </linearGradient>
+    <linearGradient id="bounce-trail" x1="528" y1="293" x2="572" y2="217"
+                    gradientUnits="userSpaceOnUse">
+      <stop stop-color="#d99a40" stop-opacity=".37"/>
+      <stop offset="1" stop-color="#e9a635" stop-opacity=".92"/>
+    </linearGradient>
+  </defs>
+
+  <ellipse cx="408" cy="187" rx="329" ry="176" fill="url(#stage-glow)"/>
+  <rect width="800" height="400" fill="url(#grid)" mask="url(#grid-mask)"/>
+  <g fill="url(#shadow)">
+    <ellipse cx="409" cy="320" rx="160" ry="40" opacity=".74"/>
+    <ellipse cx="413" cy="323" rx="87" ry="21"/>
+    <ellipse cx="225" cy="328" rx="65" ry="19"/>
+    <ellipse cx="613" cy="318" rx="65" ry="19"/>
+    <ellipse cx="276" cy="306" rx="49" ry="14" opacity=".38"/>
+    <ellipse cx="568" cy="285" rx="36" ry="12" opacity=".55"/>
+  </g>
+
+  <!-- The dotted arc traces the smaller ball's bounce off the floor. -->
+  <path d="M527 291Q541 247 574 211" fill="none" stroke="url(#bounce-trail)"
+        stroke-width="2.5" stroke-linecap="round" stroke-dasharray="1 7"/>
+
+  <g transform="translate(209 319) scale(.71)">
+    <use xlink:href="#cube-left" fill="url(#coral-left)"/>
+    <use xlink:href="#cube-right" fill="url(#coral-right)"/>
+    <use xlink:href="#cube-top" fill="url(#coral-top)"/>
+    <use xlink:href="#cube-rim"/>
+  </g>
+  <g transform="translate(603 309) scale(.71)">
+    <use xlink:href="#cube-left" fill="url(#mint-left)"/>
+    <use xlink:href="#cube-right" fill="url(#mint-right)"/>
+    <use xlink:href="#cube-top" fill="url(#mint-top)"/>
+    <use xlink:href="#cube-rim"/>
+  </g>
+  <g transform="translate(393 313) scale(1.15)">
+    <use xlink:href="#cube-left" fill="url(#blue-left)"/>
+    <use xlink:href="#cube-right" fill="url(#blue-right)"/>
+    <use xlink:href="#cube-top" fill="url(#blue-top)"/>
+    <use xlink:href="#cube-rim"/>
+  </g>
+  <g transform="translate(393 233.65) scale(.93)">
+    <use xlink:href="#cube-left" fill="url(#mint-left)"/>
+    <use xlink:href="#cube-right" fill="url(#mint-right)"/>
+    <use xlink:href="#cube-top" fill="url(#mint-top)"/>
+    <ellipse cx="40" cy="-70" rx="44" ry="13" fill="url(#shadow)"
+             opacity=".71" clip-path="url(#cube-top-clip)"/>
+    <use xlink:href="#cube-rim"/>
+  </g>
+
+  <g stroke-linejoin="round">
+    <path d="M391 87.5 456.8 117 444.1 165.3 378.3 135.8Z" fill="url(#violet-left)"/>
+    <path d="M456.8 117 487.7 74.2 475 122.5 444.1 165.3Z" fill="url(#violet-right)"/>
+    <path d="M421.9 44.7 487.7 74.2 456.8 117 391 87.5Z" fill="url(#violet-top)"/>
+    <path d="M421.9 44.7 391 87.5 456.8 117 487.7 74.2 M456.8 117 444.1 165.3"
+          fill="none" stroke="#fff" stroke-opacity=".43" stroke-linecap="round"/>
+  </g>
+
+  <g fill="none" stroke="url(#incoming-trail)" stroke-linecap="round">
+    <path d="M121 145Q175 102 247 111" stroke-width="3"/>
+    <path d="M153 152Q191 128 238 131" stroke-width="2" opacity=".65"/>
+  </g>
+  <circle cx="278" cy="126" r="39" fill="url(#ball)"/>
+  <circle cx="587" cy="191" r="28" fill="url(#ball)"/>
+</svg>
