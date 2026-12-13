@@ -169,6 +169,20 @@ public class JointDriveTests
     }
 
     [Test]
+    public void InvalidWeldAnchorLeavesBodiesUnconnected()
+    {
+        using var world = new World();
+        var first = CreateBody(world);
+        var second = CreateBody(world);
+        var anchor = new JVector(0, Real.NaN, 0);
+
+        Assert.Throws<ArgumentException>(() => new WeldJoint(world, first, second, anchor));
+        Assert.That(first.Constraints, Is.Empty);
+        Assert.That(second.Constraints, Is.Empty);
+        Assert.That(first.Island, Is.Not.SameAs(second.Island));
+    }
+
+    [Test]
     public void InvalidDriveDoesNotCreatePartialJoint([Values] JointKind kind)
     {
         using var world = new World();
