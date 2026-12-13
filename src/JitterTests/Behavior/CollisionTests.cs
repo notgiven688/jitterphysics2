@@ -89,6 +89,24 @@ public class CollisionTests
     }
 
     [Test]
+    public void SmallRayDirectionStillReachesSphereThroughTree()
+    {
+        using var world = new World();
+        var sphere = new SphereShape(1);
+        world.CreateRigidBody().AddShape(sphere);
+        var other = world.CreateRigidBody();
+        other.Position = new JVector(0, 20, 0);
+        other.AddShape(new BoxShape(1));
+
+        var direction = JVector.UnitX * (Real)1e-13;
+        bool hit = world.DynamicTree.RayCast(new JVector(-2, 0, 0), direction,
+            null, null, out var proxy, out _, out var lambda);
+        Assert.That(hit, Is.True);
+        Assert.That(proxy, Is.SameAs(sphere));
+        Assert.That(lambda * direction.X, Is.EqualTo(1).Within(1e-5));
+    }
+
+    [Test]
     public void DistantSphereRayCastPreservesEntryNormalAndRejectsNearMiss()
     {
 #if USE_DOUBLE_PRECISION

@@ -130,7 +130,8 @@ public struct JBoundingBox(JVector min, JVector max) : IEquatable<JBoundingBox>,
     private static bool Intersect1D(Real start, Real dir, Real min, Real max,
         ref Real enter, ref Real exit)
     {
-        if (dir * dir < Epsilon * Epsilon) return start >= min && start <= max;
+        // A nonzero component can still cross the slab at a large ray parameter.
+        if (dir == 0) return start >= min && start <= max;
 
         Real t0 = (min - start) / dir;
         Real t1 = (max - start) / dir;
