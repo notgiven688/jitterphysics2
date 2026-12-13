@@ -48,7 +48,7 @@ public class Joint : IDebugDrawable
     {
         foreach (var constraint in constraints)
         {
-            if (constraint.Handle.IsZero) continue;
+            if (!constraint.IsValid) continue;
             constraint.IsEnabled = true;
         }
     }
@@ -61,7 +61,7 @@ public class Joint : IDebugDrawable
     {
         foreach (var constraint in constraints)
         {
-            if (constraint.Handle.IsZero) continue;
+            if (!constraint.IsValid) continue;
             constraint.IsEnabled = false;
         }
     }
@@ -73,7 +73,7 @@ public class Joint : IDebugDrawable
     {
         foreach (var constraint in constraints)
         {
-            if (constraint.Handle.IsZero) continue;
+            if (!constraint.IsValid) continue;
             constraint.Body1.World.Remove(constraint);
         }
 

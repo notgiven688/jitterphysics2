@@ -169,6 +169,19 @@ public class JointDriveTests
     }
 
     [Test]
+    public void JointSkipsDisposedConstraints()
+    {
+        using var world = new World();
+        var joint = new WeldJoint(world, world.NullBody, CreateBody(world), JVector.Zero);
+        world.Dispose();
+
+        Assert.DoesNotThrow(joint.Disable);
+        Assert.DoesNotThrow(joint.Enable);
+        Assert.DoesNotThrow(joint.Remove);
+        Assert.That(joint.Constraints, Is.Empty);
+    }
+
+    [Test]
     public void ConstraintAccessAfterWorldDisposalIsRejected()
     {
         using var world = new World();
