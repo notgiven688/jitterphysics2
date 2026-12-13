@@ -88,6 +88,40 @@ public class CollisionTests
         Assert.That(MathHelper.CloseToZero(normal));
     }
 
+    [Test]
+    public void DistantSphereRayCastPreservesEntryNormalAndRejectsNearMiss()
+    {
+#if USE_DOUBLE_PRECISION
+        const Real distance = 1_000_000_000;
+#else
+        const Real distance = 10_000;
+#endif
+        var sphere = new SphereShape(1);
+        var direction = 2 * JVector.UnitX;
+        bool hit = sphere.LocalRayCast(new JVector(-distance, 0, 0), direction, out var normal, out var lambda);
+
+        Assert.That(hit, Is.True);
+        Assert.That(lambda, Is.EqualTo((distance - 1) / 2));
+        Assert.That(normal, Is.EqualTo(-JVector.UnitX));
+
+        hit = sphere.LocalRayCast(new JVector(-distance, (Real)1.05, 0), direction, out _, out _);
+        Assert.That(hit, Is.False);
+    }
+
+    [Test]
+    public void SphereRayCastAtSurfacePreservesEntryAndTangentHits()
+    {
+        var sphere = new SphereShape(1);
+        Assert.That(sphere.LocalRayCast(JVector.Zero, JVector.Zero, out _, out _), Is.False);
+        Assert.That(sphere.LocalRayCast(JVector.UnitX, JVector.UnitX, out _, out _), Is.False);
+        foreach (var direction in new[] { -JVector.UnitX, JVector.UnitY })
+        {
+            Assert.That(sphere.LocalRayCast(JVector.UnitX, direction, out var normal, out var lambda), Is.True);
+            Assert.That(lambda, Is.Zero);
+            Assert.That(normal, Is.EqualTo(JVector.UnitX));
+        }
+    }
+
     [TestCase]
     public void BoxRayCast()
     {

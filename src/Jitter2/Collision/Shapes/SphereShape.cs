@@ -84,25 +84,32 @@ public class SphereShape : RigidBodyShape
         normal = JVector.Zero;
         lambda = (Real)0.0;
 
-        Real disq = (Real)1.0 / direction.LengthSquared();
-        Real p = JVector.Dot(direction, origin) * disq;
-        Real d = p * p - (origin.LengthSquared() - radius * radius) * disq;
+        Real dirSq = direction.LengthSquared();
+        if (dirSq == 0) return false;
 
-        if (d < (Real)0.0) return false;
+        Real radiusSq = radius * radius;
+        Real originSq = origin.LengthSquared();
+        if (originSq < radiusSq) return true;
 
-        Real sqrtd = MathR.Sqrt(d);
-
-        Real t0 = -p - sqrtd;
-        Real t1 = -p + sqrtd;
-
-        if (t0 >= (Real)0.0)
+        Real projection = -JVector.Dot(direction, origin);
+        if (projection < 0) return false;
+        if (originSq == radiusSq)
         {
-            lambda = t0;
-            JVector.Normalize(origin + t0 * direction, out normal);
+            JVector.Normalize(origin, out normal);
             return true;
         }
 
-        return t1 > (Real)0.0;
+        // Measure the chord at the closest point. Subtracting squared distances
+        // from a distant origin can lose the entire radius to rounding.
+        Real centerLambda = projection / dirSq;
+        JVector closest = origin + centerLambda * direction;
+        Real halfChordSq = radiusSq - closest.LengthSquared();
+        if (halfChordSq < 0) return false;
+
+        Real offset = MathR.Sqrt(halfChordSq / dirSq);
+        lambda = MathR.Max(0, centerLambda - offset);
+        JVector.Normalize(closest - offset * direction, out normal);
+        return true;
     }
 
     public override void CalculateMassInertia(out JSymmetricMatrix inertia, out JVector com, out Real mass)
