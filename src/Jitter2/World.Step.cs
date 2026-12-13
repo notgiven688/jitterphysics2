@@ -620,6 +620,26 @@ public sealed partial class World
 
     private void CheckDeactivation()
     {
+        try
+        {
+            CollectIslandsToSleep();
+
+            for (int i = islandsToSleep.Count - 1; i >= 0; i--)
+            {
+                Island island = islandsToSleep[i];
+                // An earlier activation or deactivation callback may have woken this island.
+                if (!island.KeepAwake) SleepIsland(island);
+            }
+        }
+        finally
+        {
+            // A throwing callback must not leave sleep requests for the next step.
+            islandsToSleep.Clear();
+        }
+    }
+
+    private void CollectIslandsToSleep()
+    {
         for (int i = 0; i < islands.ActiveCount; i++)
         {
             Island island = islands[i];
@@ -649,12 +669,5 @@ public sealed partial class World
 
             if (activatedBody) IslandActivated?.Invoke(island);
         }
-
-        for (int i = islandsToSleep.Count - 1; i >= 0; i--)
-        {
-            SleepIsland(islandsToSleep[i]);
-        }
-
-        islandsToSleep.Clear();
     }
 }

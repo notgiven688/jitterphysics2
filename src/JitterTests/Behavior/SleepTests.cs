@@ -2,6 +2,54 @@ namespace JitterTests.Behavior;
 
 public class SleepTests
 {
+    [Test]
+    public void ThrowingDeactivationCallbackDoesNotSleepBodyAgainAfterWake()
+    {
+        using var world = new World { Gravity = JVector.Zero };
+        var body = world.CreateRigidBody();
+        body.AddShape(new BoxShape(1));
+        body.DeactivationTime = TimeSpan.Zero;
+        world.Step((Real)0.01, false);
+
+        static void Interrupt(Island _) => throw new InvalidOperationException();
+        world.IslandDeactivated += Interrupt;
+        Assert.Throws<InvalidOperationException>(() => world.Step((Real)0.01, false));
+        world.IslandDeactivated -= Interrupt;
+        Assert.That(body.IsActive, Is.False);
+
+        body.Velocity = JVector.UnitX;
+        world.Step((Real)0.01, false);
+
+        Assert.That(body.IsActive, Is.True);
+        Assert.That(body.Position.X, Is.GreaterThan((Real)0));
+    }
+
+    [Test]
+    public void DeactivationCallbackCanWakeAnotherIslandQueuedForSleep()
+    {
+        using var world = new World { Gravity = JVector.Zero };
+        var first = world.CreateRigidBody();
+        var second = world.CreateRigidBody();
+        first.AddShape(new BoxShape(1));
+        second.AddShape(new BoxShape(1));
+        second.Position = new JVector(0, 4, 0);
+        first.DeactivationTime = second.DeactivationTime = TimeSpan.Zero;
+        world.Step((Real)0.01, false);
+
+        RigidBody? woken = null;
+        world.IslandDeactivated += island =>
+        {
+            if (woken != null) return;
+            woken = island == first.Island ? second : first;
+            woken.Velocity = JVector.UnitX;
+        };
+        world.Step((Real)0.01, false);
+
+        Assert.That(woken, Is.Not.Null);
+        Assert.That(woken!.IsActive, Is.True);
+        Assert.That(woken.Position.X, Is.GreaterThan((Real)0));
+    }
+
     [TestCase]
     public void ImpulseOnTheStepBeforeSleepKeepsBodyAwake()
     {
