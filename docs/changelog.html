@@ -93,6 +93,13 @@
         <article data-uid="">
 <h1 id="changelog">Changelog</h1>
 
+<h3 id="jitter-2151-2026-12-13">Jitter 2.15.1 (2026-12-13)</h3>
+<ul>
+<li>Improved broadphase performance and fixed pair pruning and recovery after filter exceptions.</li>
+<li>Fixed sleeping and wake-up issues for rigid and soft bodies.</li>
+<li>Fixed ray casts against distant spheres and nearly parallel bounding box faces.</li>
+<li>Improved joint and constraint validation. <code>TransformedShape</code> now rejects numerically singular transforms.</li>
+</ul>
 <h3 id="jitter-2150-2026-11-21">Jitter 2.15.0 (2026-11-21)</h3>
 <ul>
 <li>New lock-free solver: contacts and constraints use graph coloring for solving, and contacts are solved with SIMD. Stepping is faster in contact-heavy scenes.</li>
