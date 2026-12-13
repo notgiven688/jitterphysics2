@@ -29,6 +29,7 @@ public partial class DynamicTree
     private readonly PartitionedSet<IDynamicTreeProxy> proxies = [];
 
     private readonly SlimBag<int> movedLeaves = [];
+    private bool retryOverlapScan;
 
     /// <summary>
     /// Gets a read-only view of all proxies registered with this tree.
@@ -376,10 +377,39 @@ public partial class DynamicTree
         SetTime(Timings.Optimize);
 
         Tracer.ProfileBegin(TraceName.ScanOverlaps);
-        if (multiThread) movedLeaves.ParallelForBatch(24, scanForOverlaps);
-        else ScanForOverlapsCallback(new Parallel.Batch(0, movedLeaves.Count));
-        Tracer.ProfileEnd(TraceName.ScanOverlaps);
+        try
+        {
+            if (retryOverlapScan) RetryInactiveOverlaps();
+            if (multiThread) movedLeaves.ParallelForBatch(24, scanForOverlaps);
+            else ScanForOverlapsCallback(new Parallel.Batch(0, movedLeaves.Count));
+        }
+        catch
+        {
+            // Workers have finished. The new bounds are already installed, so a stationary
+            // leaf would otherwise skip the next scan. Adding the same pair twice is safe.
+            for (int i = 0; i < movedLeaves.Count; i++) nodes[movedLeaves[i]].ForceUpdate = true;
+            retryOverlapScan = true;
+            throw;
+        }
+        finally
+        {
+            Tracer.ProfileEnd(TraceName.ScanOverlaps);
+        }
         SetTime(Timings.ScanOverlaps);
+    }
+
+    private void RetryInactiveOverlaps()
+    {
+        // A failed leaf may have gone to sleep. Only active proxies pass through
+        // UpdateBoundingBoxesCallback, so scan inactive leaves in place.
+        for (int i = proxies.ActiveCount; i < proxies.Count; i++)
+        {
+            int index = proxies[i].NodePtr;
+            if (!nodes[index].ForceUpdate) continue;
+            OverlapCheckAdd(root, index);
+            nodes[index].ForceUpdate = false;
+        }
+        retryOverlapScan = false;
     }
 
     private Real stepDt;
@@ -431,7 +461,16 @@ public partial class DynamicTree
         OverlapCheckRemove(root, proxy.NodePtr);
         InternalRemoveProxy(proxy);
         InternalAddProxy(proxy);
-        OverlapCheckAdd(root, proxy.NodePtr);
+        try
+        {
+            OverlapCheckAdd(root, proxy.NodePtr);
+        }
+        catch
+        {
+            nodes[proxy.NodePtr].ForceUpdate = true;
+            retryOverlapScan = true;
+            throw;
+        }
     }
 
     /// <summary>
@@ -957,7 +996,7 @@ public partial class DynamicTree
         if (nodes[index].IsLeaf)
         {
             if (node == index) return;
-            if (!Filter(nodes[node].Proxy!, nodes[index].Proxy!)) return;
+            // Removing an absent pair is harmless. A filter could throw midway through cleanup.
             potentialPairs.Remove(new PairHashSet.Pair(index, node));
         }
         else
