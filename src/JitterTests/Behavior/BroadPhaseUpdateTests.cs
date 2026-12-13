@@ -4,6 +4,58 @@ namespace JitterTests.Behavior;
 
 public class BroadPhaseUpdateTests
 {
+    private sealed class CustomSphere : SphereShape, IUpdatableBoundingBox
+    {
+        public CustomSphere() : base(1) { }
+
+        public int Updates { get; private set; }
+
+        void IUpdatableBoundingBox.UpdateWorldBoundingBox(Real dt)
+        {
+            Updates++;
+            UpdateWorldBoundingBox(dt);
+        }
+    }
+
+    [Test]
+    public void CustomShapeKeepsItsBoundingBoxCallback()
+    {
+        using var world = new World();
+        var shape = new CustomSphere();
+        world.CreateRigidBody().AddShape(shape);
+        int before = shape.Updates;
+
+        world.DynamicTree.Update(false, 0);
+
+        Assert.That(shape.Updates, Is.EqualTo(before + 1));
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public void ReactivatingUnmovedShapeRestoresPrunedPair(bool multiThread)
+    {
+        using var world = new World();
+        var tree = world.DynamicTree;
+        var first = new SphereShape(1);
+        var second = new SphereShape(1);
+        world.CreateRigidBody().AddShape(first);
+        world.CreateRigidBody().AddShape(second);
+        Assert.That(tree.HashSetInfo.Count, Is.EqualTo(1));
+
+        tree.DeactivateProxy(first);
+        tree.DeactivateProxy(second);
+        for (int i = 0; i < DynamicTree.PruningFraction && tree.HashSetInfo.Count != 0; i++)
+            tree.Update(false, 0);
+        Assert.That(tree.HashSetInfo.Count, Is.Zero);
+
+        tree.ActivateProxy(first);
+        tree.Update(multiThread, 0);
+
+        int hits = 0;
+        tree.EnumerateOverlaps((_, _) => hits++);
+        Assert.That(hits, Is.EqualTo(1));
+    }
+
     [TestCase(false, false)]
     [TestCase(false, true)]
     [TestCase(true, false)]

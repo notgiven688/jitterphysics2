@@ -43,7 +43,6 @@ internal enum TraceName : long
     Scope,
     PruneInvalidPairs,
     UpdateBoundingBoxes,
-    ScanMoved,
     UpdateProxies,
     ScanOverlaps,
     Gc,

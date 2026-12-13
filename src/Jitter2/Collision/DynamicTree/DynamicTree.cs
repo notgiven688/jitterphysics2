@@ -188,7 +188,6 @@ public partial class DynamicTree
 
     private readonly Action<OverlapEnumerationParam> enumerateOverlaps;
     private readonly Action<Parallel.Batch> updateBoundingBoxes;
-    private readonly Action<Parallel.Batch> scanForMovedProxies;
     private readonly Action<Parallel.Batch> scanForOverlaps;
     private readonly Action<Parallel.Batch> pruneInvalidPairs;
 
@@ -209,7 +208,6 @@ public partial class DynamicTree
     {
         enumerateOverlaps = EnumerateOverlapsCallback;
         updateBoundingBoxes = UpdateBoundingBoxesCallback;
-        scanForMovedProxies = ScanForMovedProxies;
         scanForOverlaps = ScanForOverlapsCallback;
         pruneInvalidPairs = PruneInvalidPairsCallback;
 
@@ -226,10 +224,10 @@ public partial class DynamicTree
         /// <summary>Time spent removing stale pairs from the potential pairs set.</summary>
         PruneInvalidPairs,
 
-        /// <summary>Time spent updating proxy bounding boxes.</summary>
+        /// <summary>Time spent updating proxy bounding boxes, including movement detection.</summary>
         UpdateBoundingBoxes,
 
-        /// <summary>Time spent scanning for proxies that moved outside their expanded boxes.</summary>
+        /// <summary>Always zero. Movement detection is included in <see cref="UpdateBoundingBoxes"/>.</summary>
         ScanMoved,
 
         /// <summary>Time spent reinserting moved proxies into the tree.</summary>
@@ -326,6 +324,8 @@ public partial class DynamicTree
 
     /// <summary>
     /// Updates all active proxies in the tree.
+    /// Each proxy is checked for movement immediately after its own bounds update.
+    /// Other proxies may still be updating at that point.
     /// </summary>
     /// <param name="multiThread">If <c>true</c>, uses multithreading for the update.</param>
     /// <param name="dt">The timestep in seconds, used for velocity-based bounding box expansion.</param>
@@ -350,23 +350,20 @@ public partial class DynamicTree
         SetTime(Timings.PruneInvalidPairs);
 
         Tracer.ProfileBegin(TraceName.UpdateBoundingBoxes);
+        movedProxies.Clear();
         var batch = new Parallel.Batch(0, proxies.ActiveCount);
         if (multiThread) proxies.ParallelForBatch(256, updateBoundingBoxes);
         else UpdateBoundingBoxesCallback(batch);
         Tracer.ProfileEnd(TraceName.UpdateBoundingBoxes);
         SetTime(Timings.UpdateBoundingBoxes);
 
-        Tracer.ProfileBegin(TraceName.ScanMoved);
-        movedProxies.Clear();
-        if (multiThread) proxies.ParallelForBatch(24, scanForMovedProxies);
-        else ScanForMovedProxies(batch);
-        Tracer.ProfileEnd(TraceName.ScanMoved);
-        SetTime(Timings.ScanMoved);
-
         Tracer.ProfileBegin(TraceName.UpdateProxies);
         for (int i = 0; i < movedProxies.Count; i++)
         {
-            InternalAddRemoveProxy(movedProxies[i]);
+            var proxy = movedProxies[i];
+            int index = proxy.NodePtr;
+            nodes[index].ForceUpdate = false;
+            InternalAddRemoveProxy(proxy);
         }
         Tracer.ProfileEnd(TraceName.UpdateProxies);
         SetTime(Timings.UpdateProxies);
@@ -395,7 +392,11 @@ public partial class DynamicTree
         for (int i = batch.Start; i < batch.End; i++)
         {
             var proxy = proxies[i];
-            if (proxy is IUpdatableBoundingBox sh) sh.UpdateWorldBoundingBox(stepDt);
+            if (proxy is IUpdatableBoundingBox updatable) updatable.UpdateWorldBoundingBox(stepDt);
+
+            ref var node = ref nodes[proxy.NodePtr];
+            if (node.ForceUpdate || !node.ExpandedBox.Contains(proxy.WorldBoundingBox))
+                movedProxies.ConcurrentAdd(proxy);
         }
     }
 
@@ -611,6 +612,7 @@ public partial class DynamicTree
     {
         var slots = potentialPairs.Slots;
         int mask = slots.Length - 1;
+        bool allActive = proxies.ActiveCount == proxies.Count;
 
         for (int i = batch.Start; i < batch.End; i++)
         {
@@ -626,8 +628,8 @@ public partial class DynamicTree
                 var proxyB = nodes[pair.ID2].Proxy;
 
                 if (proxyA != null && proxyB != null &&
-                    !TreeBox.Disjoint(nodes[proxyA.NodePtr].ExpandedBox, nodes[proxyB.NodePtr].ExpandedBox) &&
-                    (proxies.IsActive(proxyA) || proxies.IsActive(proxyB)))
+                    !TreeBox.Disjoint(nodes[pair.ID1].ExpandedBox, nodes[pair.ID2].ExpandedBox) &&
+                    (allActive || proxies.IsActive(proxyA) || proxies.IsActive(proxyB)))
                 {
                     break;
                 }
@@ -954,22 +956,6 @@ public partial class DynamicTree
 
             if (!TreeBox.Disjoint(nodes[child2].ExpandedBox, nodes[node].ExpandedBox))
                 OverlapCheckRemove(child2, node);
-        }
-    }
-
-    private void ScanForMovedProxies(Parallel.Batch batch)
-    {
-        for (int i = batch.Start; i < batch.End; i++)
-        {
-            var proxy = proxies[i];
-
-            ref var node = ref nodes[proxy.NodePtr];
-
-            if (node.ForceUpdate || !node.ExpandedBox.Contains(proxy.WorldBoundingBox))
-            {
-                node.ForceUpdate = false;
-                movedProxies.ConcurrentAdd(proxy);
-            }
         }
     }
 
