@@ -64,7 +64,7 @@ public class BroadPhaseCollisionFilter : IBroadPhaseFilter
             var rigidShapeB = (proxyB as RigidBodyShape)!;
             var rigidBodyB = rigidShapeB.RigidBody;
 
-            if (!softShapeA.SoftBody.IsActive && !rigidBodyB.Data.IsActive) return false;
+            if (!rigidBodyB.Data.IsActive && !softShapeA.SoftBody.IsActive) return false;
 
             bool colliding = NarrowPhase.MprEpa(softShapeA, rigidShapeB, rigidBodyB.Orientation, rigidBodyB.Position,
                 out JVector pA, out JVector pB, out JVector normal, out _);
@@ -84,7 +84,7 @@ public class BroadPhaseCollisionFilter : IBroadPhaseFilter
             var rigidShapeA = (proxyA as RigidBodyShape)!;
             var rigidBodyA = rigidShapeA.RigidBody;
 
-            if (!softShapeB.SoftBody.IsActive && !rigidBodyA.Data.IsActive) return false;
+            if (!rigidBodyA.Data.IsActive && !softShapeB.SoftBody.IsActive) return false;
 
             bool colliding = NarrowPhase.MprEpa(softShapeB, rigidShapeA, rigidBodyA.Orientation, rigidBodyA.Position,
                 out JVector pA, out JVector pB, out JVector normal, out _);

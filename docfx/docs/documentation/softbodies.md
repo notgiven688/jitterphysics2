@@ -67,7 +67,7 @@ A vertex is light compared to a typical rigid body, so a heavy body on a cloth s
 
 ## Activation and removal
 
-`SoftBody.IsActive` follows the first vertex. After each step the soft body activates or deactivates its shapes in the dynamic tree together with its vertices, so a soft body that has come to rest falls asleep like a rigid body. The springs put all vertices into one island.
+`SoftBody.IsActive` is true while any valid vertex is active. After each step the soft body keeps its shapes active in the dynamic tree until all vertices are asleep. This lets a rope with a pinned first vertex keep updating its collision bounds while the rest of the rope moves.
 
 `softBody.Destroy()` removes the shapes, springs and vertices from the world. It is safe to call more than once. After `world.Clear()` the soft body cleans itself up on the next step.
 

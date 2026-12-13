@@ -37,10 +37,22 @@ public class SoftBody
     public World World { get; }
 
     /// <summary>
-    /// Gets a value indicating whether the soft body is active. A soft body is considered active
-    /// if its first vertex is still valid and active.
+    /// Gets whether any valid vertex of the soft body is active.
     /// </summary>
-    public bool IsActive => Vertices.Count > 0 && Vertices[0].IsValid && Vertices[0].IsActive;
+    public bool IsActive
+    {
+        get
+        {
+            // Pinned vertices can sleep independently of the rest of the soft body.
+            for (int i = 0; i < Vertices.Count; i++)
+            {
+                var vertex = Vertices[i];
+                if (vertex.IsValid && vertex.IsActive) return true;
+            }
+
+            return false;
+        }
+    }
 
     /// <summary>
     /// Initializes a new instance of the <see cref="SoftBody"/> class.
@@ -118,8 +130,9 @@ public class SoftBody
             return;
         }
 
-        if (IsActive == active) return;
-        active = IsActive;
+        bool isActive = IsActive;
+        if (isActive == active) return;
+        active = isActive;
 
         foreach (var shape in Shapes)
         {
