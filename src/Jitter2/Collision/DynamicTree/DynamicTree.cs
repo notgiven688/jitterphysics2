@@ -57,11 +57,11 @@ public partial class DynamicTree
 
     /// <summary>
     /// Fraction of the potential pairs hash set to scan per update for pruning invalid entries.
-    /// A value of 128 means 1/128th of the hash set is scanned each update.
+    /// Each batch extends through the next empty slot to avoid splitting a probe run.
     /// </summary>
     public const int PruningFraction = 128;
 
-    // The fewest slots a thread gets when the pruning runs on several threads.
+    // Target minimum batch size before adjusting boundaries to empty slots.
     private const int MinimumPruneBatch = 256;
 
     /// <summary>
@@ -586,26 +586,36 @@ public partial class DynamicTree
     /// </summary>
     private void PruneInvalidPairs(bool multiThread)
     {
-        int length = potentialPairs.Slots.Length;
-
-        // One slot more than the fraction, so the batch boundaries move from pass to pass
-        // and a pair skipped at a boundary gets its turn.
-        int count = length / PruningFraction + 1;
-        int start = pruneCursor & (length - 1);
-        pruneCursor = start + count;
+        var slots = potentialPairs.Slots;
+        int mask = slots.Length - 1;
+        int count = slots.Length / PruningFraction;
+        int start = pruneCursor & mask;
 
         // A single-threaded update must not create the thread pool.
-        int tasks = multiThread ? Math.Min(ThreadPool.Instance.ThreadCount, count / MinimumPruneBatch) : 1;
+        int tasks = multiThread ? Math.Min(ThreadPool.Instance.ThreadCount, Math.Max(1, count / MinimumPruneBatch)) : 1;
 
-        if (tasks > 1) Parallel.ForBatch(start, start + count, tasks, pruneInvalidPairs);
-        else PruneInvalidPairsCallback(new Parallel.Batch(start, start + count));
+        // Backward-shift deletion needs the empty slot after a probe run. End each
+        // batch there so even runs longer than a batch can be pruned. Plan all
+        // boundaries before starting the workers, while the table is unchanged.
+        int next = start;
+        for (int i = 0; i < tasks; i++)
+        {
+            Parallel.GetBounds(count, tasks, i, out _, out int offset);
+            int end = start + offset;
+            if (end <= next) continue;
+            while (slots[(end - 1) & mask].ID != 0) end++;
 
+            var batch = new Parallel.Batch(next, end);
+            if (tasks == 1) PruneInvalidPairsCallback(batch);
+            else ThreadPool.Instance.AddTask(pruneInvalidPairs, batch);
+            next = end;
+        }
+
+        if (tasks > 1) ThreadPool.Instance.Execute();
+        pruneCursor = next;
         potentialPairs.Trim();
     }
 
-    // The batch is a block of consecutive slots, wrapping around at the end of the table.
-    // A pair is only removed if the removal stays within the block, so the batches do not
-    // touch each other's slots. A pair left behind is removed in a later pass.
     private void PruneInvalidPairsCallback(Parallel.Batch batch)
     {
         var slots = potentialPairs.Slots;

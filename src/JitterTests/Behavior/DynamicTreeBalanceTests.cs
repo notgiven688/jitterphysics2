@@ -56,6 +56,52 @@ public class DynamicTreeBalanceTests
     }
 
     [Test]
+    public void PruningRemovesInactivePairAtHeadOfLongProbeRun()
+    {
+        // Keep only pairs whose home slots are in a narrow range after the first pair.
+        // This creates a run longer than an entire pruning batch, with only its head stale.
+        int mask = PairHashSet.MinimumSize - 1;
+        int first = new PairHashSet.Pair(0, 1).GetHash();
+        DynamicTree tree = new((a, b) =>
+            ((new PairHashSet.Pair(a.NodePtr, b.NodePtr).GetHash() - first) & mask) < 32);
+        var box = new JBoundingBox(JVector.Zero, JVector.UnitX);
+        for (int i = 0; i < 512; i++)
+            tree.AddProxy(new BoxProxy(box), active: i >= 2);
+
+        int count = tree.HashSetInfo.Count;
+        Assert.That(count, Is.GreaterThan(PairHashSet.MinimumSize / DynamicTree.PruningFraction + 1));
+        for (int i = 0; i < DynamicTree.PruningFraction * 2; i++)
+            tree.Update(false, 0);
+
+        Assert.That(tree.HashSetInfo.Count, Is.EqualTo(count - 1));
+    }
+
+    [Test]
+    public void ParallelPruningPreservesEveryPairWithAnActiveEndpoint()
+    {
+        const int count = 200, sleeping = 150;
+        DynamicTree tree = new((_, _) => true);
+        var box = new JBoundingBox(JVector.Zero, JVector.UnitX);
+        for (int i = 0; i < count; i++)
+            tree.AddProxy(new BoxProxy(box), active: i >= sleeping);
+
+        // A table this large splits the pruning pass across multiple workers.
+        Assert.That(tree.HashSetInfo.TotalSize, Is.GreaterThanOrEqualTo(65536));
+        for (int i = 0; i < DynamicTree.PruningFraction; i++)
+            tree.Update(true, 0);
+
+        int expected = (count * (count - 1) - sleeping * (sleeping - 1)) / 2;
+        var seen = new HashSet<long>();
+        tree.EnumerateOverlaps((a, b) =>
+        {
+            if (tree.IsActive(a) || tree.IsActive(b))
+                seen.Add(new PairHashSet.Pair(a.NodePtr, b.NodePtr).ID);
+        });
+        Assert.That(tree.HashSetInfo.Count, Is.EqualTo(expected));
+        Assert.That(seen, Has.Count.EqualTo(expected));
+    }
+
+    [Test]
     public void ExplicitProxyLifecycleMutationsMaintainValidTree()
     {
         using World world = new();
