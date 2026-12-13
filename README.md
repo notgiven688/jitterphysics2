@@ -4,13 +4,11 @@
 [![Nuget](https://img.shields.io/nuget/v/Jitter2?color=yellow)](https://www.nuget.org/packages/Jitter2/)
 [![Discord](https://img.shields.io/discord/1213790465225138197?logo=discord&logoColor=lightgray&label=discord&color=blue)](https://discord.gg/7jr3f4edmV)
 
-Jitter Physics 2 is a fast, dependency-free physics engine written in C#, with rigid-body and soft-body dynamics. It runs across platforms supported by .NET and is the successor to [Jitter Physics](https://github.com/notgiven688/jitterphysics).
+Jitter Physics 2 is a fast, dependency-free physics engine written in C#, with rigid-body and soft-body dynamics. It runs across platforms supported by .NET and is the successor to Jitter Physics.
 
 📦 Install [Jitter2](https://www.nuget.org/packages/Jitter2) from NuGet, or [Jitter2.Double](https://www.nuget.org/packages/Jitter2.Double) for double precision. See the [changelog](https://jitterphysics.com/docs/changelog).
 
 ▶️ Try the interactive demo and explore the docs at **[jitterphysics.com](https://jitterphysics.com/)**.
-
-Play [Breakwater](https://github.com/notgiven688/breakwater), a standalone first-person physics demo powered by Jitter2.
 
 ---
 
