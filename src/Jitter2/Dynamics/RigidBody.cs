@@ -993,6 +993,7 @@ public sealed class RigidBody : IPartitionedSetIndex, IDebugDrawable, IFormattab
             if (value == MotionType.Static) World.RemoveConnections(this);
 
             Data.MotionType = value;
+            InternalIsland.IsStatic = value == MotionType.Static;
             World.InvalidateContactColoring();
 
             if (wasStatic) World.BuildConnectionsFromExistingContacts(this);

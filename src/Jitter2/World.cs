@@ -333,7 +333,8 @@ public sealed partial class World : IDisposable
     public RigidBody NullBody { get; }
 
     /// <summary>
-    /// Whether bodies can go to sleep when they stop moving. Default is true.
+    /// Whether dynamic and kinematic bodies can go to sleep when they stop moving. Default is true.
+    /// Static bodies still become inactive when this is false.
     /// Setting this to false does not wake bodies that are already asleep.
     /// </summary>
     public bool AllowDeactivation { get; set; } = true;

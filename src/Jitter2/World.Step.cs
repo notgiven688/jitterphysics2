@@ -645,7 +645,7 @@ public sealed partial class World
             Island island = islands[i];
 
             // Votes are collected again until the next check.
-            bool keepAwake = island.KeepAwake || !AllowDeactivation;
+            bool keepAwake = !island.IsStatic && (island.KeepAwake || !AllowDeactivation);
             island.KeepAwake = false;
 
             if (!keepAwake)

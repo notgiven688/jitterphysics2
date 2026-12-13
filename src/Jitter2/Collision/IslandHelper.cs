@@ -36,6 +36,7 @@ internal static class IslandHelper
             island = new Island();
         }
 
+        island.IsStatic = false;
         island.KeepAwake = true;
         island.WakePending = false;
 

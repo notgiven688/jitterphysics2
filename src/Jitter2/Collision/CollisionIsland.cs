@@ -17,6 +17,9 @@ public sealed class Island : IPartitionedSetIndex
 {
     internal readonly HashSet<RigidBody> InternalBodies = [];
 
+    // A static body always occupies its own island.
+    internal bool IsStatic;
+
     /// <summary>
     /// Vote to keep the island awake through the next deactivation check, which clears it.
     /// Set by moving bodies and by wake requests.

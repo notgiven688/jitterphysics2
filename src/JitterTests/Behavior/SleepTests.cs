@@ -89,6 +89,46 @@ public class SleepTests
         world.Dispose();
     }
 
+    [TestCase(false)]
+    [TestCase(true)]
+    public void DisablingSleepStillRetiresStaticPairs(bool multiThread)
+    {
+        using var world = new World { AllowDeactivation = false, Gravity = JVector.Zero };
+        var first = world.CreateRigidBody();
+        var second = world.CreateRigidBody();
+        var shape = new BoxShape(1);
+        first.AddShape(shape);
+        first.MotionType = MotionType.Static;
+        second.MotionType = MotionType.Static;
+        second.AddShape(new BoxShape(1));
+        Assert.That(world.DynamicTree.HashSetInfo.Count, Is.EqualTo(1));
+
+        var dynamicBody = world.CreateRigidBody();
+        var kinematic = world.CreateRigidBody();
+        kinematic.MotionType = MotionType.Kinematic;
+        dynamicBody.DeactivationTime = kinematic.DeactivationTime = TimeSpan.Zero;
+        for (int i = 0; i < DynamicTree.PruningFraction + 2; i++)
+            world.Step((Real)0.01, multiThread);
+
+        Assert.That(first.IsActive || second.IsActive, Is.False);
+        Assert.That(world.DynamicTree.IsActive(shape), Is.False);
+        Assert.That(world.DynamicTree.HashSetInfo.Count, Is.Zero);
+        Assert.That(dynamicBody.IsActive && kinematic.IsActive, Is.True);
+
+        first.MotionType = MotionType.Dynamic;
+        world.Step((Real)0.01, multiThread);
+        Assert.That(first.IsActive, Is.True);
+        Assert.That(world.DynamicTree.IsActive(shape), Is.True);
+        Assert.That(world.DynamicTree.HashSetInfo.Count, Is.EqualTo(1));
+
+        world.Remove(second);
+        var replacement = world.CreateRigidBody();
+        replacement.DeactivationTime = TimeSpan.Zero;
+        world.Step((Real)0.01, multiThread);
+        world.Step((Real)0.01, multiThread);
+        Assert.That(replacement.IsActive, Is.True);
+    }
+
     [TestCase]
     public void StaticBodySleepingAndWake()
     {
