@@ -70,7 +70,15 @@ internal unsafe class PairHashSet : IEnumerable<PairHashSet.Pair>
         /// <returns>The hash code.</returns>
         public int GetHash()
         {
-            return HashCode.Combine(ID1, ID2);
+            // The tree visits pairs in slot order. Use the SplitMix64 finalizer to mix
+            // both node indices into the low bits without a per-process hash seed.
+            unchecked
+            {
+                ulong x = (uint)ID1 | ((ulong)(uint)ID2 << 32);
+                x = (x ^ (x >> 30)) * 0xbf58476d1ce4e5b9UL;
+                x = (x ^ (x >> 27)) * 0x94d049bb133111ebUL;
+                return (int)(x ^ (x >> 31));
+            }
         }
     }
 

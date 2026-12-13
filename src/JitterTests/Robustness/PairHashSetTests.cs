@@ -7,6 +7,15 @@ namespace JitterTests.Robustness;
 public class PairHashSetTests
 {
     [Test]
+    public void PairHashIsStableAcrossProcessesAndInputOrder()
+    {
+        // A fixed reference value catches accidental use of a process-specific seed.
+        const uint expected = 0x624b3f8e;
+        Assert.That(unchecked((uint)new PairHashSet.Pair(1, 2).GetHash()), Is.EqualTo(expected));
+        Assert.That(unchecked((uint)new PairHashSet.Pair(2, 1).GetHash()), Is.EqualTo(expected));
+    }
+
+    [Test]
     public void Remove_ShrinksWithGrowthHeadroom()
     {
         const int initialCount = PairHashSet.MinimumSize + 1;
