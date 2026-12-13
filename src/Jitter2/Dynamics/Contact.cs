@@ -701,6 +701,14 @@ public struct ContactData
         /// </summary>
         public readonly Real TangentImpulse2 => AccumulatedTangent2;
 
+        /// <summary>Updates this point's local anchors, penetration depth, and the shared manifold basis.</summary>
+        /// <param name="cd">Pointer to the manifold containing this contact.</param>
+        /// <param name="point1">World-space contact point on the first body.</param>
+        /// <param name="point2">World-space contact point on the second body.</param>
+        /// <param name="n">Unit normal pointing from the first body toward the second.</param>
+        /// <param name="newContact">Use <see langword="true"/> to clear cached impulses and compute restitution
+        /// for a new point. Use <see langword="false"/> to refresh an existing point.</param>
+        /// <remarks>Use <see cref="ContactData.AddContact"/> to select a slot and maintain the usage mask.</remarks>
         [MethodImpl(MethodImplOptions.AggressiveOptimization)]
         public unsafe void Initialize(ContactData* cd, in JVector point1, in JVector point2,
             in JVector n, bool newContact)
@@ -759,6 +767,9 @@ public struct ContactData
             cd->UpdateBasis(n);
         }
 
+        /// <summary>Refreshes this point after integration without changing the manifold's usage mask.</summary>
+        /// <param name="cd">Pointer to the manifold containing this contact.</param>
+        /// <returns><see langword="false"/> if separation or tangential drift has broken the contact.</returns>
         [MethodImpl(MethodImplOptions.AggressiveOptimization)]
         public unsafe bool UpdatePosition(ContactData* cd)
         {
@@ -800,6 +811,9 @@ public struct ContactData
 
         #region public unsafe void PrepareForIteration(ContactData* cd, in TimeStep timeStep)
 
+        /// <summary>Computes effective masses and bias for this point and applies cached impulses unless warm starting is skipped.</summary>
+        /// <param name="cd">Pointer to the manifold containing this contact.</param>
+        /// <param name="timeStep">Timing information for the full step and current substep.</param>
         public unsafe void PrepareForIteration(ContactData* cd, in TimeStep timeStep)
         {
             Real accumulatedNormalImpulse = AccumulatedNormal;
@@ -926,6 +940,9 @@ public struct ContactData
 
         #region public unsafe void Iterate(ContactData* cd, bool applyBias)
 
+        /// <summary>Applies one iteration of normal and friction impulses for this point to the bodies.</summary>
+        /// <param name="cd">Pointer to the manifold containing this contact.</param>
+        /// <param name="applyBias">Enables penetration correction. Restitution still applies when this is <see langword="false"/>.</param>
         public unsafe void Iterate(ContactData* cd, bool applyBias)
         {
             Real massNormal = MassNormal;

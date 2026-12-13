@@ -65,6 +65,8 @@ public readonly unsafe struct JHandle<T> : IEquatable<JHandle<T>> where T : unma
         return new JHandle<TConvert>((TConvert**)handle.Pointer);
     }
 
+    /// <summary>Determines whether both handles refer to the same handle slot.</summary>
+    /// <remarks>A later allocation can reuse a freed slot and compare equal to the old handle.</remarks>
     public readonly bool Equals(JHandle<T> other)
     {
         return Pointer == other.Pointer;
@@ -519,6 +521,7 @@ public sealed unsafe class PartitionedBuffer<T> : IDisposable where T : unmanage
 
     ~PartitionedBuffer() => FreeResources();
 
+    /// <summary>Releases the buffer's unmanaged memory and invalidates all handles, spans, and element references.</summary>
     public void Dispose()
     {
         FreeResources();

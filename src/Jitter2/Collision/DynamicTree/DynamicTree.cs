@@ -149,6 +149,9 @@ public partial class DynamicTree
     /// <remarks>
     /// Return <c>false</c> to exclude a pair, for example shapes on the same body.
     /// Changing the filter rebuilds the list of potential pairs for registered proxies.
+    /// If the filter throws while scanning for overlaps during an update, the exception
+    /// propagates. Run <see cref="Update(bool, Real)"/> successfully before enumerating
+    /// overlaps again so the tree can retry incomplete scans.
     /// </remarks>
     /// <exception cref="ArgumentNullException">Thrown when the value is null.</exception>
     public Func<IDynamicTreeProxy, IDynamicTreeProxy, bool> Filter

@@ -78,6 +78,7 @@ public struct JAngle : IEquatable<JAngle>, IFormattable
         return new JAngle { Degree = deg };
     }
 
+    /// <summary>Interprets the value as radians. For degrees, use <see cref="FromDegree"/>.</summary>
     public static explicit operator JAngle(Real angle)
     {
         return FromRadian(angle);
@@ -128,6 +129,7 @@ public struct JAngle : IEquatable<JAngle>, IFormattable
         return (Real)l <= (Real)r;
     }
 
+    /// <summary>Returns the angle in radians. For degrees, use <see cref="Degree"/>.</summary>
     public static explicit operator Real(JAngle angle)
     {
         return angle.Radian;

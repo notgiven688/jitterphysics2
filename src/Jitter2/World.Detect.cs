@@ -53,8 +53,10 @@ public sealed partial class World
             ProxyB = proxyB;
         }
 
+        /// <summary>Runtime type of the first proxy passed to collision detection, or null if unspecified.</summary>
         public Type? ProxyA { get; }
 
+        /// <summary>Runtime type of the second proxy passed to collision detection, or null if unspecified.</summary>
         public Type? ProxyB { get; }
     }
 

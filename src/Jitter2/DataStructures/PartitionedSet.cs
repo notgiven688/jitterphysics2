@@ -61,6 +61,7 @@ public readonly struct ReadOnlyPartitionedSet<T>(PartitionedSet<T> partitionedSe
     /// <summary>Determines whether the specified element is in the active partition.</summary>
     public bool IsActive(T element) => partitionedSet.IsActive(element);
 
+    /// <inheritdoc cref="PartitionedSet{T}.GetEnumerator()"/>
     public PartitionedSet<T>.Enumerator GetEnumerator()
     {
         return new PartitionedSet<T>.Enumerator(partitionedSet);
@@ -320,6 +321,8 @@ public class PartitionedSet<T> : IEnumerable<T> where T : class, IPartitionedSet
         version++;
     }
 
+    /// <summary>Enumerates active elements first, followed by inactive elements.</summary>
+    /// <remarks>Adding, removing, clearing, or moving elements between partitions invalidates the enumerator.</remarks>
     public Enumerator GetEnumerator()
     {
         return new Enumerator(this);

@@ -18,6 +18,8 @@ namespace Jitter2.Collision.Shapes;
 /// </summary>
 public class TriangleMesh
 {
+    /// <summary>Thrown when mesh construction rejects a triangle with zero or nearly zero area.</summary>
+    /// <remarks>A triangle is degenerate if the squared length of the cross product of its edges is below 1e-12.</remarks>
     public sealed class DegenerateTriangleException : Exception
     {
         public DegenerateTriangleException()
@@ -40,6 +42,7 @@ public class TriangleMesh
             Triangle = triangle;
         }
 
+        /// <summary>Gets the rejected triangle in mesh coordinates, or the default value if none was supplied.</summary>
         public JTriangle Triangle { get; }
     }
 

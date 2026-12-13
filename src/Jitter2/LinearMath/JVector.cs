@@ -73,6 +73,12 @@ public partial struct JVector(Real x, Real y, Real z) : IEquatable<JVector>, IFo
     {
     }
 
+    /// <summary>Returns a writable reference to a component of this vector.</summary>
+    /// <param name="index">Use 0 for X, 1 for Y, or 2 for Z.</param>
+    /// <remarks>
+    /// The index is unchecked. An invalid index can access memory outside the vector.
+    /// Use the reference only while the vector's storage remains valid.
+    /// </remarks>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public unsafe ref Real UnsafeGet(int index)
     {
@@ -80,6 +86,9 @@ public partial struct JVector(Real x, Real y, Real z) : IEquatable<JVector>, IFo
         return ref ptr[index];
     }
 
+    /// <summary>Gets or sets a component without checking the index.</summary>
+    /// <param name="i">Use 0 for X, 1 for Y, or 2 for Z.</param>
+    /// <remarks>Any other index can read or overwrite memory outside the vector.</remarks>
     public unsafe Real this[int i]
     {
         get

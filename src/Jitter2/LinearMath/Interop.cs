@@ -78,6 +78,7 @@ public partial struct JVector
 
     public static implicit operator JVector((Real x, Real y, Real z) tuple) => new(tuple.x, tuple.y, tuple.z);
 
+    /// <summary>Converts to <see cref="Vector3"/>, rounding double-precision components to single precision.</summary>
     public static implicit operator Vector3(in JVector v) => new((float)v.X, (float)v.Y, (float)v.Z);
 
     public static implicit operator JVector(in Vector3 v) => new(v.X, v.Y, v.Z);
@@ -134,6 +135,7 @@ public partial struct JQuaternion
 
     public static implicit operator JQuaternion((Real x, Real y, Real z, Real w) tuple) => new(tuple.x, tuple.y, tuple.z, tuple.w);
 
+    /// <summary>Converts each component to single precision without normalizing the result.</summary>
     public static implicit operator Quaternion(in JQuaternion q) => new((float)q.X, (float)q.Y, (float)q.Z, (float)q.W);
 
     public static implicit operator JQuaternion(in Quaternion q) => new(q.X, q.Y, q.Z, q.W);

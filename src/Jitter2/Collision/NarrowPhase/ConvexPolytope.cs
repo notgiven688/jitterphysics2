@@ -26,27 +26,46 @@ namespace Jitter2.Collision;
 /// </remarks>
 public unsafe struct ConvexPolytope
 {
+    /// <summary>A triangular hull face in Minkowski space.</summary>
     [StructLayout(LayoutKind.Sequential)]
     public struct Triangle
     {
+        /// <summary>Indices into the polytope's vertex buffer, in outward winding order.</summary>
         public short A, B, C;
+
+        /// <summary>True when the origin lies on the face plane or on its interior side.</summary>
         public bool FacingOrigin;
 
+        /// <summary>Gets a vertex index without checking bounds.</summary>
+        /// <param name="i">Corner number, from 0 through 2 for A, B and C respectively.</param>
         public short this[int i] => ((short*)Unsafe.AsPointer(ref this))[i];
 
+        /// <summary>Outward face normal scaled so its largest absolute component is one.</summary>
         public JVector Normal;
+
+        /// <summary>Closest point on the triangle to the origin, including its edges and vertices.</summary>
         public JVector ClosestToOrigin;
 
+        /// <summary>Squared length of the scaled face normal.</summary>
         public Real NormalSq;
+
+        /// <summary>Squared distance from the origin to the triangle, computed before rounding the closest point.</summary>
         public Real ClosestToOriginSq;
     }
 
+    /// <summary>Outcome of <see cref="ConvexPolytope.AddVertexDetailed"/>.</summary>
+    /// <remarks>Reinitialize the hull unless the result is <see cref="AddVertexResult.Added"/> or <see cref="AddVertexResult.NoHorizon"/>.</remarks>
     public enum AddVertexResult
     {
+        /// <summary>The hull expanded. Reacquire any references to its faces.</summary>
         Added,
+        /// <summary>No boundary edges were found for expansion. The existing hull remains valid.</summary>
         NoHorizon,
+        /// <summary>A new face could not be oriented against the seed tetrahedron.</summary>
         Degenerate,
+        /// <summary>The expansion would exceed the vertex or triangle capacity.</summary>
         CapacityExceeded,
+        /// <summary>The hull was uninitialized, the vertex was unsupported, or a face could not be evaluated.</summary>
         NumericalFailure
     }
 
@@ -87,6 +106,8 @@ public unsafe struct ConvexPolytope
     private short vertexCount, triangleCount;
     private bool originEnclosed;
 
+    /// <summary>Gets a view of the current faces in the polytope's reusable storage.</summary>
+    /// <remarks>Read the faces without modifying them. Reacquire the span after expanding or reinitializing the hull.</remarks>
     public readonly Span<Triangle> HullTriangles => triangles.AsSpan(0, triangleCount);
 
     /// <summary>
@@ -94,6 +115,9 @@ public unsafe struct ConvexPolytope
     /// </summary>
     public readonly bool OriginEnclosed => originEnclosed;
 
+    /// <summary>Returns a reference to a vertex slot allocated by <see cref="InitHeap"/>.</summary>
+    /// <param name="index">Zero-based buffer index. Use slots 0 through 3 to seed <see cref="InitTetrahedron()"/>.</param>
+    /// <remarks>Once the hull is initialized, modifying its vertices invalidates the cached face data.</remarks>
     public ref Vertex GetVertex(int index)
     {
         Debug.Assert(index < MaxVertices, "Out of bounds.");
