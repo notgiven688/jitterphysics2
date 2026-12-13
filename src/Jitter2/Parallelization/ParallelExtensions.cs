@@ -114,7 +114,7 @@ public static class ParallelExtensions
     /// <param name="execute">If <see langword="true"/>, calls <see cref="ThreadPool.Execute"/> to start execution.</param>
     /// <returns>The number of batches generated.</returns>
     internal static int ParallelForBatch<T>(this SlimBag<T> list, int taskThreshold,
-        Action<Parallel.Batch> action, bool execute = true) where T : class, IPartitionedSetIndex
+        Action<Parallel.Batch> action, bool execute = true)
     {
         int numTasks = list.Count / taskThreshold + 1;
         numTasks = Math.Min(numTasks, ThreadPool.Instance.ThreadCount);

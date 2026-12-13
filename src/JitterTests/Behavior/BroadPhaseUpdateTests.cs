@@ -32,6 +32,40 @@ public class BroadPhaseUpdateTests
 
     [TestCase(false)]
     [TestCase(true)]
+    public void MovingSeparatedShapesIntoPairsReportsEachPairOnce(bool multiThread)
+    {
+        using var world = new World();
+        var tree = world.DynamicTree;
+        var shapes = new SphereShape[1024];
+        for (int i = 0; i < shapes.Length; i++)
+        {
+            var body = world.CreateRigidBody();
+            body.Position = new JVector(i * 4, 0, 0);
+            body.AddShape(shapes[i] = new SphereShape(1));
+        }
+
+        Assert.That(tree.HashSetInfo.Count, Is.Zero);
+        tree.EnumerateOverlaps((_, _) => Assert.Fail("Unexpected overlap"), multiThread);
+
+        // Bypass immediate proxy updates so the next batch must reinsert every leaf.
+        for (int i = 0; i < shapes.Length; i++)
+            shapes[i].RigidBody.Data.Position = new JVector(i / 2 * 4, 10, 0);
+
+        tree.Update(multiThread, 0);
+        Assert.That(tree.UpdatedProxyCount, Is.EqualTo(shapes.Length));
+        var hits = new Dictionary<IDynamicTreeProxy, IDynamicTreeProxy>();
+        tree.EnumerateOverlaps((a, b) =>
+        {
+            hits.Add(a, b);
+            hits.Add(b, a);
+        });
+
+        for (int i = 0; i < shapes.Length; i += 2)
+            Assert.That(hits[shapes[i]], Is.SameAs(shapes[i + 1]));
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
     public void ReactivatingUnmovedShapeRestoresPrunedPair(bool multiThread)
     {
         using var world = new World();
