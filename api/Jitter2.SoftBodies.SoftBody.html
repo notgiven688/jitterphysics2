@@ -165,7 +165,7 @@ springs (constraints), and shapes.</p>
 
   <h3 id="Jitter2_SoftBodies_SoftBody__ctor_Jitter2_World_" data-uid="Jitter2.SoftBodies.SoftBody.#ctor(Jitter2.World)">
     <span dir="auto">SoftBody(World)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/SoftBodies/SoftBody.cs/#L49"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/SoftBodies/SoftBody.cs/#L61"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Initializes a new instance of the <a class="xref" href="Jitter2.SoftBodies.SoftBody.html">SoftBody</a> class.</p>
@@ -202,11 +202,10 @@ springs (constraints), and shapes.</p>
 
   <h3 id="Jitter2_SoftBodies_SoftBody_IsActive" data-uid="Jitter2.SoftBodies.SoftBody.IsActive">
     <span dir="auto">IsActive</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/SoftBodies/SoftBody.cs/#L43"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/SoftBodies/SoftBody.cs/#L42"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>Gets a value indicating whether the soft body is active. A soft body is considered active
-if its first vertex is still valid and active.</p>
+  <div class="markdown level1 summary"><p>Gets whether any valid vertex of the soft body is active.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -367,7 +366,7 @@ if its first vertex is still valid and active.</p>
 
   <h3 id="Jitter2_SoftBodies_SoftBody_AddShape_Jitter2_SoftBodies_SoftBodyShape_" data-uid="Jitter2.SoftBodies.SoftBody.AddShape(Jitter2.SoftBodies.SoftBodyShape)">
     <span dir="auto">AddShape(SoftBodyShape)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/SoftBodies/SoftBody.cs/#L59"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/SoftBodies/SoftBody.cs/#L71"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Adds a shape to the soft body and includes it in collision detection.</p>
@@ -400,7 +399,7 @@ if its first vertex is still valid and active.</p>
 
   <h3 id="Jitter2_SoftBodies_SoftBody_AddSpring_Jitter2_Dynamics_Constraints_Constraint_" data-uid="Jitter2.SoftBodies.SoftBody.AddSpring(Jitter2.Dynamics.Constraints.Constraint)">
     <span dir="auto">AddSpring(Constraint)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/SoftBodies/SoftBody.cs/#L69"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/SoftBodies/SoftBody.cs/#L81"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Adds a spring (constraint) to the soft body.</p>
@@ -433,7 +432,7 @@ if its first vertex is still valid and active.</p>
 
   <h3 id="Jitter2_SoftBodies_SoftBody_Destroy" data-uid="Jitter2.SoftBodies.SoftBody.Destroy">
     <span dir="auto">Destroy()</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/SoftBodies/SoftBody.cs/#L78"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/SoftBodies/SoftBody.cs/#L90"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Destroys the soft body, removing all its components from the simulation world.
@@ -461,7 +460,7 @@ Safe to call more than once, including after the world has been cleared or dispo
 
   <h3 id="Jitter2_SoftBodies_SoftBody_WorldOnPostStep_Jitter2_TimeStep_" data-uid="Jitter2.SoftBodies.SoftBody.WorldOnPostStep(Jitter2.TimeStep)">
     <span dir="auto">WorldOnPostStep(TimeStep)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/SoftBodies/SoftBody.cs/#L112"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/SoftBodies/SoftBody.cs/#L124"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Called after each world step to update the activation state of the soft body's shapes.</p>
