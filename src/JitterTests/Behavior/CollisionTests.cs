@@ -107,6 +107,22 @@ public class CollisionTests
     }
 
     [Test]
+    public void TransformedShapeRejectsSingularMatricesBeforeUpdatingBounds()
+    {
+        var sphere = new SphereShape(1);
+        var zeroScale = JMatrix.CreateScale(1, 0, 1);
+        Assert.Throws<ArgumentException>(() => new TransformedShape(sphere, zeroScale));
+
+        var reflection = JMatrix.CreateScale(-2, 1, 1);
+        var shape = new TransformedShape(sphere, new JVector(0, 2, 0), reflection);
+        var bounds = shape.WorldBoundingBox;
+        var dependentRows = new JMatrix(1, 2, 3, 2, 4, 6, 0, 1, 0);
+        Assert.Throws<ArgumentException>(() => shape.Transformation = dependentRows);
+        Assert.That(shape.Transformation, Is.EqualTo(reflection));
+        Assert.That(shape.WorldBoundingBox, Is.EqualTo(bounds));
+    }
+
+    [Test]
     public void DistantSphereRayCastPreservesEntryNormalAndRejectsNearMiss()
     {
 #if USE_DOUBLE_PRECISION

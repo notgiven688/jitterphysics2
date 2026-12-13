@@ -60,7 +60,8 @@ public class TransformedShape : RigidBodyShape
     /// Thrown when <paramref name="shape"/> is <see langword="null"/>.
     /// </exception>
     /// <exception cref="ArgumentException">
-    /// Thrown when <paramref name="translation"/> or <paramref name="transform"/> contains a non-finite value.
+    /// Thrown when <paramref name="translation"/> or <paramref name="transform"/> contains a non-finite value,
+    /// or the determinant of <paramref name="transform"/> is zero or non-finite.
     /// </exception>
     public TransformedShape(RigidBodyShape shape, in JVector translation, in JMatrix transform)
     {
@@ -68,10 +69,7 @@ public class TransformedShape : RigidBodyShape
 
         OriginalShape = shape;
         this.translation = ArgumentCheck.Finite(translation, nameof(translation));
-        this.transformation = ArgumentCheck.Finite(transform, nameof(transform));
-
-        AnalyzeTransformation();
-        UpdateWorldBoundingBox();
+        SetTransformation(transform, nameof(transform));
     }
 
     /// <summary>
@@ -85,6 +83,7 @@ public class TransformedShape : RigidBodyShape
     /// <summary>
     /// Creates a shape with rotation, scaling, or shear and no translation.
     /// </summary>
+    /// <exception cref="ArgumentException">The transform must have a finite, nonzero determinant.</exception>
     public TransformedShape(RigidBodyShape shape, JMatrix transform) :
         this(shape, JVector.Zero, transform)
     {
@@ -109,8 +108,14 @@ public class TransformedShape : RigidBodyShape
         }
     }
 
-    private void AnalyzeTransformation()
+    private void SetTransformation(in JMatrix transform, string paramName)
     {
+        ArgumentCheck.Finite(transform, paramName);
+        Real determinant = transform.Determinant();
+        if (determinant == 0 || !Real.IsFinite(determinant))
+            throw new ArgumentException("The transformation must have a finite, nonzero determinant.", paramName);
+
+        transformation = transform;
         if (MathHelper.IsRotationMatrix(transformation))
         {
             JMatrix delta = transformation - JMatrix.Identity;
@@ -120,21 +125,18 @@ public class TransformedShape : RigidBodyShape
         {
             type = TransformationType.General;
         }
+
+        UpdateWorldBoundingBox();
     }
 
     /// <summary>
     /// Gets or sets the linear transformation (rotation, scale, or shear) applied to the shape.
     /// </summary>
+    /// <exception cref="ArgumentException">The transform must have a finite, nonzero determinant.</exception>
     public JMatrix Transformation
     {
         get => transformation;
-        set
-        {
-            DebugCheck.IsFinite(value, nameof(value));
-            transformation = value;
-            AnalyzeTransformation();
-            UpdateWorldBoundingBox();
-        }
+        set => SetTransformation(value, nameof(value));
     }
 
     /// <inheritdoc/>

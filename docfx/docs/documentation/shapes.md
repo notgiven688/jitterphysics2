@@ -82,9 +82,9 @@ The `TransformedShape` takes another shape as input and transforms it.
 public TransformedShape(RigidBodyShape shape, in JVector translation, in JMatrix transform)
 ```
 
-Any affine transformation is possible.
-The wrapped shape might be translated, rotated, scaled and sheared.
-For example, a sphere shape could be transformed into an ellipsoid.
+You can translate, rotate, scale, reflect or shear the wrapped shape.
+The linear transform must have a finite, nonzero determinant. Scaling any axis to zero
+throws an `ArgumentException` and leaves an existing shape unchanged.
 
 ### TriangleShape
 
