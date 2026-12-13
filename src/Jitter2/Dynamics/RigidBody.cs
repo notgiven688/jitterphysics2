@@ -382,7 +382,8 @@ public sealed class RigidBody : IPartitionedSetIndex, IDebugDrawable, IFormattab
     }
 
     /// <summary>
-    /// Contains all bodies this body is in contact with or shares a constraint with.
+    /// Lists the island connections formed by contacts and constraints. A body can appear
+    /// more than once. Static bodies have no island connections, even when in contact.
     /// </summary>
     public ReadOnlyList<RigidBody> Connections => new(InternalConnections);
 

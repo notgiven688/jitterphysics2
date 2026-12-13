@@ -83,6 +83,7 @@ public class BoxShape : RigidBodyShape
         UpdateWorldBoundingBox();
     }
 
+    /// <inheritdoc />
     public override void SupportMap(in JVector direction, out JVector result)
     {
         result.X = MathHelper.SignBit(direction.X) * halfSize.X;
@@ -142,6 +143,7 @@ public class BoxShape : RigidBodyShape
         }
     }
 
+    /// <inheritdoc />
     public override bool LocalRayCast(in JVector origin, in JVector direction, out JVector normal, out Real lambda)
     {
         Real epsilon = (Real)1e-22;
@@ -224,11 +226,13 @@ public class BoxShape : RigidBodyShape
         return true;
     }
 
+    /// <inheritdoc />
     public override void GetCenter(out JVector point)
     {
         point = JVector.Zero;
     }
 
+    /// <inheritdoc />
     public override void CalculateBoundingBox(in JQuaternion orientation, in JVector position, out JBoundingBox box)
     {
         JMatrix.Absolute(JMatrix.CreateFromQuaternion(orientation), out JMatrix absm);
@@ -237,6 +241,7 @@ public class BoxShape : RigidBodyShape
         box.Max = position + ths;
     }
 
+    /// <inheritdoc />
     public override void CalculateMassInertia(out JSymmetricMatrix inertia, out JVector com, out Real mass)
     {
         JVector size = halfSize * (Real)2.0;

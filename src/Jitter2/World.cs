@@ -866,6 +866,9 @@ public sealed partial class World : IDisposable
     /// <param name="body1">The first rigid body involved in the constraint.</param>
     /// <param name="body2">The second rigid body involved in the constraint.</param>
     /// <returns>A new instance of the specified constraint type, already registered with the world.</returns>
+    /// <exception cref="ArgumentNullException">Either body is null.</exception>
+    /// <exception cref="InvalidOperationException">Either body has been removed from this world.</exception>
+    /// <exception cref="ObjectDisposedException">This world has been disposed.</exception>
     /// <exception cref="ArgumentException">
     /// Thrown if either body does not belong to this world.
     /// </exception>

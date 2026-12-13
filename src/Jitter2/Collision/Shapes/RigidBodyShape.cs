@@ -32,8 +32,12 @@ public abstract class RigidBodyShape : Shape
         DebugDrawLocal(ref sink, settings);
     }
 
+    /// <summary>Gets the linear velocity of the attached body, or zero while detached.</summary>
     public sealed override JVector Velocity => RigidBody?.Velocity ?? JVector.Zero;
 
+    /// <summary>Refreshes the cached world bounds without updating the dynamic tree.</summary>
+    /// <param name="dt">Prediction interval for bodies that require continuous collision detection.
+    /// Zero uses only the current pose.</param>
     public sealed override void UpdateWorldBoundingBox(Real dt = (Real)0.0)
     {
         JBoundingBox box;
@@ -81,6 +85,10 @@ public abstract class RigidBodyShape : Shape
         WorldBoundingBox = box;
     }
 
+    /// <summary>Calculates the axis-aligned bounds at the supplied pose without changing the cached bounds.</summary>
+    /// <param name="orientation">Rotation from local space to world space.</param>
+    /// <param name="position">World position of the local origin.</param>
+    /// <param name="box">The resulting world-space bounds.</param>
     public virtual void CalculateBoundingBox(in JQuaternion orientation, in JVector position, out JBoundingBox box)
     {
         ShapeHelper.CalculateBoundingBox(this, orientation, position, out box);
@@ -124,6 +132,7 @@ public abstract class RigidBodyShape : Shape
         return NarrowPhase.RayCast(this, origin, direction, out lambda, out normal);
     }
 
+    /// <inheritdoc />
     [ReferenceFrame(ReferenceFrame.World)]
     public sealed override bool RayCast(in JVector origin, in JVector direction, out JVector normal, out Real lambda)
     {
@@ -146,6 +155,7 @@ public abstract class RigidBodyShape : Shape
         return result;
     }
 
+    /// <inheritdoc />
     [ReferenceFrame(ReferenceFrame.World)]
     public sealed override bool Sweep<T>(in T support, in JQuaternion orientation, in JVector position, in JVector sweep,
         out JVector pointA, out JVector pointB, out JVector normal, out Real lambda)
@@ -187,6 +197,7 @@ public abstract class RigidBodyShape : Shape
             out pointA, out pointB, out normal, out lambda) == NarrowPhase.SweepStatus.Hit;
     }
 
+    /// <inheritdoc />
     [ReferenceFrame(ReferenceFrame.World)]
     public sealed override bool Distance<T>(in T support, in JQuaternion orientation, in JVector position,
         out JVector pointA, out JVector pointB, out JVector normal, out Real distance)

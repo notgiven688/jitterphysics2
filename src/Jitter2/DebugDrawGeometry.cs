@@ -169,6 +169,10 @@ public static class DebugDrawGeometry
         => drawer.DrawArrow(origin, vector, color, DebugDrawSettings.Default);
 
     /// <summary>Draws a wire arrow using the default arrowhead size.</summary>
+    /// <param name="drawer">Receives the generated geometry.</param>
+    /// <param name="origin">World-space position of the tail.</param>
+    /// <param name="vector">Displacement from the tail to the tip.</param>
+    /// <param name="color">Color packed as <c>0xRRGGBBAA</c>.</param>
     /// <param name="segments">Number of segments around the head's base, from 3 to 4096. Default is 12.</param>
     public static void DrawWireArrow(this IDebugDrawer drawer, JVector origin, JVector vector, uint color,
         int segments = 12)
@@ -215,7 +219,11 @@ public static class DebugDrawGeometry
     /// Triangles face outward so the arrow can be rendered with back-face culling.
     /// Zero-radius and very short arrows are represented by a segment.
     /// </remarks>
+    /// <param name="drawer">Receives the generated geometry.</param>
+    /// <param name="origin">World-space position of the tail.</param>
+    /// <param name="vector">Displacement from the tail to the tip.</param>
     /// <param name="radius">Shaft radius in world units, clamped to 5% of the arrow length and half the head's base radius. Must be finite and nonnegative.</param>
+    /// <param name="color">Color packed as <c>0xRRGGBBAA</c>.</param>
     /// <param name="segments">Number of sides around the shaft and head, from 3 to 4096. Default is 12.</param>
     public static void DrawSolidArrow(this IDebugDrawer drawer, JVector origin, JVector vector, Real radius,
         uint color, int segments = 12)
@@ -280,6 +288,11 @@ public static class DebugDrawGeometry
         });
 
     /// <summary>Draws a wire orientation frame with a single color.</summary>
+    /// <param name="drawer">Receives the generated geometry.</param>
+    /// <param name="center">World-space origin of the frame.</param>
+    /// <param name="orientation">Rotation from local axes to world space.</param>
+    /// <param name="size">Length of each axis in world units.</param>
+    /// <param name="color">Color packed as <c>0xRRGGBBAA</c>.</param>
     /// <param name="segments">Number of segments around each arrowhead base, from 3 to 4096. Default is 12.</param>
     public static void DrawWireFrame(this IDebugDrawer drawer, JVector center, JQuaternion orientation, Real size, uint color,
         int segments = 12)
@@ -289,6 +302,10 @@ public static class DebugDrawGeometry
     /// Draws a wire orientation frame with a separate color for each local axis.
     /// The colors follow the axes as the orientation changes.
     /// </summary>
+    /// <param name="drawer">Receives the generated geometry.</param>
+    /// <param name="center">World-space origin of the frame.</param>
+    /// <param name="orientation">Rotation from local axes to world space.</param>
+    /// <param name="size">Length of each axis in world units.</param>
     /// <param name="xColor">Color of the local X axis, packed as <c>0xRRGGBBAA</c>.</param>
     /// <param name="yColor">Color of the local Y axis, packed as <c>0xRRGGBBAA</c>.</param>
     /// <param name="zColor">Color of the local Z axis, packed as <c>0xRRGGBBAA</c>.</param>

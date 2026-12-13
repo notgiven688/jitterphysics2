@@ -51,6 +51,7 @@ public class SphereShape : RigidBodyShape
         UpdateWorldBoundingBox();
     }
 
+    /// <inheritdoc />
     public override void SupportMap(in JVector direction, out JVector result)
     {
         result = JVector.Normalize(direction);
@@ -65,11 +66,13 @@ public class SphereShape : RigidBodyShape
         return 1;
     }
 
+    /// <inheritdoc />
     public override void GetCenter(out JVector point)
     {
         point = JVector.Zero;
     }
 
+    /// <inheritdoc />
     public override void CalculateBoundingBox(in JQuaternion orientation, in JVector position, out JBoundingBox box)
     {
         box.Min = new JVector(-radius);
@@ -79,6 +82,7 @@ public class SphereShape : RigidBodyShape
         JVector.Add(box.Max, position, out box.Max);
     }
 
+    /// <inheritdoc />
     public override bool LocalRayCast(in JVector origin, in JVector direction, out JVector normal, out Real lambda)
     {
         normal = JVector.Zero;
@@ -112,6 +116,7 @@ public class SphereShape : RigidBodyShape
         return true;
     }
 
+    /// <inheritdoc />
     public override void CalculateMassInertia(out JSymmetricMatrix inertia, out JVector com, out Real mass)
     {
         mass = (Real)(4.0 / 3.0) * MathR.PI * radius * radius * radius;

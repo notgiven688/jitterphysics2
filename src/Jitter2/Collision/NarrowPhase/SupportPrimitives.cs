@@ -75,6 +75,7 @@ public static class SupportPrimitives
     /// </summary>
     public readonly struct Point : ISupportFeature
     {
+        /// <inheritdoc />
         public readonly void SupportMap(in JVector direction, out JVector result) => result = JVector.Zero;
 
         /// <inheritdoc/>
@@ -84,6 +85,7 @@ public static class SupportPrimitives
             return 1;
         }
 
+        /// <inheritdoc />
         public readonly void GetCenter(out JVector point) => point = JVector.Zero;
     }
 
@@ -94,6 +96,7 @@ public static class SupportPrimitives
     {
         private readonly Real radius = ArgumentCheck.Positive(radius, nameof(radius));
 
+        /// <inheritdoc />
         public readonly void SupportMap(in JVector direction, out JVector result) => result = JVector.Normalize(direction) * radius;
 
         /// <inheritdoc/>
@@ -103,6 +106,7 @@ public static class SupportPrimitives
             return 1;
         }
 
+        /// <inheritdoc />
         public readonly void GetCenter(out JVector point) => point = JVector.Zero;
     }
 
@@ -113,6 +117,7 @@ public static class SupportPrimitives
     {
         private readonly JVector halfExtents = ArgumentCheck.PositiveComponents(halfExtents, nameof(halfExtents));
 
+        /// <inheritdoc />
         public readonly void SupportMap(in JVector direction, out JVector result)
         {
             result.X = MathHelper.SignBit(direction.X) * halfExtents.X;
@@ -124,6 +129,7 @@ public static class SupportPrimitives
         public readonly int SupportFeature(in JVector direction, Real tolerance, Span<JVector> vertices) =>
             SupportFeatureSampler.Sample(this, direction, tolerance, vertices);
 
+        /// <inheritdoc />
         public readonly void GetCenter(out JVector point) => point = JVector.Zero;
     }
 
@@ -135,6 +141,7 @@ public static class SupportPrimitives
         private readonly Real radius = ArgumentCheck.Positive(radius, nameof(radius));
         private readonly Real halfLength = ArgumentCheck.NonNegative(halfLength, nameof(halfLength));
 
+        /// <inheritdoc />
         public readonly void SupportMap(in JVector direction, out JVector result)
         {
             result = JVector.Normalize(direction) * radius;
@@ -145,6 +152,7 @@ public static class SupportPrimitives
         public readonly int SupportFeature(in JVector direction, Real tolerance, Span<JVector> vertices) =>
             SupportFeatureSampler.Sample(this, direction, tolerance, vertices);
 
+        /// <inheritdoc />
         public readonly void GetCenter(out JVector point) => point = JVector.Zero;
     }
 
@@ -156,6 +164,7 @@ public static class SupportPrimitives
         private readonly Real radius = ArgumentCheck.Positive(radius, nameof(radius));
         private readonly Real halfHeight = ArgumentCheck.Positive(halfHeight, nameof(halfHeight));
 
+        /// <inheritdoc />
         public readonly void SupportMap(in JVector direction, out JVector result)
         {
             Real sigma = MathR.Sqrt(direction.X * direction.X + direction.Z * direction.Z);
@@ -178,6 +187,7 @@ public static class SupportPrimitives
         public readonly int SupportFeature(in JVector direction, Real tolerance, Span<JVector> vertices) =>
             SupportFeatureSampler.Sample(this, direction, tolerance, vertices);
 
+        /// <inheritdoc />
         public readonly void GetCenter(out JVector point) => point = JVector.Zero;
     }
 
@@ -190,6 +200,7 @@ public static class SupportPrimitives
         private readonly Real radius = ArgumentCheck.Positive(radius, nameof(radius));
         private readonly Real height = ArgumentCheck.Positive(height, nameof(height));
 
+        /// <inheritdoc />
         public readonly void SupportMap(in JVector direction, out JVector result)
         {
             const Real zeroEpsilon = (Real)1e-12;
@@ -212,6 +223,7 @@ public static class SupportPrimitives
         public readonly int SupportFeature(in JVector direction, Real tolerance, Span<JVector> vertices) =>
             SupportFeatureSampler.Sample(this, direction, tolerance, vertices);
 
+        /// <inheritdoc />
         public readonly void GetCenter(out JVector point) => point = JVector.Zero;
     }
 }

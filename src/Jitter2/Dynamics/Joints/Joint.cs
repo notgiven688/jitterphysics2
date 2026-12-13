@@ -42,7 +42,7 @@ public class Joint : IDebugDrawable
     protected void Deregister(Constraint constraint) => constraints.Remove(constraint);
 
     /// <summary>
-    /// Enables all constraints in this joint.
+    /// Enables all valid constraints in this joint.
     /// </summary>
     public void Enable()
     {
@@ -54,7 +54,7 @@ public class Joint : IDebugDrawable
     }
 
     /// <summary>
-    /// Temporarily disables all constraints in this joint.
+    /// Temporarily disables all valid constraints in this joint.
     /// For a complete removal use <see cref="Joint.Remove()"/>.
     /// </summary>
     public void Disable()
@@ -67,7 +67,7 @@ public class Joint : IDebugDrawable
     }
 
     /// <summary>
-    /// Removes all constraints in this joint from their world.
+    /// Removes the remaining valid constraints from their world and clears the joint.
     /// </summary>
     public void Remove()
     {
@@ -80,6 +80,7 @@ public class Joint : IDebugDrawable
         constraints.Clear();
     }
 
+    /// <summary>Draws the joint using the default visualization settings.</summary>
     public virtual void DebugDraw(IDebugDrawer drawer)
         => DebugDraw(drawer, DebugDrawSettings.Default);
 

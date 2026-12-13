@@ -61,6 +61,7 @@ public struct VertexSupportMap : ISupportFeature, IEquatable<VertexSupportMap>
 
     }
 
+    /// <inheritdoc />
     public readonly void SupportMap(in JVector direction, out JVector result)
     {
         if (Vector.IsHardwareAccelerated) SupportMapAccelerated(direction, out result);
@@ -146,6 +147,7 @@ public struct VertexSupportMap : ISupportFeature, IEquatable<VertexSupportMap>
         result = new JVector(xvalues[index], yvalues[index], zvalues[index]);
     }
 
+    /// <inheritdoc />
     public readonly void GetCenter(out JVector point) => point = center;
 
     /// <inheritdoc/>

@@ -252,13 +252,15 @@ public partial class DynamicTree
     public ReadOnlySpan<double> DebugTimings => debugTimings;
 
     /// <summary>
-    /// Gets the number of updated proxies during the last call to <see cref="Update"/>.
+    /// Gets the number of active proxies selected for reinsertion during the last
+    /// <see cref="Update(bool, Real)"/>. This includes newly activated proxies.
     /// </summary>
     public int UpdatedProxyCount => movedLeaves.Count;
 
     /// <summary>
     /// Gets the total allocated slot count and the number of entries in the internal hash set
-    /// used to store potential overlaps.
+    /// used to store potential overlaps. Entries can include stale pairs awaiting pruning.
+    /// Use <see cref="EnumerateOverlaps"/> to test the current proxy bounds.
     /// </summary>
     public (int TotalSize, int Count) HashSetInfo => (potentialPairs.Slots.Length, potentialPairs.Count);
 
@@ -285,7 +287,8 @@ public partial class DynamicTree
     }
 
     /// <summary>
-    /// Enumerates all potential collision pairs and invokes the specified action for each.
+    /// Invokes the action for each stored pair that passes the filter and whose current
+    /// world bounding boxes overlap. This does not test the underlying shapes.
     /// </summary>
     /// <param name="action">The action to invoke for each overlapping pair.</param>
     /// <param name="multiThread">If <c>true</c>, uses multithreading for enumeration.</param>
@@ -507,7 +510,8 @@ public partial class DynamicTree
     }
 
     /// <summary>
-    /// Marks a proxy as active, causing it to be tracked for movement during updates.
+    /// Marks a proxy as active. The next <see cref="Update(bool, Real)"/> reinserts a
+    /// newly activated proxy to restore pairs pruned while it was inactive.
     /// </summary>
     /// <typeparam name="T">The proxy type.</typeparam>
     /// <param name="proxy">The proxy to activate.</param>

@@ -38,15 +38,19 @@ public abstract class Shape : IDynamicTreeProxy, IUpdatableBoundingBox, ISupport
 
     internal bool IsRegistered => (this as IPartitionedSetIndex).SetIndex != -1;
 
+    /// <inheritdoc />
     [ReferenceFrame(ReferenceFrame.World)]
     public abstract JVector Velocity { get; }
 
+    /// <inheritdoc />
     [ReferenceFrame(ReferenceFrame.World)]
     public abstract void UpdateWorldBoundingBox(Real dt = (Real)0.0);
 
+    /// <inheritdoc />
     [ReferenceFrame(ReferenceFrame.World)]
     public abstract bool RayCast(in JVector origin, in JVector direction, out JVector normal, out Real lambda);
 
+    /// <inheritdoc />
     [ReferenceFrame(ReferenceFrame.World)]
     public abstract bool Sweep<T>(in T support, in JQuaternion orientation, in JVector position, in JVector sweep,
         out JVector pointA, out JVector pointB, out JVector normal, out Real lambda)
@@ -66,6 +70,7 @@ public abstract class Shape : IDynamicTreeProxy, IUpdatableBoundingBox, ISupport
             out pointA, out pointB, out normal, out lambda) == NarrowPhase.SweepStatus.Hit;
     }
 
+    /// <inheritdoc />
     [ReferenceFrame(ReferenceFrame.World)]
     public abstract bool Distance<T>(in T support, in JQuaternion orientation, in JVector position,
         out JVector pointA, out JVector pointB, out JVector normal, out Real distance)

@@ -43,6 +43,9 @@ public unsafe struct SmallConstraintData
     /// <summary>Gets whether this constraint is enabled.</summary>
     public readonly bool IsEnabled => DispatchId != 0;
 
+    /// <summary>Prepares an enabled constraint for the solver iterations.</summary>
+    /// <param name="constraint">Mutable data matching this instance's solver callbacks.</param>
+    /// <param name="timeStep">Timing information for the current step.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public readonly void PrepareForIteration(ref SmallConstraintData constraint, in TimeStep timeStep)
     {
@@ -50,6 +53,9 @@ public unsafe struct SmallConstraintData
         ((delegate*<ref SmallConstraintData, in TimeStep, void>)dispatch.Prepare)(ref constraint, timeStep);
     }
 
+    /// <summary>Runs one solver iteration for an enabled constraint.</summary>
+    /// <param name="constraint">Mutable data matching this instance's solver callbacks.</param>
+    /// <param name="timeStep">Timing information for the current step.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public readonly void Iterate(ref SmallConstraintData constraint, in TimeStep timeStep)
     {
@@ -88,6 +94,9 @@ public unsafe struct ConstraintData
     /// <summary>Gets whether this constraint is enabled.</summary>
     public readonly bool IsEnabled => DispatchId != 0;
 
+    /// <summary>Prepares an enabled constraint for the solver iterations.</summary>
+    /// <param name="constraint">Mutable data matching this instance's solver callbacks.</param>
+    /// <param name="timeStep">Timing information for the current step.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public readonly void PrepareForIteration(ref ConstraintData constraint, in TimeStep timeStep)
     {
@@ -95,6 +104,9 @@ public unsafe struct ConstraintData
         ((delegate*<ref ConstraintData, in TimeStep, void>)dispatch.Prepare)(ref constraint, timeStep);
     }
 
+    /// <summary>Runs one solver iteration for an enabled constraint.</summary>
+    /// <param name="constraint">Mutable data matching this instance's solver callbacks.</param>
+    /// <param name="timeStep">Timing information for the current step.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public readonly void Iterate(ref ConstraintData constraint, in TimeStep timeStep)
     {
@@ -180,6 +192,9 @@ public abstract class Constraint<T> : Constraint where T : unmanaged
     /// <summary>
     /// Gets a reference to the constraint's typed data stored in unmanaged memory.
     /// </summary>
+    /// <remarks>Do not retain this reference across storage changes, removal, or world disposal.</remarks>
+    /// <exception cref="InvalidOperationException">The constraint is unregistered or has been removed.</exception>
+    /// <exception cref="ObjectDisposedException">The owning world has been disposed.</exception>
     public ref T Data
     {
         get
@@ -291,12 +306,10 @@ public abstract class Constraint : IDebugDrawable
     }
 
     /// <summary>
-    /// Verifies that this constraint has been properly created via the World class.
+    /// Verifies that the constraint still has live storage in its world.
     /// </summary>
-    /// <exception cref="InvalidOperationException">
-    /// Thrown if the constraint was instantiated directly instead of through
-    /// <see cref="World.CreateConstraint{T}(RigidBody, RigidBody)"/>.
-    /// </exception>
+    /// <exception cref="InvalidOperationException">The constraint was never registered or has been removed.</exception>
+    /// <exception cref="ObjectDisposedException">The owning world has been disposed.</exception>
     protected void VerifyNotZero()
     {
         if (Handle.IsZero)
@@ -327,8 +340,13 @@ public abstract class Constraint : IDebugDrawable
     {
     }
 
+    /// <summary>Gets or sets the registered solver ID used when this constraint is enabled.</summary>
     protected uint DispatchId { get; set; }
 
+    /// <summary>Registers solver callbacks for the full constraint layout. Register once per constraint type.</summary>
+    /// <param name="prepare">Prepares the constraint for the solver iterations.</param>
+    /// <param name="iterate">Performs one solver iteration.</param>
+    /// <returns>The ID to assign to <see cref="DispatchId"/> in <see cref="Create()"/>.</returns>
     protected static unsafe uint RegisterFullConstraint(
         delegate*<ref ConstraintData, in TimeStep, void> prepare,
         delegate*<ref ConstraintData, in TimeStep, void> iterate)
@@ -336,6 +354,10 @@ public abstract class Constraint : IDebugDrawable
         return ConstraintDispatchTable.Register(prepare, iterate);
     }
 
+    /// <summary>Registers solver callbacks for the small constraint layout. Register once per constraint type.</summary>
+    /// <param name="prepare">Prepares the constraint for the solver iterations.</param>
+    /// <param name="iterate">Performs one solver iteration.</param>
+    /// <returns>The ID to assign to <see cref="DispatchId"/> in <see cref="Create()"/>.</returns>
     protected static unsafe uint RegisterSmallConstraint(
         delegate*<ref SmallConstraintData, in TimeStep, void> prepare,
         delegate*<ref SmallConstraintData, in TimeStep, void> iterate)
@@ -351,6 +373,8 @@ public abstract class Constraint : IDebugDrawable
     /// An enabled constraint is solved only while at least one connected body is dynamic and awake.
     /// Changing body motion types or activation states does not change this property.
     /// </remarks>
+    /// <exception cref="InvalidOperationException">The constraint is unregistered or cannot be enabled without a solver dispatch.</exception>
+    /// <exception cref="ObjectDisposedException">The owning world has been disposed.</exception>
     public unsafe bool IsEnabled
     {
         get

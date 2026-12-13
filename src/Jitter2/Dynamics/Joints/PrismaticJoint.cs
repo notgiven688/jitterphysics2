@@ -15,14 +15,21 @@ namespace Jitter2.Dynamics.Constraints;
 /// </summary>
 public class PrismaticJoint : Joint
 {
+    /// <summary>The first body connected by the joint.</summary>
     public RigidBody Body1 { get; private set; }
+    /// <summary>The second body connected by the joint.</summary>
     public RigidBody Body2 { get; private set; }
 
+    /// <summary>Constrains the anchors to slide along the joint axis within the specified limits.</summary>
     public PointOnLine Slider { get; }
 
+    /// <summary>Locks relative rotation for a pinned joint. Otherwise null.</summary>
     public FixedAngle? FixedAngle { get; }
+    /// <summary>Allows rotation about the sliding axis for an unpinned joint. Otherwise null.</summary>
     public HingeAngle? HingeAngle { get; }
+    /// <summary>Drives relative velocity when <see cref="JointDrive.Motor"/> is selected. Otherwise null.</summary>
     public LinearMotor? Motor { get; }
+    /// <summary>Drives the joint toward its target when <see cref="JointDrive.Servo"/> is selected. Otherwise null.</summary>
     public LinearAxisServo? Servo { get; }
 
     /// <inheritdoc cref="PrismaticJoint(World, RigidBody, RigidBody, JVector, JVector, LinearLimit, JointDrive, bool)"/>
@@ -86,9 +93,9 @@ public class PrismaticJoint : Joint
     /// <param name="drive">The optional drive. Motor and servo force default to zero.</param>
     /// <exception cref="ArgumentOutOfRangeException">The drive selection is invalid.</exception>
     /// <exception cref="ArgumentException">
-    /// Thrown when <paramref name="center"/> contains a non-finite value, when <paramref name="axis"/> is zero
-    /// or contains a non-finite value, when either limit value is NaN, when either body does not belong to
-    /// <paramref name="world"/>, or when both body references are the same.
+    /// The anchor is non-finite or a limit is NaN.
+    /// The axis must have a finite squared length greater than 1e-12.
+    /// The bodies must be distinct and belong to <paramref name="world"/>.
     /// </exception>
     public PrismaticJoint(World world, RigidBody body1, RigidBody body2, JVector center, JVector axis, LinearLimit limit,
         JointDrive drive, bool pinned = true)
