@@ -195,7 +195,7 @@
 
   <h3 id="Jitter2_Dynamics_Constraints_WeldJoint__ctor_Jitter2_World_Jitter2_Dynamics_RigidBody_Jitter2_Dynamics_RigidBody_Jitter2_LinearMath_JVector_" data-uid="Jitter2.Dynamics.Constraints.WeldJoint.#ctor(Jitter2.World,Jitter2.Dynamics.RigidBody,Jitter2.Dynamics.RigidBody,Jitter2.LinearMath.JVector)">
     <span dir="auto">WeldJoint(World, RigidBody, RigidBody, JVector)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/WeldJoint.cs/#L31"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/WeldJoint.cs/#L38"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Initializes a new weld joint.</p>
@@ -209,11 +209,14 @@
   <h4 class="section">Parameters</h4>
   <dl class="parameters">
     <dt><code>world</code> <a class="xref" href="Jitter2.World.html">World</a></dt>
-    <dd></dd>
+    <dd><p>The world containing both bodies.</p>
+</dd>
     <dt><code>body1</code> <a class="xref" href="Jitter2.Dynamics.RigidBody.html">RigidBody</a></dt>
-    <dd></dd>
+    <dd><p>The first body.</p>
+</dd>
     <dt><code>body2</code> <a class="xref" href="Jitter2.Dynamics.RigidBody.html">RigidBody</a></dt>
-    <dd></dd>
+    <dd><p>The second body.</p>
+</dd>
     <dt><code>center</code> <a class="xref" href="Jitter2.LinearMath.JVector.html">JVector</a></dt>
     <dd><p>The shared anchor point in world space.</p>
 </dd>
@@ -245,10 +248,11 @@ to <code class="paramref">world</code>, or when both body references are the sam
 
   <h3 id="Jitter2_Dynamics_Constraints_WeldJoint_BallSocket" data-uid="Jitter2.Dynamics.Constraints.WeldJoint.BallSocket">
     <span dir="auto">BallSocket</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/WeldJoint.cs/#L21"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/WeldJoint.cs/#L25"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"></div>
+  <div class="markdown level1 summary"><p>Keeps the two anchor points together.</p>
+</div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
@@ -276,10 +280,11 @@ to <code class="paramref">world</code>, or when both body references are the sam
 
   <h3 id="Jitter2_Dynamics_Constraints_WeldJoint_Body1" data-uid="Jitter2.Dynamics.Constraints.WeldJoint.Body1">
     <span dir="auto">Body1</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/WeldJoint.cs/#L17"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/WeldJoint.cs/#L18"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"></div>
+  <div class="markdown level1 summary"><p>The first body connected by the joint.</p>
+</div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
@@ -307,10 +312,11 @@ to <code class="paramref">world</code>, or when both body references are the sam
 
   <h3 id="Jitter2_Dynamics_Constraints_WeldJoint_Body2" data-uid="Jitter2.Dynamics.Constraints.WeldJoint.Body2">
     <span dir="auto">Body2</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/WeldJoint.cs/#L18"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/WeldJoint.cs/#L20"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"></div>
+  <div class="markdown level1 summary"><p>The second body connected by the joint.</p>
+</div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
@@ -338,10 +344,11 @@ to <code class="paramref">world</code>, or when both body references are the sam
 
   <h3 id="Jitter2_Dynamics_Constraints_WeldJoint_FixedAngle" data-uid="Jitter2.Dynamics.Constraints.WeldJoint.FixedAngle">
     <span dir="auto">FixedAngle</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/WeldJoint.cs/#L20"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/WeldJoint.cs/#L23"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"></div>
+  <div class="markdown level1 summary"><p>Preserves the initial relative orientation.</p>
+</div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">

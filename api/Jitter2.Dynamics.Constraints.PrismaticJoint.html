@@ -196,7 +196,7 @@ Relative rotation can be locked or allowed around the sliding axis.</p>
 
   <h3 id="Jitter2_Dynamics_Constraints_PrismaticJoint__ctor_Jitter2_World_Jitter2_Dynamics_RigidBody_Jitter2_Dynamics_RigidBody_Jitter2_LinearMath_JVector_Jitter2_LinearMath_JVector_" data-uid="Jitter2.Dynamics.Constraints.PrismaticJoint.#ctor(Jitter2.World,Jitter2.Dynamics.RigidBody,Jitter2.Dynamics.RigidBody,Jitter2.LinearMath.JVector,Jitter2.LinearMath.JVector)">
     <span dir="auto">PrismaticJoint(World, RigidBody, RigidBody, JVector, JVector)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/PrismaticJoint.cs/#L29"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/PrismaticJoint.cs/#L36"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Initializes a new prismatic joint.</p>
@@ -240,9 +240,9 @@ Relative rotation can be locked or allowed around the sliding axis.</p>
     <dd><p>The drive selection is invalid.</p>
 </dd>
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
-    <dd><p>Thrown when <code class="paramref">center</code> contains a non-finite value, when <code class="paramref">axis</code> is zero
-or contains a non-finite value, when either limit value is NaN, when either body does not belong to
-<code class="paramref">world</code>, or when both body references are the same.</p>
+    <dd><p>The anchor is non-finite or a limit is NaN.
+The axis must have a finite squared length greater than 1e-12.
+The bodies must be distinct and belong to <code class="paramref">world</code>.</p>
 </dd>
   </dl>
 
@@ -252,7 +252,7 @@ or contains a non-finite value, when either limit value is NaN, when either body
 
   <h3 id="Jitter2_Dynamics_Constraints_PrismaticJoint__ctor_Jitter2_World_Jitter2_Dynamics_RigidBody_Jitter2_Dynamics_RigidBody_Jitter2_LinearMath_JVector_Jitter2_LinearMath_JVector_Jitter2_Dynamics_Constraints_JointDrive_System_Boolean_" data-uid="Jitter2.Dynamics.Constraints.PrismaticJoint.#ctor(Jitter2.World,Jitter2.Dynamics.RigidBody,Jitter2.Dynamics.RigidBody,Jitter2.LinearMath.JVector,Jitter2.LinearMath.JVector,Jitter2.Dynamics.Constraints.JointDrive,System.Boolean)">
     <span dir="auto">PrismaticJoint(World, RigidBody, RigidBody, JVector, JVector, JointDrive, bool)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/PrismaticJoint.cs/#L53"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/PrismaticJoint.cs/#L60"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Initializes a new prismatic joint.</p>
@@ -302,9 +302,9 @@ or contains a non-finite value, when either limit value is NaN, when either body
     <dd><p>The drive selection is invalid.</p>
 </dd>
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
-    <dd><p>Thrown when <code class="paramref">center</code> contains a non-finite value, when <code class="paramref">axis</code> is zero
-or contains a non-finite value, when either limit value is NaN, when either body does not belong to
-<code class="paramref">world</code>, or when both body references are the same.</p>
+    <dd><p>The anchor is non-finite or a limit is NaN.
+The axis must have a finite squared length greater than 1e-12.
+The bodies must be distinct and belong to <code class="paramref">world</code>.</p>
 </dd>
   </dl>
 
@@ -314,7 +314,7 @@ or contains a non-finite value, when either limit value is NaN, when either body
 
   <h3 id="Jitter2_Dynamics_Constraints_PrismaticJoint__ctor_Jitter2_World_Jitter2_Dynamics_RigidBody_Jitter2_Dynamics_RigidBody_Jitter2_LinearMath_JVector_Jitter2_LinearMath_JVector_Jitter2_Dynamics_Constraints_LinearLimit_" data-uid="Jitter2.Dynamics.Constraints.PrismaticJoint.#ctor(Jitter2.World,Jitter2.Dynamics.RigidBody,Jitter2.Dynamics.RigidBody,Jitter2.LinearMath.JVector,Jitter2.LinearMath.JVector,Jitter2.Dynamics.Constraints.LinearLimit)">
     <span dir="auto">PrismaticJoint(World, RigidBody, RigidBody, JVector, JVector, LinearLimit)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/PrismaticJoint.cs/#L41"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/PrismaticJoint.cs/#L48"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Initializes a new prismatic joint.</p>
@@ -361,9 +361,9 @@ or contains a non-finite value, when either limit value is NaN, when either body
     <dd><p>The drive selection is invalid.</p>
 </dd>
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
-    <dd><p>Thrown when <code class="paramref">center</code> contains a non-finite value, when <code class="paramref">axis</code> is zero
-or contains a non-finite value, when either limit value is NaN, when either body does not belong to
-<code class="paramref">world</code>, or when both body references are the same.</p>
+    <dd><p>The anchor is non-finite or a limit is NaN.
+The axis must have a finite squared length greater than 1e-12.
+The bodies must be distinct and belong to <code class="paramref">world</code>.</p>
 </dd>
   </dl>
 
@@ -373,7 +373,7 @@ or contains a non-finite value, when either limit value is NaN, when either body
 
   <h3 id="Jitter2_Dynamics_Constraints_PrismaticJoint__ctor_Jitter2_World_Jitter2_Dynamics_RigidBody_Jitter2_Dynamics_RigidBody_Jitter2_LinearMath_JVector_Jitter2_LinearMath_JVector_Jitter2_Dynamics_Constraints_LinearLimit_Jitter2_Dynamics_Constraints_JointDrive_System_Boolean_" data-uid="Jitter2.Dynamics.Constraints.PrismaticJoint.#ctor(Jitter2.World,Jitter2.Dynamics.RigidBody,Jitter2.Dynamics.RigidBody,Jitter2.LinearMath.JVector,Jitter2.LinearMath.JVector,Jitter2.Dynamics.Constraints.LinearLimit,Jitter2.Dynamics.Constraints.JointDrive,System.Boolean)">
     <span dir="auto">PrismaticJoint(World, RigidBody, RigidBody, JVector, JVector, LinearLimit, JointDrive, bool)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/PrismaticJoint.cs/#L93"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/PrismaticJoint.cs/#L100"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Initializes a new prismatic joint.</p>
@@ -426,9 +426,9 @@ or contains a non-finite value, when either limit value is NaN, when either body
     <dd><p>The drive selection is invalid.</p>
 </dd>
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
-    <dd><p>Thrown when <code class="paramref">center</code> contains a non-finite value, when <code class="paramref">axis</code> is zero
-or contains a non-finite value, when either limit value is NaN, when either body does not belong to
-<code class="paramref">world</code>, or when both body references are the same.</p>
+    <dd><p>The anchor is non-finite or a limit is NaN.
+The axis must have a finite squared length greater than 1e-12.
+The bodies must be distinct and belong to <code class="paramref">world</code>.</p>
 </dd>
   </dl>
 
@@ -438,7 +438,7 @@ or contains a non-finite value, when either limit value is NaN, when either body
 
   <h3 id="Jitter2_Dynamics_Constraints_PrismaticJoint__ctor_Jitter2_World_Jitter2_Dynamics_RigidBody_Jitter2_Dynamics_RigidBody_Jitter2_LinearMath_JVector_Jitter2_LinearMath_JVector_Jitter2_Dynamics_Constraints_LinearLimit_System_Boolean_" data-uid="Jitter2.Dynamics.Constraints.PrismaticJoint.#ctor(Jitter2.World,Jitter2.Dynamics.RigidBody,Jitter2.Dynamics.RigidBody,Jitter2.LinearMath.JVector,Jitter2.LinearMath.JVector,Jitter2.Dynamics.Constraints.LinearLimit,System.Boolean)">
     <span dir="auto">PrismaticJoint(World, RigidBody, RigidBody, JVector, JVector, LinearLimit, bool)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/PrismaticJoint.cs/#L47"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/PrismaticJoint.cs/#L54"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Initializes a new prismatic joint.</p>
@@ -488,9 +488,9 @@ or contains a non-finite value, when either limit value is NaN, when either body
     <dd><p>The drive selection is invalid.</p>
 </dd>
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
-    <dd><p>Thrown when <code class="paramref">center</code> contains a non-finite value, when <code class="paramref">axis</code> is zero
-or contains a non-finite value, when either limit value is NaN, when either body does not belong to
-<code class="paramref">world</code>, or when both body references are the same.</p>
+    <dd><p>The anchor is non-finite or a limit is NaN.
+The axis must have a finite squared length greater than 1e-12.
+The bodies must be distinct and belong to <code class="paramref">world</code>.</p>
 </dd>
   </dl>
 
@@ -500,7 +500,7 @@ or contains a non-finite value, when either limit value is NaN, when either body
 
   <h3 id="Jitter2_Dynamics_Constraints_PrismaticJoint__ctor_Jitter2_World_Jitter2_Dynamics_RigidBody_Jitter2_Dynamics_RigidBody_Jitter2_LinearMath_JVector_Jitter2_LinearMath_JVector_Jitter2_Dynamics_Constraints_LinearLimit_System_Boolean_System_Boolean_" data-uid="Jitter2.Dynamics.Constraints.PrismaticJoint.#ctor(Jitter2.World,Jitter2.Dynamics.RigidBody,Jitter2.Dynamics.RigidBody,Jitter2.LinearMath.JVector,Jitter2.LinearMath.JVector,Jitter2.Dynamics.Constraints.LinearLimit,System.Boolean,System.Boolean)">
     <span dir="auto">PrismaticJoint(World, RigidBody, RigidBody, JVector, JVector, LinearLimit, bool, bool)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/PrismaticJoint.cs/#L68"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/PrismaticJoint.cs/#L75"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Initializes a new prismatic joint.</p>
@@ -553,9 +553,9 @@ public PrismaticJoint(World world, RigidBody body1, RigidBody body2, JVector cen
     <dd><p>The drive selection is invalid.</p>
 </dd>
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
-    <dd><p>Thrown when <code class="paramref">center</code> contains a non-finite value, when <code class="paramref">axis</code> is zero
-or contains a non-finite value, when either limit value is NaN, when either body does not belong to
-<code class="paramref">world</code>, or when both body references are the same.</p>
+    <dd><p>The anchor is non-finite or a limit is NaN.
+The axis must have a finite squared length greater than 1e-12.
+The bodies must be distinct and belong to <code class="paramref">world</code>.</p>
 </dd>
   </dl>
 
@@ -565,7 +565,7 @@ or contains a non-finite value, when either limit value is NaN, when either body
 
   <h3 id="Jitter2_Dynamics_Constraints_PrismaticJoint__ctor_Jitter2_World_Jitter2_Dynamics_RigidBody_Jitter2_Dynamics_RigidBody_Jitter2_LinearMath_JVector_Jitter2_LinearMath_JVector_System_Boolean_" data-uid="Jitter2.Dynamics.Constraints.PrismaticJoint.#ctor(Jitter2.World,Jitter2.Dynamics.RigidBody,Jitter2.Dynamics.RigidBody,Jitter2.LinearMath.JVector,Jitter2.LinearMath.JVector,System.Boolean)">
     <span dir="auto">PrismaticJoint(World, RigidBody, RigidBody, JVector, JVector, bool)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/PrismaticJoint.cs/#L35"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/PrismaticJoint.cs/#L42"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Initializes a new prismatic joint.</p>
@@ -612,9 +612,9 @@ or contains a non-finite value, when either limit value is NaN, when either body
     <dd><p>The drive selection is invalid.</p>
 </dd>
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
-    <dd><p>Thrown when <code class="paramref">center</code> contains a non-finite value, when <code class="paramref">axis</code> is zero
-or contains a non-finite value, when either limit value is NaN, when either body does not belong to
-<code class="paramref">world</code>, or when both body references are the same.</p>
+    <dd><p>The anchor is non-finite or a limit is NaN.
+The axis must have a finite squared length greater than 1e-12.
+The bodies must be distinct and belong to <code class="paramref">world</code>.</p>
 </dd>
   </dl>
 
@@ -624,7 +624,7 @@ or contains a non-finite value, when either limit value is NaN, when either body
 
   <h3 id="Jitter2_Dynamics_Constraints_PrismaticJoint__ctor_Jitter2_World_Jitter2_Dynamics_RigidBody_Jitter2_Dynamics_RigidBody_Jitter2_LinearMath_JVector_Jitter2_LinearMath_JVector_System_Boolean_System_Boolean_" data-uid="Jitter2.Dynamics.Constraints.PrismaticJoint.#ctor(Jitter2.World,Jitter2.Dynamics.RigidBody,Jitter2.Dynamics.RigidBody,Jitter2.LinearMath.JVector,Jitter2.LinearMath.JVector,System.Boolean,System.Boolean)">
     <span dir="auto">PrismaticJoint(World, RigidBody, RigidBody, JVector, JVector, bool, bool)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/PrismaticJoint.cs/#L59"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/PrismaticJoint.cs/#L66"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Initializes a new prismatic joint.</p>
@@ -674,9 +674,9 @@ public PrismaticJoint(World world, RigidBody body1, RigidBody body2, JVector cen
     <dd><p>The drive selection is invalid.</p>
 </dd>
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
-    <dd><p>Thrown when <code class="paramref">center</code> contains a non-finite value, when <code class="paramref">axis</code> is zero
-or contains a non-finite value, when either limit value is NaN, when either body does not belong to
-<code class="paramref">world</code>, or when both body references are the same.</p>
+    <dd><p>The anchor is non-finite or a limit is NaN.
+The axis must have a finite squared length greater than 1e-12.
+The bodies must be distinct and belong to <code class="paramref">world</code>.</p>
 </dd>
   </dl>
 
@@ -690,10 +690,11 @@ or contains a non-finite value, when either limit value is NaN, when either body
 
   <h3 id="Jitter2_Dynamics_Constraints_PrismaticJoint_Body1" data-uid="Jitter2.Dynamics.Constraints.PrismaticJoint.Body1">
     <span dir="auto">Body1</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/PrismaticJoint.cs/#L18"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/PrismaticJoint.cs/#L19"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"></div>
+  <div class="markdown level1 summary"><p>The first body connected by the joint.</p>
+</div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
@@ -721,10 +722,11 @@ or contains a non-finite value, when either limit value is NaN, when either body
 
   <h3 id="Jitter2_Dynamics_Constraints_PrismaticJoint_Body2" data-uid="Jitter2.Dynamics.Constraints.PrismaticJoint.Body2">
     <span dir="auto">Body2</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/PrismaticJoint.cs/#L19"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/PrismaticJoint.cs/#L21"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"></div>
+  <div class="markdown level1 summary"><p>The second body connected by the joint.</p>
+</div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
@@ -752,10 +754,11 @@ or contains a non-finite value, when either limit value is NaN, when either body
 
   <h3 id="Jitter2_Dynamics_Constraints_PrismaticJoint_FixedAngle" data-uid="Jitter2.Dynamics.Constraints.PrismaticJoint.FixedAngle">
     <span dir="auto">FixedAngle</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/PrismaticJoint.cs/#L23"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/PrismaticJoint.cs/#L27"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"></div>
+  <div class="markdown level1 summary"><p>Locks relative rotation for a pinned joint. Otherwise null.</p>
+</div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
@@ -783,10 +786,11 @@ or contains a non-finite value, when either limit value is NaN, when either body
 
   <h3 id="Jitter2_Dynamics_Constraints_PrismaticJoint_HingeAngle" data-uid="Jitter2.Dynamics.Constraints.PrismaticJoint.HingeAngle">
     <span dir="auto">HingeAngle</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/PrismaticJoint.cs/#L24"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/PrismaticJoint.cs/#L29"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"></div>
+  <div class="markdown level1 summary"><p>Allows rotation about the sliding axis for an unpinned joint. Otherwise null.</p>
+</div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
@@ -814,10 +818,11 @@ or contains a non-finite value, when either limit value is NaN, when either body
 
   <h3 id="Jitter2_Dynamics_Constraints_PrismaticJoint_Motor" data-uid="Jitter2.Dynamics.Constraints.PrismaticJoint.Motor">
     <span dir="auto">Motor</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/PrismaticJoint.cs/#L25"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/PrismaticJoint.cs/#L31"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"></div>
+  <div class="markdown level1 summary"><p>Drives relative velocity when <a class="xref" href="Jitter2.Dynamics.Constraints.JointDrive.html#Jitter2_Dynamics_Constraints_JointDrive_Motor">Motor</a> is selected. Otherwise null.</p>
+</div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
@@ -845,10 +850,11 @@ or contains a non-finite value, when either limit value is NaN, when either body
 
   <h3 id="Jitter2_Dynamics_Constraints_PrismaticJoint_Servo" data-uid="Jitter2.Dynamics.Constraints.PrismaticJoint.Servo">
     <span dir="auto">Servo</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/PrismaticJoint.cs/#L26"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/PrismaticJoint.cs/#L33"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"></div>
+  <div class="markdown level1 summary"><p>Drives the joint toward its target when <a class="xref" href="Jitter2.Dynamics.Constraints.JointDrive.html#Jitter2_Dynamics_Constraints_JointDrive_Servo">Servo</a> is selected. Otherwise null.</p>
+</div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
@@ -876,10 +882,11 @@ or contains a non-finite value, when either limit value is NaN, when either body
 
   <h3 id="Jitter2_Dynamics_Constraints_PrismaticJoint_Slider" data-uid="Jitter2.Dynamics.Constraints.PrismaticJoint.Slider">
     <span dir="auto">Slider</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/PrismaticJoint.cs/#L21"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/PrismaticJoint.cs/#L24"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"></div>
+  <div class="markdown level1 summary"><p>Constrains the anchors to slide along the joint axis within the specified limits.</p>
+</div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">

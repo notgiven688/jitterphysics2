@@ -96,7 +96,7 @@
 
   <h1 id="Jitter2_Dynamics_Constraints_Constraint_1" data-uid="Jitter2.Dynamics.Constraints.Constraint`1" class="text-break">
     <span dir="auto">Class Constraint&lt;T&gt;</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Constraints/Constraint.cs/#L179"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Constraints/Constraint.cs/#L190"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
@@ -278,7 +278,7 @@ property provides typed access to the constraint's unmanaged memory.</p>
 
   <h3 id="Jitter2_Dynamics_Constraints_Constraint_1_Data" data-uid="Jitter2.Dynamics.Constraints.Constraint`1.Data">
     <span dir="auto">Data</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Constraints/Constraint.cs/#L184"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Constraints/Constraint.cs/#L198"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets a reference to the constraint's typed data stored in unmanaged memory.</p>
@@ -302,7 +302,19 @@ property provides typed access to the constraint's unmanaged memory.</p>
 
 
 
+  <h4 class="section" id="Jitter2_Dynamics_Constraints_Constraint_1_Data_remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>Do not retain this reference across storage changes, removal, or world disposal.</p>
+</div>
 
+  <h4 class="section">Exceptions</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.invalidoperationexception">InvalidOperationException</a></dt>
+    <dd><p>The constraint is unregistered or has been removed.</p>
+</dd>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.objectdisposedexception">ObjectDisposedException</a></dt>
+    <dd><p>The owning world has been disposed.</p>
+</dd>
+  </dl>
 
 
 
@@ -310,7 +322,7 @@ property provides typed access to the constraint's unmanaged memory.</p>
 
   <h3 id="Jitter2_Dynamics_Constraints_Constraint_1_IsSmallConstraint" data-uid="Jitter2.Dynamics.Constraints.Constraint`1.IsSmallConstraint">
     <span dir="auto">IsSmallConstraint</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Constraints/Constraint.cs/#L194"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Constraints/Constraint.cs/#L208"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Gets whether this constraint uses the smaller data layout.</p>
@@ -346,7 +358,7 @@ property provides typed access to the constraint's unmanaged memory.</p>
 
   <h3 id="Jitter2_Dynamics_Constraints_Constraint_1_Create" data-uid="Jitter2.Dynamics.Constraints.Constraint`1.Create">
     <span dir="auto">Create()</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Constraints/Constraint.cs/#L197"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Constraints/Constraint.cs/#L211"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Called when the world creates this constraint. Override to set <a class="xref" href="Jitter2.Dynamics.Constraints.Constraint.html#Jitter2_Dynamics_Constraints_Constraint_DispatchId">DispatchId</a>
@@ -374,7 +386,7 @@ to the ID returned by registering the constraint's solver methods.</p>
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Constraints/Constraint.cs/#L179" class="edit-link">Edit this page</a>
+          <a href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Constraints/Constraint.cs/#L190" class="edit-link">Edit this page</a>
         </div>
 
 

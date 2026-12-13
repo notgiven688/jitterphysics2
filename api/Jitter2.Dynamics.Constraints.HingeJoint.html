@@ -196,7 +196,7 @@ Supports angular limits and an optional motor or servo.</p>
 
   <h3 id="Jitter2_Dynamics_Constraints_HingeJoint__ctor_Jitter2_World_Jitter2_Dynamics_RigidBody_Jitter2_Dynamics_RigidBody_Jitter2_LinearMath_JVector_Jitter2_LinearMath_JVector_Jitter2_Dynamics_Constraints_AngularLimit_Jitter2_Dynamics_Constraints_JointDrive_" data-uid="Jitter2.Dynamics.Constraints.HingeJoint.#ctor(Jitter2.World,Jitter2.Dynamics.RigidBody,Jitter2.Dynamics.RigidBody,Jitter2.LinearMath.JVector,Jitter2.LinearMath.JVector,Jitter2.Dynamics.Constraints.AngularLimit,Jitter2.Dynamics.Constraints.JointDrive)">
     <span dir="auto">HingeJoint(World, RigidBody, RigidBody, JVector, JVector, AngularLimit, JointDrive)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/HingeJoint.cs/#L46"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/HingeJoint.cs/#L55"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Initializes a new hinge joint.</p>
@@ -210,11 +210,14 @@ Supports angular limits and an optional motor or servo.</p>
   <h4 class="section">Parameters</h4>
   <dl class="parameters">
     <dt><code>world</code> <a class="xref" href="Jitter2.World.html">World</a></dt>
-    <dd></dd>
+    <dd><p>The world containing both bodies.</p>
+</dd>
     <dt><code>body1</code> <a class="xref" href="Jitter2.Dynamics.RigidBody.html">RigidBody</a></dt>
-    <dd></dd>
+    <dd><p>The first body.</p>
+</dd>
     <dt><code>body2</code> <a class="xref" href="Jitter2.Dynamics.RigidBody.html">RigidBody</a></dt>
-    <dd></dd>
+    <dd><p>The second body.</p>
+</dd>
     <dt><code>hingeCenter</code> <a class="xref" href="Jitter2.LinearMath.JVector.html">JVector</a></dt>
     <dd><p>The shared anchor point in world space.</p>
 </dd>
@@ -243,9 +246,9 @@ Supports angular limits and an optional motor or servo.</p>
     <dd><p>The drive selection is invalid.</p>
 </dd>
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
-    <dd><p>Thrown when <code class="paramref">hingeCenter</code> contains a non-finite value, when
-<code class="paramref">hingeAxis</code> is zero or contains a non-finite value, when either body does not belong
-to <code class="paramref">world</code>, or when both body references are the same.</p>
+    <dd><p>The anchor or an angular limit is non-finite.
+The axis must have a finite squared length greater than 1e-12.
+The bodies must be distinct and belong to <code class="paramref">world</code>.</p>
 </dd>
   </dl>
 
@@ -255,7 +258,7 @@ to <code class="paramref">world</code>, or when both body references are the sam
 
   <h3 id="Jitter2_Dynamics_Constraints_HingeJoint__ctor_Jitter2_World_Jitter2_Dynamics_RigidBody_Jitter2_Dynamics_RigidBody_Jitter2_LinearMath_JVector_Jitter2_LinearMath_JVector_Jitter2_Dynamics_Constraints_AngularLimit_System_Boolean_" data-uid="Jitter2.Dynamics.Constraints.HingeJoint.#ctor(Jitter2.World,Jitter2.Dynamics.RigidBody,Jitter2.Dynamics.RigidBody,Jitter2.LinearMath.JVector,Jitter2.LinearMath.JVector,Jitter2.Dynamics.Constraints.AngularLimit,System.Boolean)">
     <span dir="auto">HingeJoint(World, RigidBody, RigidBody, JVector, JVector, AngularLimit, bool)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/HingeJoint.cs/#L84"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/HingeJoint.cs/#L93"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Initializes a new hinge joint.</p>
@@ -270,11 +273,14 @@ public HingeJoint(World world, RigidBody body1, RigidBody body2, JVector hingeCe
   <h4 class="section">Parameters</h4>
   <dl class="parameters">
     <dt><code>world</code> <a class="xref" href="Jitter2.World.html">World</a></dt>
-    <dd></dd>
+    <dd><p>The world containing both bodies.</p>
+</dd>
     <dt><code>body1</code> <a class="xref" href="Jitter2.Dynamics.RigidBody.html">RigidBody</a></dt>
-    <dd></dd>
+    <dd><p>The first body.</p>
+</dd>
     <dt><code>body2</code> <a class="xref" href="Jitter2.Dynamics.RigidBody.html">RigidBody</a></dt>
-    <dd></dd>
+    <dd><p>The second body.</p>
+</dd>
     <dt><code>hingeCenter</code> <a class="xref" href="Jitter2.LinearMath.JVector.html">JVector</a></dt>
     <dd><p>The shared anchor point in world space.</p>
 </dd>
@@ -302,9 +308,9 @@ public HingeJoint(World world, RigidBody body1, RigidBody body2, JVector hingeCe
     <dd><p>The drive selection is invalid.</p>
 </dd>
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
-    <dd><p>Thrown when <code class="paramref">hingeCenter</code> contains a non-finite value, when
-<code class="paramref">hingeAxis</code> is zero or contains a non-finite value, when either body does not belong
-to <code class="paramref">world</code>, or when both body references are the same.</p>
+    <dd><p>The anchor or an angular limit is non-finite.
+The axis must have a finite squared length greater than 1e-12.
+The bodies must be distinct and belong to <code class="paramref">world</code>.</p>
 </dd>
   </dl>
 
@@ -314,7 +320,7 @@ to <code class="paramref">world</code>, or when both body references are the sam
 
   <h3 id="Jitter2_Dynamics_Constraints_HingeJoint__ctor_Jitter2_World_Jitter2_Dynamics_RigidBody_Jitter2_Dynamics_RigidBody_Jitter2_LinearMath_JVector_Jitter2_LinearMath_JVector_Jitter2_Dynamics_Constraints_JointDrive_" data-uid="Jitter2.Dynamics.Constraints.HingeJoint.#ctor(Jitter2.World,Jitter2.Dynamics.RigidBody,Jitter2.Dynamics.RigidBody,Jitter2.LinearMath.JVector,Jitter2.LinearMath.JVector,Jitter2.Dynamics.Constraints.JointDrive)">
     <span dir="auto">HingeJoint(World, RigidBody, RigidBody, JVector, JVector, JointDrive)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/HingeJoint.cs/#L27"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/HingeJoint.cs/#L33"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Initializes a new hinge joint.</p>
@@ -328,11 +334,14 @@ to <code class="paramref">world</code>, or when both body references are the sam
   <h4 class="section">Parameters</h4>
   <dl class="parameters">
     <dt><code>world</code> <a class="xref" href="Jitter2.World.html">World</a></dt>
-    <dd></dd>
+    <dd><p>The world containing both bodies.</p>
+</dd>
     <dt><code>body1</code> <a class="xref" href="Jitter2.Dynamics.RigidBody.html">RigidBody</a></dt>
-    <dd></dd>
+    <dd><p>The first body.</p>
+</dd>
     <dt><code>body2</code> <a class="xref" href="Jitter2.Dynamics.RigidBody.html">RigidBody</a></dt>
-    <dd></dd>
+    <dd><p>The second body.</p>
+</dd>
     <dt><code>hingeCenter</code> <a class="xref" href="Jitter2.LinearMath.JVector.html">JVector</a></dt>
     <dd><p>The shared anchor point in world space.</p>
 </dd>
@@ -358,9 +367,9 @@ to <code class="paramref">world</code>, or when both body references are the sam
     <dd><p>The drive selection is invalid.</p>
 </dd>
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
-    <dd><p>Thrown when <code class="paramref">hingeCenter</code> contains a non-finite value, when
-<code class="paramref">hingeAxis</code> is zero or contains a non-finite value, when either body does not belong
-to <code class="paramref">world</code>, or when both body references are the same.</p>
+    <dd><p>The anchor or an angular limit is non-finite.
+The axis must have a finite squared length greater than 1e-12.
+The bodies must be distinct and belong to <code class="paramref">world</code>.</p>
 </dd>
   </dl>
 
@@ -370,7 +379,7 @@ to <code class="paramref">world</code>, or when both body references are the sam
 
   <h3 id="Jitter2_Dynamics_Constraints_HingeJoint__ctor_Jitter2_World_Jitter2_Dynamics_RigidBody_Jitter2_Dynamics_RigidBody_Jitter2_LinearMath_JVector_Jitter2_LinearMath_JVector_System_Boolean_" data-uid="Jitter2.Dynamics.Constraints.HingeJoint.#ctor(Jitter2.World,Jitter2.Dynamics.RigidBody,Jitter2.Dynamics.RigidBody,Jitter2.LinearMath.JVector,Jitter2.LinearMath.JVector,System.Boolean)">
     <span dir="auto">HingeJoint(World, RigidBody, RigidBody, JVector, JVector, bool)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/HingeJoint.cs/#L92"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/HingeJoint.cs/#L101"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Initializes a new hinge joint.</p>
@@ -385,11 +394,14 @@ public HingeJoint(World world, RigidBody body1, RigidBody body2, JVector hingeCe
   <h4 class="section">Parameters</h4>
   <dl class="parameters">
     <dt><code>world</code> <a class="xref" href="Jitter2.World.html">World</a></dt>
-    <dd></dd>
+    <dd><p>The world containing both bodies.</p>
+</dd>
     <dt><code>body1</code> <a class="xref" href="Jitter2.Dynamics.RigidBody.html">RigidBody</a></dt>
-    <dd></dd>
+    <dd><p>The first body.</p>
+</dd>
     <dt><code>body2</code> <a class="xref" href="Jitter2.Dynamics.RigidBody.html">RigidBody</a></dt>
-    <dd></dd>
+    <dd><p>The second body.</p>
+</dd>
     <dt><code>hingeCenter</code> <a class="xref" href="Jitter2.LinearMath.JVector.html">JVector</a></dt>
     <dd><p>The shared anchor point in world space.</p>
 </dd>
@@ -414,9 +426,9 @@ public HingeJoint(World world, RigidBody body1, RigidBody body2, JVector hingeCe
     <dd><p>The drive selection is invalid.</p>
 </dd>
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.argumentexception">ArgumentException</a></dt>
-    <dd><p>Thrown when <code class="paramref">hingeCenter</code> contains a non-finite value, when
-<code class="paramref">hingeAxis</code> is zero or contains a non-finite value, when either body does not belong
-to <code class="paramref">world</code>, or when both body references are the same.</p>
+    <dd><p>The anchor or an angular limit is non-finite.
+The axis must have a finite squared length greater than 1e-12.
+The bodies must be distinct and belong to <code class="paramref">world</code>.</p>
 </dd>
   </dl>
 
@@ -430,10 +442,11 @@ to <code class="paramref">world</code>, or when both body references are the sam
 
   <h3 id="Jitter2_Dynamics_Constraints_HingeJoint_BallSocket" data-uid="Jitter2.Dynamics.Constraints.HingeJoint.BallSocket">
     <span dir="auto">BallSocket</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/HingeJoint.cs/#L22"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/HingeJoint.cs/#L26"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"></div>
+  <div class="markdown level1 summary"><p>Keeps the two anchor points together.</p>
+</div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
@@ -461,10 +474,11 @@ to <code class="paramref">world</code>, or when both body references are the sam
 
   <h3 id="Jitter2_Dynamics_Constraints_HingeJoint_Body1" data-uid="Jitter2.Dynamics.Constraints.HingeJoint.Body1">
     <span dir="auto">Body1</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/HingeJoint.cs/#L18"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/HingeJoint.cs/#L19"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"></div>
+  <div class="markdown level1 summary"><p>The first body connected by the joint.</p>
+</div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
@@ -492,10 +506,11 @@ to <code class="paramref">world</code>, or when both body references are the sam
 
   <h3 id="Jitter2_Dynamics_Constraints_HingeJoint_Body2" data-uid="Jitter2.Dynamics.Constraints.HingeJoint.Body2">
     <span dir="auto">Body2</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/HingeJoint.cs/#L19"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/HingeJoint.cs/#L21"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"></div>
+  <div class="markdown level1 summary"><p>The second body connected by the joint.</p>
+</div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
@@ -523,10 +538,11 @@ to <code class="paramref">world</code>, or when both body references are the sam
 
   <h3 id="Jitter2_Dynamics_Constraints_HingeJoint_HingeAngle" data-uid="Jitter2.Dynamics.Constraints.HingeJoint.HingeAngle">
     <span dir="auto">HingeAngle</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/HingeJoint.cs/#L21"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/HingeJoint.cs/#L24"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"></div>
+  <div class="markdown level1 summary"><p>Constrains rotation to the hinge axis and enforces the angular limits.</p>
+</div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
@@ -554,10 +570,11 @@ to <code class="paramref">world</code>, or when both body references are the sam
 
   <h3 id="Jitter2_Dynamics_Constraints_HingeJoint_Motor" data-uid="Jitter2.Dynamics.Constraints.HingeJoint.Motor">
     <span dir="auto">Motor</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/HingeJoint.cs/#L23"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/HingeJoint.cs/#L28"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"></div>
+  <div class="markdown level1 summary"><p>Drives relative velocity when <a class="xref" href="Jitter2.Dynamics.Constraints.JointDrive.html#Jitter2_Dynamics_Constraints_JointDrive_Motor">Motor</a> is selected. Otherwise null.</p>
+</div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
@@ -585,10 +602,11 @@ to <code class="paramref">world</code>, or when both body references are the sam
 
   <h3 id="Jitter2_Dynamics_Constraints_HingeJoint_Servo" data-uid="Jitter2.Dynamics.Constraints.HingeJoint.Servo">
     <span dir="auto">Servo</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/HingeJoint.cs/#L24"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Joints/HingeJoint.cs/#L30"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"></div>
+  <div class="markdown level1 summary"><p>Drives the joint toward its target when <a class="xref" href="Jitter2.Dynamics.Constraints.JointDrive.html#Jitter2_Dynamics_Constraints_JointDrive_Servo">Servo</a> is selected. Otherwise null.</p>
+</div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
