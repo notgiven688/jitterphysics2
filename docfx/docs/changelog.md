@@ -1,5 +1,12 @@
 # Changelog
 
+### Jitter 2.15.1 (2026-12-13)
+
+- Improved broadphase performance and fixed pair pruning and recovery after filter exceptions.
+- Fixed sleeping and wake-up issues for rigid and soft bodies.
+- Fixed ray casts against distant spheres and nearly parallel bounding box faces.
+- Improved joint and constraint validation. `TransformedShape` now rejects numerically singular transforms.
+
 ### Jitter 2.15.0 (2026-11-21)
 
 - New lock-free solver: contacts and constraints use graph coloring for solving, and contacts are solved with SIMD. Stepping is faster in contact-heavy scenes.
