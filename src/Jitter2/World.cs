@@ -877,6 +877,9 @@ public sealed partial class World : IDisposable
     {
         ThrowIfDisposed();
 
+        ArgumentNullException.ThrowIfNull(body1);
+        ArgumentNullException.ThrowIfNull(body2);
+
         if (body1.World != this)
             throw new ArgumentException("The body does not belong to this world.", nameof(body1));
         if (body2.World != this)

@@ -21,6 +21,19 @@ public class ConstraintLifecycleTests
     }
 
     [Test]
+    public void CreateConstraint_WithNullBody_IdentifiesMissingArgument([Values] bool nullFirst)
+    {
+        using var world = new World();
+        var body = world.CreateRigidBody();
+
+        var exception = Assert.Throws<ArgumentNullException>(() =>
+            world.CreateConstraint<BallSocket>(nullFirst ? null! : body, nullFirst ? body : null!));
+
+        Assert.That(exception!.ParamName, Is.EqualTo(nullFirst ? "body1" : "body2"));
+        Assert.That(body.Constraints, Is.Empty);
+    }
+
+    [Test]
     public void CreateConstraint_WithRemovedBody_ThrowsAndLeavesTheWorldIntact([Values] bool removedFirst)
     {
         using var world = new World();
