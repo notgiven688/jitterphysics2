@@ -183,6 +183,31 @@ public class JointDriveTests
     }
 
     [Test]
+    public void OverflowingAxisDoesNotLeavePartialJoint([Values] JointKind kind)
+    {
+        using var world = new World();
+        var body = CreateBody(world);
+        var axis = new JVector(Real.MaxValue, 0, 0);
+        Assert.Throws<ArgumentException>(() =>
+        {
+            switch (kind)
+            {
+                case JointKind.Hinge:
+                    _ = new HingeJoint(world, world.NullBody, body, JVector.Zero, axis);
+                    break;
+                case JointKind.Prismatic:
+                    _ = new PrismaticJoint(world, world.NullBody, body, JVector.Zero, axis);
+                    break;
+                default:
+                    _ = new UniversalJoint(world, world.NullBody, body, JVector.Zero, JVector.UnitY, axis);
+                    break;
+            }
+        });
+        Assert.That(body.Constraints, Is.Empty);
+        Assert.That(world.NullBody.Constraints, Is.Empty);
+    }
+
+    [Test]
     public void InvalidDriveDoesNotCreatePartialJoint([Values] JointKind kind)
     {
         using var world = new World();

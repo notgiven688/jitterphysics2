@@ -126,9 +126,11 @@ internal static class ArgumentCheck
 
     public static JVector NonZero(in JVector value, string paramName)
     {
-        if (!IsFiniteCore(value) || value.LengthSquared() <= NonZeroLengthSquared)
+        // Finite components can still overflow when squared, yielding a zero normalized axis.
+        Real lengthSquared = value.LengthSquared();
+        if (!Real.IsFinite(lengthSquared) || lengthSquared <= NonZeroLengthSquared)
         {
-            throw new ArgumentException("Vector must be finite and non-zero.", paramName);
+            throw new ArgumentException("Vector must have a finite squared length greater than 1e-12.", paramName);
         }
 
         return value;
