@@ -83,8 +83,9 @@ public TransformedShape(RigidBodyShape shape, in JVector translation, in JMatrix
 ```
 
 You can translate, rotate, scale, reflect or shear the wrapped shape.
-The linear transform must have a finite, nonzero determinant. Scaling any axis to zero
-throws an `ArgumentException` and leaves an existing shape unchanged.
+The linear transform must have a finite determinant distinguishable from zero at the
+chosen precision. A zero scale or linearly dependent rows cause an `ArgumentException`.
+If you assign an invalid transform, the shape keeps its previous transform and bounds.
 
 ### TriangleShape
 

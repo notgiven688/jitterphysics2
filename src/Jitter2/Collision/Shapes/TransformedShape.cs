@@ -61,7 +61,7 @@ public class TransformedShape : RigidBodyShape
     /// </exception>
     /// <exception cref="ArgumentException">
     /// Thrown when <paramref name="translation"/> or <paramref name="transform"/> contains a non-finite value,
-    /// or the determinant of <paramref name="transform"/> is zero or non-finite.
+    /// or <paramref name="transform"/> is numerically singular or has a non-finite determinant.
     /// </exception>
     public TransformedShape(RigidBodyShape shape, in JVector translation, in JMatrix transform)
     {
@@ -83,7 +83,7 @@ public class TransformedShape : RigidBodyShape
     /// <summary>
     /// Creates a shape with rotation, scaling, or shear and no translation.
     /// </summary>
-    /// <exception cref="ArgumentException">The transform must have a finite, nonzero determinant.</exception>
+    /// <exception cref="ArgumentException">The transform is numerically singular or has a non-finite determinant.</exception>
     public TransformedShape(RigidBodyShape shape, JMatrix transform) :
         this(shape, JVector.Zero, transform)
     {
@@ -112,8 +112,17 @@ public class TransformedShape : RigidBodyShape
     {
         ArgumentCheck.Finite(transform, paramName);
         Real determinant = transform.Determinant();
-        if (determinant == 0 || !Real.IsFinite(determinant))
-            throw new ArgumentException("The transformation must have a finite, nonzero determinant.", paramName);
+        // The six products in Determinant can nearly cancel even for identical rows.
+        // Bound rounding error relative to those terms so small scales remain valid.
+        Real magnitude = MathR.Abs(transform.M11 * transform.M22 * transform.M33) +
+                         MathR.Abs(transform.M12 * transform.M23 * transform.M31) +
+                         MathR.Abs(transform.M13 * transform.M21 * transform.M32) +
+                         MathR.Abs(transform.M31 * transform.M22 * transform.M13) +
+                         MathR.Abs(transform.M32 * transform.M23 * transform.M11) +
+                         MathR.Abs(transform.M33 * transform.M21 * transform.M12);
+        Real tolerance = 8 * (Real.BitIncrement(1) - 1) * magnitude;
+        if (!Real.IsFinite(determinant) || MathR.Abs(determinant) <= tolerance)
+            throw new ArgumentException("The transformation must be numerically invertible.", paramName);
 
         transformation = transform;
         if (MathHelper.IsRotationMatrix(transformation))
@@ -132,7 +141,7 @@ public class TransformedShape : RigidBodyShape
     /// <summary>
     /// Gets or sets the linear transformation (rotation, scale, or shear) applied to the shape.
     /// </summary>
-    /// <exception cref="ArgumentException">The transform must have a finite, nonzero determinant.</exception>
+    /// <exception cref="ArgumentException">The transform is numerically singular or has a non-finite determinant.</exception>
     public JMatrix Transformation
     {
         get => transformation;

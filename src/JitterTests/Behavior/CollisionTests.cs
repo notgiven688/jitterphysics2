@@ -123,6 +123,22 @@ public class CollisionTests
     }
 
     [Test]
+    public void TransformedShapeRejectsCancellationInDeterminant()
+    {
+        var sphere = new SphereShape(1);
+        var repeatedRows = new JMatrix(1, 2, (Real)0.4, 1, 2, (Real)0.4, 3, 7, 5);
+        Assert.Throws<ArgumentException>(() => new TransformedShape(sphere, repeatedRows));
+
+        // A small determinant alone does not imply a degenerate transformation.
+        var scale = JMatrix.CreateScale((Real)1e-4, (Real)2e-4, (Real)3e-4);
+        var shape = new TransformedShape(sphere, scale);
+        var bounds = shape.WorldBoundingBox;
+        Assert.Throws<ArgumentException>(() => shape.Transformation = repeatedRows);
+        Assert.That(shape.Transformation, Is.EqualTo(scale));
+        Assert.That(shape.WorldBoundingBox, Is.EqualTo(bounds));
+    }
+
+    [Test]
     public void DistantSphereRayCastPreservesEntryNormalAndRejectsNearMiss()
     {
 #if USE_DOUBLE_PRECISION
