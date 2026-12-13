@@ -404,7 +404,7 @@ public partial class Playground : RenderWindow
                     controls.ItemSpacing(4f);
                     controls.Checkbox("Debug draw tree", ref debugDrawTree);
 
-                    if (controls.SliderInt("tree depth", ref debugDrawTreeDepth, 1, 64, controls.AvailableWidth,
+                    if (controls.Slider("tree depth", ref debugDrawTreeDepth, 1, 64, controls.AvailableWidth,
                         id: "tree-depth").Changed)
                         debugDrawTree = true;
                 });
@@ -463,7 +463,7 @@ public partial class Playground : RenderWindow
                 
                 content.Spacing(4f);
                 
-                content.SliderInt("sampling rate", ref samplingRate, 1, 10, content.AvailableWidth,
+                content.Slider("sampling rate", ref samplingRate, 1, 10, content.AvailableWidth,
                     id: "sample-rate");
             }
 

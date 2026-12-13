@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
-using System.Runtime.InteropServices;
 using Vellum.Rendering;
 using JitterDemo.Renderer.OpenGL;
 
@@ -64,7 +63,7 @@ public class GuiRenderer : IRenderer
 
     public unsafe void Render(RenderList renderList)
     {
-        if (renderList.Commands.Count == 0) return;
+        if (renderList.Commands.IsEmpty) return;
 
         shader.Use();
         vao.Bind();
@@ -78,11 +77,8 @@ public class GuiRenderer : IRenderer
         GLDevice.Disable(Capability.DepthTest);
         GLDevice.Disable(Capability.CullFace);
         
-        var vertexSpan = CollectionsMarshal.AsSpan(renderList.Vertices);
-        var indexSpan = CollectionsMarshal.AsSpan(renderList.Indices);
-        
-        vbo.Stream(vertexSpan);
-        ebo.Stream(indexSpan);
+        vbo.Stream(renderList.Vertices);
+        ebo.Stream(renderList.Indices);
 
         foreach (var cmd in renderList.Commands)
         {
@@ -113,7 +109,7 @@ public class GuiRenderer : IRenderer
         //throw new System.NotImplementedException();
     }
 
-    public unsafe int CreateTexture(byte[] rgba, int width, int height)
+    public unsafe int CreateTexture(ReadOnlySpan<byte> rgba, int width, int height)
     {
         if (rgba.Length == 0 || width <= 0 || height <= 0) return -1;
 
