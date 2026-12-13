@@ -536,10 +536,11 @@
 
   <h3 id="Jitter2_LinearMath_JVector_Item_System_Int32_" data-uid="Jitter2.LinearMath.JVector.Item(System.Int32)">
     <span dir="auto">this[int]</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L83"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L92"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"></div>
+  <div class="markdown level1 summary"><p>Gets or sets a component without checking the index.</p>
+</div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
@@ -549,7 +550,8 @@
   <h4 class="section">Parameters</h4>
   <dl class="parameters">
     <dt><code>i</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
-    <dd></dd>
+    <dd><p>Use 0 for X, 1 for Y, or 2 for Z.</p>
+</dd>
   </dl>
 
 
@@ -564,6 +566,9 @@
 
 
 
+  <h4 class="section" id="Jitter2_LinearMath_JVector_Item_System_Int32__remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>Any other index can read or overwrite memory outside the vector.</p>
+</div>
 
 
 
@@ -576,7 +581,7 @@
 
   <h3 id="Jitter2_LinearMath_JVector_Abs_Jitter2_LinearMath_JVector__" data-uid="Jitter2.LinearMath.JVector.Abs(Jitter2.LinearMath.JVector@)">
     <span dir="auto">Abs(in JVector)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L196"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L205"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Returns a vector containing the absolute values of the components of the specified vector.</p>
@@ -615,7 +620,7 @@
 
   <h3 id="Jitter2_LinearMath_JVector_Add_Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__" data-uid="Jitter2.LinearMath.JVector.Add(Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@)">
     <span dir="auto">Add(in JVector, in JVector)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L414"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L423"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Adds two vectors.</p>
@@ -657,7 +662,7 @@
 
   <h3 id="Jitter2_LinearMath_JVector_Add_Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__" data-uid="Jitter2.LinearMath.JVector.Add(Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@)">
     <span dir="auto">Add(in JVector, in JVector, out JVector)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L427"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L436"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Adds two vectors.</p>
@@ -696,7 +701,7 @@
 
   <h3 id="Jitter2_LinearMath_JVector_ConjugatedTransform_Jitter2_LinearMath_JVector__Jitter2_LinearMath_JQuaternion__" data-uid="Jitter2.LinearMath.JVector.ConjugatedTransform(Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JQuaternion@)">
     <span dir="auto">ConjugatedTransform(in JVector, in JQuaternion)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L284"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L293"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Transforms the vector by the conjugate of a quaternion (inverse rotation for unit quaternions).</p>
@@ -738,7 +743,7 @@
 
   <h3 id="Jitter2_LinearMath_JVector_ConjugatedTransform_Jitter2_LinearMath_JVector__Jitter2_LinearMath_JQuaternion__Jitter2_LinearMath_JVector__" data-uid="Jitter2.LinearMath.JVector.ConjugatedTransform(Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JQuaternion@,Jitter2.LinearMath.JVector@)">
     <span dir="auto">ConjugatedTransform(in JVector, in JQuaternion, out JVector)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L355"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L364"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Transforms the vector by the conjugate of a unit quaternion (inverse rotation).</p>
@@ -777,7 +782,7 @@
 
   <h3 id="Jitter2_LinearMath_JVector_Cross_Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__" data-uid="Jitter2.LinearMath.JVector.Cross(Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@)">
     <span dir="auto">Cross(in JVector, in JVector)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L472"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L481"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Calculates the cross product of two vectors (<code>u × v</code>).</p>
@@ -819,7 +824,7 @@
 
   <h3 id="Jitter2_LinearMath_JVector_Cross_Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__" data-uid="Jitter2.LinearMath.JVector.Cross(Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@)">
     <span dir="auto">Cross(in JVector, in JVector, out JVector)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L485"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L494"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Calculates the cross product of two vectors (<code>u × v</code>).</p>
@@ -858,7 +863,7 @@
 
   <h3 id="Jitter2_LinearMath_JVector_Dot_Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__" data-uid="Jitter2.LinearMath.JVector.Dot(Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@)">
     <span dir="auto">Dot(in JVector, in JVector)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L402"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L411"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Calculates the dot product of two vectors (<code>u · v</code>).</p>
@@ -900,7 +905,7 @@
 
   <h3 id="Jitter2_LinearMath_JVector_Equals_Jitter2_LinearMath_JVector_" data-uid="Jitter2.LinearMath.JVector.Equals(Jitter2.LinearMath.JVector)">
     <span dir="auto">Equals(JVector)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L771"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L780"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Indicates whether the current object is equal to another object of the same type.</p>
@@ -939,7 +944,7 @@
 
   <h3 id="Jitter2_LinearMath_JVector_Equals_System_Object_" data-uid="Jitter2.LinearMath.JVector.Equals(System.Object)">
     <span dir="auto">Equals(object?)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L117"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L126"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Indicates whether this instance and a specified object are equal.</p>
@@ -978,7 +983,7 @@
 
   <h3 id="Jitter2_LinearMath_JVector_GetHashCode" data-uid="Jitter2.LinearMath.JVector.GetHashCode">
     <span dir="auto">GetHashCode()</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L497"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L506"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Returns the hash code for this instance.</p>
@@ -1011,7 +1016,7 @@
 
   <h3 id="Jitter2_LinearMath_JVector_Length" data-uid="Jitter2.LinearMath.JVector.Length">
     <span dir="auto">Length()</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L629"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L638"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Calculates the length of the vector (<code>‖v‖</code>).</p>
@@ -1043,7 +1048,7 @@
 
   <h3 id="Jitter2_LinearMath_JVector_LengthSquared" data-uid="Jitter2.LinearMath.JVector.LengthSquared">
     <span dir="auto">LengthSquared()</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L620"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L629"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Calculates the squared length of the vector (<code>‖v‖²</code>).</p>
@@ -1075,7 +1080,7 @@
 
   <h3 id="Jitter2_LinearMath_JVector_Max_Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__" data-uid="Jitter2.LinearMath.JVector.Max(Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@)">
     <span dir="auto">Max(in JVector, in JVector)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L170"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L179"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Returns a vector containing the maximum components of the specified vectors.</p>
@@ -1117,7 +1122,7 @@
 
   <h3 id="Jitter2_LinearMath_JVector_Max_Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__" data-uid="Jitter2.LinearMath.JVector.Max(Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@)">
     <span dir="auto">Max(in JVector, in JVector, out JVector)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L183"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L192"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Returns a vector containing the maximum components of the specified vectors.</p>
@@ -1156,7 +1161,7 @@
 
   <h3 id="Jitter2_LinearMath_JVector_MaxAbs_Jitter2_LinearMath_JVector__" data-uid="Jitter2.LinearMath.JVector.MaxAbs(Jitter2.LinearMath.JVector@)">
     <span dir="auto">MaxAbs(in JVector)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L207"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L216"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Returns the maximum absolute value among the vector's components.</p>
@@ -1195,7 +1200,7 @@
 
   <h3 id="Jitter2_LinearMath_JVector_Min_Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__" data-uid="Jitter2.LinearMath.JVector.Min(Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@)">
     <span dir="auto">Min(in JVector, in JVector)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L143"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L152"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Returns a vector containing the minimum components of the specified vectors.</p>
@@ -1237,7 +1242,7 @@
 
   <h3 id="Jitter2_LinearMath_JVector_Min_Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__" data-uid="Jitter2.LinearMath.JVector.Min(Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@)">
     <span dir="auto">Min(in JVector, in JVector, out JVector)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L156"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L165"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Returns a vector containing the minimum components of the specified vectors.</p>
@@ -1276,7 +1281,7 @@
 
   <h3 id="Jitter2_LinearMath_JVector_Multiply_Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__" data-uid="Jitter2.LinearMath.JVector.Multiply(Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@)">
     <span dir="auto">Multiply(in JVector, in JVector)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L658"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L667"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Multiplies two vectors component-wise.</p>
@@ -1315,7 +1320,7 @@
 
   <h3 id="Jitter2_LinearMath_JVector_Multiply_Jitter2_LinearMath_JVector__System_Single_" data-uid="Jitter2.LinearMath.JVector.Multiply(Jitter2.LinearMath.JVector@,System.Single)">
     <span dir="auto">Multiply(in JVector, float)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L650"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L659"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Multiplies a vector by a scalar.</p>
@@ -1357,7 +1362,7 @@
 
   <h3 id="Jitter2_LinearMath_JVector_Multiply_Jitter2_LinearMath_JVector__System_Single_Jitter2_LinearMath_JVector__" data-uid="Jitter2.LinearMath.JVector.Multiply(Jitter2.LinearMath.JVector@,System.Single,Jitter2.LinearMath.JVector@)">
     <span dir="auto">Multiply(in JVector, float, out JVector)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L670"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L679"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Multiplies a vector by a scalar.</p>
@@ -1396,7 +1401,7 @@
 
   <h3 id="Jitter2_LinearMath_JVector_Negate" data-uid="Jitter2.LinearMath.JVector.Negate">
     <span dir="auto">Negate()</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L500"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L509"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"></div>
@@ -1423,7 +1428,7 @@ public void Negate()</code></pre>
 
   <h3 id="Jitter2_LinearMath_JVector_Negate_Jitter2_LinearMath_JVector__" data-uid="Jitter2.LinearMath.JVector.Negate(Jitter2.LinearMath.JVector@)">
     <span dir="auto">Negate(in JVector)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L526"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L535"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Returns a negated copy of the vector.</p>
@@ -1462,7 +1467,7 @@ public void Negate()</code></pre>
 
   <h3 id="Jitter2_LinearMath_JVector_Negate_Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__" data-uid="Jitter2.LinearMath.JVector.Negate(Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@)">
     <span dir="auto">Negate(in JVector, out JVector)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L538"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L547"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Returns a negated copy of the vector.</p>
@@ -1498,7 +1503,7 @@ public void Negate()</code></pre>
 
   <h3 id="Jitter2_LinearMath_JVector_NegateInPlace_Jitter2_LinearMath_JVector__" data-uid="Jitter2.LinearMath.JVector.NegateInPlace(Jitter2.LinearMath.JVector@)">
     <span dir="auto">NegateInPlace(ref JVector)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L513"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L522"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Negates the vector in-place.</p>
@@ -1531,7 +1536,7 @@ public void Negate()</code></pre>
 
   <h3 id="Jitter2_LinearMath_JVector_Normalize" data-uid="Jitter2.LinearMath.JVector.Normalize">
     <span dir="auto">Normalize()</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L577"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L586"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"></div>
@@ -1558,7 +1563,7 @@ public void Normalize()</code></pre>
 
   <h3 id="Jitter2_LinearMath_JVector_Normalize_Jitter2_LinearMath_JVector__" data-uid="Jitter2.LinearMath.JVector.Normalize(Jitter2.LinearMath.JVector@)">
     <span dir="auto">Normalize(in JVector)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L555"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L564"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Returns a normalized unit vector.</p>
@@ -1597,7 +1602,7 @@ public void Normalize()</code></pre>
 
   <h3 id="Jitter2_LinearMath_JVector_Normalize_Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__" data-uid="Jitter2.LinearMath.JVector.Normalize(Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@)">
     <span dir="auto">Normalize(in JVector, out JVector)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L607"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L616"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Returns a normalized unit vector.</p>
@@ -1633,7 +1638,7 @@ public void Normalize()</code></pre>
 
   <h3 id="Jitter2_LinearMath_JVector_NormalizeInPlace_Jitter2_LinearMath_JVector__" data-uid="Jitter2.LinearMath.JVector.NormalizeInPlace(Jitter2.LinearMath.JVector@)">
     <span dir="auto">NormalizeInPlace(ref JVector)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L593"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L602"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Normalizes the vector in-place.</p>
@@ -1666,7 +1671,7 @@ public void Normalize()</code></pre>
 
   <h3 id="Jitter2_LinearMath_JVector_NormalizeSafe_Jitter2_LinearMath_JVector__System_Single_" data-uid="Jitter2.LinearMath.JVector.NormalizeSafe(Jitter2.LinearMath.JVector@,System.Single)">
     <span dir="auto">NormalizeSafe(in JVector, float)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L568"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L577"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Normalizes <code class="paramref">value</code>; returns <a class="xref" href="Jitter2.LinearMath.JVector.html#Jitter2_LinearMath_JVector_Zero">Zero</a> when its squared-length is below <code class="paramref">epsilonSquared</code>.</p>
@@ -1708,7 +1713,7 @@ public void Normalize()</code></pre>
 
   <h3 id="Jitter2_LinearMath_JVector_Outer_Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__" data-uid="Jitter2.LinearMath.JVector.Outer(Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@)">
     <span dir="auto">Outer(in JVector, in JVector)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L380"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L389"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Calculates the outer product (tensor product) of two vectors.</p>
@@ -1789,7 +1794,7 @@ public void Set(float x, float y, float z)</code></pre>
 
   <h3 id="Jitter2_LinearMath_JVector_Subtract_Jitter2_LinearMath_JVector_Jitter2_LinearMath_JVector_" data-uid="Jitter2.LinearMath.JVector.Subtract(Jitter2.LinearMath.JVector,Jitter2.LinearMath.JVector)">
     <span dir="auto">Subtract(JVector, JVector)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L441"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L450"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Subtracts the second vector from the first.</p>
@@ -1831,7 +1836,7 @@ public void Set(float x, float y, float z)</code></pre>
 
   <h3 id="Jitter2_LinearMath_JVector_Subtract_Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__" data-uid="Jitter2.LinearMath.JVector.Subtract(Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@)">
     <span dir="auto">Subtract(in JVector, in JVector, out JVector)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L454"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L463"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Subtracts the second vector from the first.</p>
@@ -1870,7 +1875,7 @@ public void Set(float x, float y, float z)</code></pre>
 
   <h3 id="Jitter2_LinearMath_JVector_Swap_Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__" data-uid="Jitter2.LinearMath.JVector.Swap(Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@)">
     <span dir="auto">Swap(ref JVector, ref JVector)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L638"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L647"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Swaps the values of two vectors.</p>
@@ -1904,7 +1909,7 @@ public void Set(float x, float y, float z)</code></pre>
 
   <h3 id="Jitter2_LinearMath_JVector_ToString" data-uid="Jitter2.LinearMath.JVector.ToString">
     <span dir="auto">ToString()</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L104"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L113"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Returns a string representation of the <a class="xref" href="Jitter2.LinearMath.JVector.html">JVector</a>.</p>
@@ -1936,7 +1941,7 @@ public void Set(float x, float y, float z)</code></pre>
 
   <h3 id="Jitter2_LinearMath_JVector_ToString_System_String_" data-uid="Jitter2.LinearMath.JVector.ToString(System.String)">
     <span dir="auto">ToString(string?)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L107"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L116"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Formats the components using the specified numeric format and the current culture.</p>
@@ -1973,7 +1978,7 @@ public void Set(float x, float y, float z)</code></pre>
 
   <h3 id="Jitter2_LinearMath_JVector_ToString_System_String_System_IFormatProvider_" data-uid="Jitter2.LinearMath.JVector.ToString(System.String,System.IFormatProvider)">
     <span dir="auto">ToString(string?, IFormatProvider?)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L112"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L121"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Formats the components using the specified numeric format and culture.</p>
@@ -2014,7 +2019,7 @@ public void Set(float x, float y, float z)</code></pre>
 
   <h3 id="Jitter2_LinearMath_JVector_Transform_Jitter2_LinearMath_JVector__Jitter2_LinearMath_JMatrix__" data-uid="Jitter2.LinearMath.JVector.Transform(Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JMatrix@)">
     <span dir="auto">Transform(in JVector, in JMatrix)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L220"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L229"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Calculates <code>matrix * vector</code> (multiplying matrix by column vector).</p>
@@ -2056,7 +2061,7 @@ public void Set(float x, float y, float z)</code></pre>
 
   <h3 id="Jitter2_LinearMath_JVector_Transform_Jitter2_LinearMath_JVector__Jitter2_LinearMath_JMatrix__Jitter2_LinearMath_JVector__" data-uid="Jitter2.LinearMath.JVector.Transform(Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JMatrix@,Jitter2.LinearMath.JVector@)">
     <span dir="auto">Transform(in JVector, in JMatrix, out JVector)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L297"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L306"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Calculates <code>matrix * vector</code> (multiplying matrix by column vector).</p>
@@ -2095,7 +2100,7 @@ public void Set(float x, float y, float z)</code></pre>
 
   <h3 id="Jitter2_LinearMath_JVector_Transform_Jitter2_LinearMath_JVector__Jitter2_LinearMath_JQuaternion__" data-uid="Jitter2.LinearMath.JVector.Transform(Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JQuaternion@)">
     <span dir="auto">Transform(in JVector, in JQuaternion)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L258"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L267"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Transforms the vector by a quaternion rotation.</p>
@@ -2137,7 +2142,7 @@ public void Set(float x, float y, float z)</code></pre>
 
   <h3 id="Jitter2_LinearMath_JVector_Transform_Jitter2_LinearMath_JVector__Jitter2_LinearMath_JQuaternion__Jitter2_LinearMath_JVector__" data-uid="Jitter2.LinearMath.JVector.Transform(Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JQuaternion@,Jitter2.LinearMath.JVector@)">
     <span dir="auto">Transform(in JVector, in JQuaternion, out JVector)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L333"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L342"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Transforms the vector by a quaternion rotation.</p>
@@ -2176,7 +2181,7 @@ public void Set(float x, float y, float z)</code></pre>
 
   <h3 id="Jitter2_LinearMath_JVector_Transform_Jitter2_LinearMath_JVector__Jitter2_LinearMath_JSymmetricMatrix__" data-uid="Jitter2.LinearMath.JVector.Transform(Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JSymmetricMatrix@)">
     <span dir="auto">Transform(in JVector, in JSymmetricMatrix)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L230"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L239"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Calculates <code>matrix * vector</code> using a symmetric matrix without expanding its storage.</p>
@@ -2215,7 +2220,7 @@ public void Set(float x, float y, float z)</code></pre>
 
   <h3 id="Jitter2_LinearMath_JVector_Transform_Jitter2_LinearMath_JVector__Jitter2_LinearMath_JSymmetricMatrix__Jitter2_LinearMath_JVector__" data-uid="Jitter2.LinearMath.JVector.Transform(Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JSymmetricMatrix@,Jitter2.LinearMath.JVector@)">
     <span dir="auto">Transform(in JVector, in JSymmetricMatrix, out JVector)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L240"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L249"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Calculates <code>matrix * vector</code> using a symmetric matrix without expanding its storage.</p>
@@ -2251,7 +2256,7 @@ public void Set(float x, float y, float z)</code></pre>
 
   <h3 id="Jitter2_LinearMath_JVector_TransposedTransform_Jitter2_LinearMath_JVector__Jitter2_LinearMath_JMatrix__" data-uid="Jitter2.LinearMath.JVector.TransposedTransform(Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JMatrix@)">
     <span dir="auto">TransposedTransform(in JVector, in JMatrix)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L271"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L280"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Calculates <code>matrixᵀ * vector</code> (multiplying transposed matrix by column vector).</p>
@@ -2293,7 +2298,7 @@ public void Set(float x, float y, float z)</code></pre>
 
   <h3 id="Jitter2_LinearMath_JVector_TransposedTransform_Jitter2_LinearMath_JVector__Jitter2_LinearMath_JMatrix__Jitter2_LinearMath_JVector__" data-uid="Jitter2.LinearMath.JVector.TransposedTransform(Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JMatrix@,Jitter2.LinearMath.JVector@)">
     <span dir="auto">TransposedTransform(in JVector, in JMatrix, out JVector)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L315"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L324"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Calculates <code>matrixᵀ * vector</code> (multiplying transposed matrix by column vector).</p>
@@ -2434,10 +2439,11 @@ public void Set(float x, float y, float z)</code></pre>
 
   <h3 id="Jitter2_LinearMath_JVector_UnsafeGet_System_Int32_" data-uid="Jitter2.LinearMath.JVector.UnsafeGet(System.Int32)">
     <span dir="auto">UnsafeGet(int)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L76"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L82"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"></div>
+  <div class="markdown level1 summary"><p>Returns a writable reference to a component of this vector.</p>
+</div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
@@ -2447,7 +2453,8 @@ public void Set(float x, float y, float z)</code></pre>
   <h4 class="section">Parameters</h4>
   <dl class="parameters">
     <dt><code>index</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
-    <dd></dd>
+    <dd><p>Use 0 for X, 1 for Y, or 2 for Z.</p>
+</dd>
   </dl>
 
   <h4 class="section">Returns</h4>
@@ -2462,6 +2469,10 @@ public void Set(float x, float y, float z)</code></pre>
 
 
 
+  <h4 class="section" id="Jitter2_LinearMath_JVector_UnsafeGet_System_Int32__remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>The index is unchecked. An invalid index can access memory outside the vector.
+Use the reference only while the vector's storage remains valid.</p>
+</div>
 
 
 
@@ -2474,7 +2485,7 @@ public void Set(float x, float y, float z)</code></pre>
 
   <h3 id="Jitter2_LinearMath_JVector_op_Addition_Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__" data-uid="Jitter2.LinearMath.JVector.op_Addition(Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@)">
     <span dir="auto">operator +(in JVector, in JVector)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L760"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L769"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Adds two vectors.</p>
@@ -2513,7 +2524,7 @@ public void Set(float x, float y, float z)</code></pre>
 
   <h3 id="Jitter2_LinearMath_JVector_op_Equality_Jitter2_LinearMath_JVector_Jitter2_LinearMath_JVector_" data-uid="Jitter2.LinearMath.JVector.op_Equality(Jitter2.LinearMath.JVector,Jitter2.LinearMath.JVector)">
     <span dir="auto">operator ==(JVector, JVector)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L122"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L131"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"></div>
@@ -2551,10 +2562,11 @@ public void Set(float x, float y, float z)</code></pre>
 
   <h3 id="Jitter2_LinearMath_JVector_op_Implicit_Jitter2_LinearMath_JVector___System_Numerics_Vector3" data-uid="Jitter2.LinearMath.JVector.op_Implicit(Jitter2.LinearMath.JVector@)~System.Numerics.Vector3">
     <span dir="auto">implicit operator Vector3(in JVector)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/Interop.cs/#L81"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/Interop.cs/#L82"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"></div>
+  <div class="markdown level1 summary"><p>Converts to <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.numerics.vector3">Vector3</a>, rounding double-precision components to single precision.</p>
+</div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
@@ -2587,7 +2599,7 @@ public void Set(float x, float y, float z)</code></pre>
 
   <h3 id="Jitter2_LinearMath_JVector_op_Implicit_System_Numerics_Vector3___Jitter2_LinearMath_JVector" data-uid="Jitter2.LinearMath.JVector.op_Implicit(System.Numerics.Vector3@)~Jitter2.LinearMath.JVector">
     <span dir="auto">implicit operator JVector(in Vector3)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/Interop.cs/#L83"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/Interop.cs/#L84"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"></div>
@@ -2659,7 +2671,7 @@ public void Set(float x, float y, float z)</code></pre>
 
   <h3 id="Jitter2_LinearMath_JVector_op_Inequality_Jitter2_LinearMath_JVector_Jitter2_LinearMath_JVector_" data-uid="Jitter2.LinearMath.JVector.op_Inequality(Jitter2.LinearMath.JVector,Jitter2.LinearMath.JVector)">
     <span dir="auto">operator !=(JVector, JVector)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L127"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L136"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"></div>
@@ -2697,7 +2709,7 @@ public void Set(float x, float y, float z)</code></pre>
 
   <h3 id="Jitter2_LinearMath_JVector_op_Modulus_Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__" data-uid="Jitter2.LinearMath.JVector.op_Modulus(Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@)">
     <span dir="auto">operator %(in JVector, in JVector)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L681"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L690"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Calculates the cross product of two vectors (<code>u × v</code>).</p>
@@ -2736,7 +2748,7 @@ public void Set(float x, float y, float z)</code></pre>
 
   <h3 id="Jitter2_LinearMath_JVector_op_Multiply_Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__" data-uid="Jitter2.LinearMath.JVector.op_Multiply(Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@)">
     <span dir="auto">operator *(in JVector, in JVector)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L694"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L703"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Calculates the dot product of two vectors (<code>u · v</code>).</p>
@@ -2775,7 +2787,7 @@ public void Set(float x, float y, float z)</code></pre>
 
   <h3 id="Jitter2_LinearMath_JVector_op_Multiply_Jitter2_LinearMath_JVector__System_Single_" data-uid="Jitter2.LinearMath.JVector.op_Multiply(Jitter2.LinearMath.JVector@,System.Single)">
     <span dir="auto">operator *(in JVector, float)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L703"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L712"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Multiplies a vector by a scalar.</p>
@@ -2814,7 +2826,7 @@ public void Set(float x, float y, float z)</code></pre>
 
   <h3 id="Jitter2_LinearMath_JVector_op_Multiply_System_Single_Jitter2_LinearMath_JVector__" data-uid="Jitter2.LinearMath.JVector.op_Multiply(System.Single,Jitter2.LinearMath.JVector@)">
     <span dir="auto">operator *(float, in JVector)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L716"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L725"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Multiplies a vector by a scalar.</p>
@@ -2853,7 +2865,7 @@ public void Set(float x, float y, float z)</code></pre>
 
   <h3 id="Jitter2_LinearMath_JVector_op_Subtraction_Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__" data-uid="Jitter2.LinearMath.JVector.op_Subtraction(Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@)">
     <span dir="auto">operator -(in JVector, in JVector)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L729"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L738"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Subtracts the second vector from the first.</p>
@@ -2892,7 +2904,7 @@ public void Set(float x, float y, float z)</code></pre>
 
   <h3 id="Jitter2_LinearMath_JVector_op_UnaryNegation_Jitter2_LinearMath_JVector__" data-uid="Jitter2.LinearMath.JVector.op_UnaryNegation(Jitter2.LinearMath.JVector@)">
     <span dir="auto">operator -(in JVector)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L742"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L751"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Negates the vector.</p>
@@ -2929,7 +2941,7 @@ public void Set(float x, float y, float z)</code></pre>
 
   <h3 id="Jitter2_LinearMath_JVector_op_UnaryPlus_Jitter2_LinearMath_JVector__" data-uid="Jitter2.LinearMath.JVector.op_UnaryPlus(Jitter2.LinearMath.JVector@)">
     <span dir="auto">operator +(in JVector)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L751"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/LinearMath/JVector.cs/#L760"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Returns the vector itself.</p>

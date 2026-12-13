@@ -466,10 +466,11 @@ and held fixed during the substeps of a full simulation step.</p>
 
   <h3 id="Jitter2_Dynamics_ContactData_Contact_Initialize_Jitter2_Dynamics_ContactData__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__System_Boolean_" data-uid="Jitter2.Dynamics.ContactData.Contact.Initialize(Jitter2.Dynamics.ContactData*,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,System.Boolean)">
     <span dir="auto">Initialize(ContactData*, in JVector, in JVector, in JVector, bool)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L704"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L712"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"></div>
+  <div class="markdown level1 summary"><p>Updates this point's local anchors, penetration depth, and the shared manifold basis.</p>
+</div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
@@ -479,15 +480,21 @@ and held fixed during the substeps of a full simulation step.</p>
   <h4 class="section">Parameters</h4>
   <dl class="parameters">
     <dt><code>cd</code> <a class="xref" href="Jitter2.Dynamics.ContactData.html">ContactData</a>*</dt>
-    <dd></dd>
+    <dd><p>Pointer to the manifold containing this contact.</p>
+</dd>
     <dt><code>point1</code> <a class="xref" href="Jitter2.LinearMath.JVector.html">JVector</a></dt>
-    <dd></dd>
+    <dd><p>World-space contact point on the first body.</p>
+</dd>
     <dt><code>point2</code> <a class="xref" href="Jitter2.LinearMath.JVector.html">JVector</a></dt>
-    <dd></dd>
+    <dd><p>World-space contact point on the second body.</p>
+</dd>
     <dt><code>n</code> <a class="xref" href="Jitter2.LinearMath.JVector.html">JVector</a></dt>
-    <dd></dd>
+    <dd><p>Unit normal pointing from the first body toward the second.</p>
+</dd>
     <dt><code>newContact</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
-    <dd></dd>
+    <dd><p>Use <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">true</a> to clear cached impulses and compute restitution
+for a new point. Use <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">false</a> to refresh an existing point.</p>
+</dd>
   </dl>
 
 
@@ -497,6 +504,9 @@ and held fixed during the substeps of a full simulation step.</p>
 
 
 
+  <h4 class="section" id="Jitter2_Dynamics_ContactData_Contact_Initialize_Jitter2_Dynamics_ContactData__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__System_Boolean__remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>Use <a class="xref" href="Jitter2.Dynamics.ContactData.html#Jitter2_Dynamics_ContactData_AddContact_Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__">AddContact(in JVector, in JVector, in JVector)</a> to select a slot and maintain the usage mask.</p>
+</div>
 
 
 
@@ -505,10 +515,11 @@ and held fixed during the substeps of a full simulation step.</p>
 
   <h3 id="Jitter2_Dynamics_ContactData_Contact_Iterate_Jitter2_Dynamics_ContactData__System_Boolean_" data-uid="Jitter2.Dynamics.ContactData.Contact.Iterate(Jitter2.Dynamics.ContactData*,System.Boolean)">
     <span dir="auto">Iterate(ContactData*, bool)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L929"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L946"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"></div>
+  <div class="markdown level1 summary"><p>Applies one iteration of normal and friction impulses for this point to the bodies.</p>
+</div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
@@ -518,9 +529,11 @@ and held fixed during the substeps of a full simulation step.</p>
   <h4 class="section">Parameters</h4>
   <dl class="parameters">
     <dt><code>cd</code> <a class="xref" href="Jitter2.Dynamics.ContactData.html">ContactData</a>*</dt>
-    <dd></dd>
+    <dd><p>Pointer to the manifold containing this contact.</p>
+</dd>
     <dt><code>applyBias</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
-    <dd></dd>
+    <dd><p>Enables penetration correction. Restitution still applies when this is <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">false</a>.</p>
+</dd>
   </dl>
 
 
@@ -538,10 +551,11 @@ and held fixed during the substeps of a full simulation step.</p>
 
   <h3 id="Jitter2_Dynamics_ContactData_Contact_PrepareForIteration_Jitter2_Dynamics_ContactData__Jitter2_TimeStep__" data-uid="Jitter2.Dynamics.ContactData.Contact.PrepareForIteration(Jitter2.Dynamics.ContactData*,Jitter2.TimeStep@)">
     <span dir="auto">PrepareForIteration(ContactData*, in TimeStep)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L803"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L817"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"></div>
+  <div class="markdown level1 summary"><p>Computes effective masses and bias for this point and applies cached impulses unless warm starting is skipped.</p>
+</div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
@@ -551,9 +565,11 @@ and held fixed during the substeps of a full simulation step.</p>
   <h4 class="section">Parameters</h4>
   <dl class="parameters">
     <dt><code>cd</code> <a class="xref" href="Jitter2.Dynamics.ContactData.html">ContactData</a>*</dt>
-    <dd></dd>
+    <dd><p>Pointer to the manifold containing this contact.</p>
+</dd>
     <dt><code>timeStep</code> <a class="xref" href="Jitter2.TimeStep.html">TimeStep</a></dt>
-    <dd></dd>
+    <dd><p>Timing information for the full step and current substep.</p>
+</dd>
   </dl>
 
 
@@ -571,10 +587,11 @@ and held fixed during the substeps of a full simulation step.</p>
 
   <h3 id="Jitter2_Dynamics_ContactData_Contact_UpdatePosition_Jitter2_Dynamics_ContactData__" data-uid="Jitter2.Dynamics.ContactData.Contact.UpdatePosition(Jitter2.Dynamics.ContactData*)">
     <span dir="auto">UpdatePosition(ContactData*)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L762"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L773"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"></div>
+  <div class="markdown level1 summary"><p>Refreshes this point after integration without changing the manifold's usage mask.</p>
+</div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
@@ -584,13 +601,15 @@ and held fixed during the substeps of a full simulation step.</p>
   <h4 class="section">Parameters</h4>
   <dl class="parameters">
     <dt><code>cd</code> <a class="xref" href="Jitter2.Dynamics.ContactData.html">ContactData</a>*</dt>
-    <dd></dd>
+    <dd><p>Pointer to the manifold containing this contact.</p>
+</dd>
   </dl>
 
   <h4 class="section">Returns</h4>
   <dl class="parameters">
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
-    <dd></dd>
+    <dd><p><a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">false</a> if separation or tangential drift has broken the contact.</p>
+</dd>
   </dl>
 
 

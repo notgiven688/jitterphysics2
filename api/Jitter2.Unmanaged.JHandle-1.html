@@ -325,10 +325,10 @@ have compatible memory layouts. No runtime validation is performed.</p>
 
   <h3 id="Jitter2_Unmanaged_JHandle_1_Equals_Jitter2_Unmanaged_JHandle__0__" data-uid="Jitter2.Unmanaged.JHandle`1.Equals(Jitter2.Unmanaged.JHandle{`0})">
     <span dir="auto">Equals(JHandle&lt;T&gt;)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Unmanaged/PartitionedBuffer.cs/#L68"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Unmanaged/PartitionedBuffer.cs/#L70"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"><p>Indicates whether the current object is equal to another object of the same type.</p>
+  <div class="markdown level1 summary"><p>Determines whether both handles refer to the same handle slot.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -339,15 +339,13 @@ have compatible memory layouts. No runtime validation is performed.</p>
   <h4 class="section">Parameters</h4>
   <dl class="parameters">
     <dt><code>other</code> <a class="xref" href="Jitter2.Unmanaged.JHandle-1.html">JHandle</a>&lt;T&gt;</dt>
-    <dd><p>An object to compare with this object.</p>
-</dd>
+    <dd></dd>
   </dl>
 
   <h4 class="section">Returns</h4>
   <dl class="parameters">
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
-    <dd><p><a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">true</a> if the current object is equal to the <code class="paramref">other</code> parameter; otherwise, <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">false</a>.</p>
-</dd>
+    <dd></dd>
   </dl>
 
 
@@ -356,6 +354,9 @@ have compatible memory layouts. No runtime validation is performed.</p>
 
 
 
+  <h4 class="section" id="Jitter2_Unmanaged_JHandle_1_Equals_Jitter2_Unmanaged_JHandle__0___remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>A later allocation can reuse a freed slot and compare equal to the old handle.</p>
+</div>
 
 
 
@@ -364,7 +365,7 @@ have compatible memory layouts. No runtime validation is performed.</p>
 
   <h3 id="Jitter2_Unmanaged_JHandle_1_Equals_System_Object_" data-uid="Jitter2.Unmanaged.JHandle`1.Equals(System.Object)">
     <span dir="auto">Equals(object?)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Unmanaged/PartitionedBuffer.cs/#L73"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Unmanaged/PartitionedBuffer.cs/#L75"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Indicates whether this instance and a specified object are equal.</p>
@@ -403,7 +404,7 @@ have compatible memory layouts. No runtime validation is performed.</p>
 
   <h3 id="Jitter2_Unmanaged_JHandle_1_GetHashCode" data-uid="Jitter2.Unmanaged.JHandle`1.GetHashCode">
     <span dir="auto">GetHashCode()</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Unmanaged/PartitionedBuffer.cs/#L78"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Unmanaged/PartitionedBuffer.cs/#L80"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"><p>Returns the hash code for this instance.</p>
@@ -440,7 +441,7 @@ have compatible memory layouts. No runtime validation is performed.</p>
 
   <h3 id="Jitter2_Unmanaged_JHandle_1_op_Equality_Jitter2_Unmanaged_JHandle__0__Jitter2_Unmanaged_JHandle__0__" data-uid="Jitter2.Unmanaged.JHandle`1.op_Equality(Jitter2.Unmanaged.JHandle{`0},Jitter2.Unmanaged.JHandle{`0})">
     <span dir="auto">operator ==(JHandle&lt;T&gt;, JHandle&lt;T&gt;)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Unmanaged/PartitionedBuffer.cs/#L83"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Unmanaged/PartitionedBuffer.cs/#L85"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"></div>
@@ -478,7 +479,7 @@ have compatible memory layouts. No runtime validation is performed.</p>
 
   <h3 id="Jitter2_Unmanaged_JHandle_1_op_Inequality_Jitter2_Unmanaged_JHandle__0__Jitter2_Unmanaged_JHandle__0__" data-uid="Jitter2.Unmanaged.JHandle`1.op_Inequality(Jitter2.Unmanaged.JHandle{`0},Jitter2.Unmanaged.JHandle{`0})">
     <span dir="auto">operator !=(JHandle&lt;T&gt;, JHandle&lt;T&gt;)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Unmanaged/PartitionedBuffer.cs/#L88"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Unmanaged/PartitionedBuffer.cs/#L90"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"></div>

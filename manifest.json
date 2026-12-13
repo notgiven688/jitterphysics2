@@ -281,7 +281,7 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "Jitter2.Collision.ConvexPolytope.AddVertexResult",
-      "Summary": null
+      "Summary": "<p sourcefile=\"api/Jitter2.Collision.ConvexPolytope.AddVertexResult.yml\" sourcestartlinenumber=\"1\">Outcome of <xref href=\"Jitter2.Collision.ConvexPolytope.AddVertexDetailed(Jitter2.Collision.MinkowskiDifference.Vertex%40)\" data-throw-if-not-resolved=\"false\"></xref>.</p>\n"
     },
     {
       "type": "ManagedReference",
@@ -295,7 +295,7 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "Jitter2.Collision.ConvexPolytope.Triangle",
-      "Summary": null
+      "Summary": "<p sourcefile=\"api/Jitter2.Collision.ConvexPolytope.Triangle.yml\" sourcestartlinenumber=\"1\">A triangular hull face in Minkowski space.</p>\n"
     },
     {
       "type": "ManagedReference",
@@ -869,7 +869,7 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "Jitter2.Collision.Shapes.TriangleMesh.DegenerateTriangleException",
-      "Summary": null
+      "Summary": "<p sourcefile=\"api/Jitter2.Collision.Shapes.TriangleMesh.DegenerateTriangleException.yml\" sourcestartlinenumber=\"1\">Thrown when mesh construction rejects a triangle with zero or nearly zero area.</p>\n"
     },
     {
       "type": "ManagedReference",

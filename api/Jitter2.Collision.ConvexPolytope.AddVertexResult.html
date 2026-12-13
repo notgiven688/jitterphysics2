@@ -6,7 +6,7 @@
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
       <meta name="title" content="Enum ConvexPolytope.AddVertexResult | Jitter2 ">
       
-      
+      <meta name="description" content="Outcome of .">
       <link rel="icon" href="../favicon.ico">
       <link rel="stylesheet" href="../public/docfx.min.css">
       <link rel="stylesheet" href="../public/main.css">
@@ -97,7 +97,7 @@
 
   <h1 id="Jitter2_Collision_ConvexPolytope_AddVertexResult" data-uid="Jitter2.Collision.ConvexPolytope.AddVertexResult" class="text-break">
     <span dir="auto">Enum ConvexPolytope.AddVertexResult</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/ConvexPolytope.cs/#L44"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/ConvexPolytope.cs/#L58"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
@@ -105,7 +105,8 @@
   <dl><dt>Assembly</dt><dd>Jitter2.dll</dd></dl>
   </div>
 
-  <div class="markdown summary"></div>
+  <div class="markdown summary"><p>Outcome of <a class="xref" href="Jitter2.Collision.ConvexPolytope.html#Jitter2_Collision_ConvexPolytope_AddVertexDetailed_Jitter2_Collision_MinkowskiDifference_Vertex__">AddVertexDetailed(in Vertex)</a>.</p>
+</div>
   <div class="markdown conceptual"></div>
 
   <div class="codewrapper">
@@ -125,27 +126,35 @@
   <dl class="parameters">
     <dt id="Jitter2_Collision_ConvexPolytope_AddVertexResult_Added"><code>Added = 0</code></dt>
   
-  <dd></dd>
+  <dd><p>The hull expanded. Reacquire any references to its faces.</p>
+</dd>
     <dt id="Jitter2_Collision_ConvexPolytope_AddVertexResult_CapacityExceeded"><code>CapacityExceeded = 3</code></dt>
   
-  <dd></dd>
+  <dd><p>The expansion would exceed the vertex or triangle capacity.</p>
+</dd>
     <dt id="Jitter2_Collision_ConvexPolytope_AddVertexResult_Degenerate"><code>Degenerate = 2</code></dt>
   
-  <dd></dd>
+  <dd><p>A new face could not be oriented against the seed tetrahedron.</p>
+</dd>
     <dt id="Jitter2_Collision_ConvexPolytope_AddVertexResult_NoHorizon"><code>NoHorizon = 1</code></dt>
   
-  <dd></dd>
+  <dd><p>No boundary edges were found for expansion. The existing hull remains valid.</p>
+</dd>
     <dt id="Jitter2_Collision_ConvexPolytope_AddVertexResult_NumericalFailure"><code>NumericalFailure = 4</code></dt>
   
-  <dd></dd>
+  <dd><p>The hull was uninitialized, the vertex was unsupported, or a face could not be evaluated.</p>
+</dd>
   </dl>
 
 
+  <h2 id="Jitter2_Collision_ConvexPolytope_AddVertexResult_remarks">Remarks</h2>
+  <div class="markdown level0 remarks"><p>Reinitialize the hull unless the result is <a class="xref" href="Jitter2.Collision.ConvexPolytope.AddVertexResult.html#Jitter2_Collision_ConvexPolytope_AddVertexResult_Added">Added</a> or <a class="xref" href="Jitter2.Collision.ConvexPolytope.AddVertexResult.html#Jitter2_Collision_ConvexPolytope_AddVertexResult_NoHorizon">NoHorizon</a>.</p>
+</div>
 
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/ConvexPolytope.cs/#L44" class="edit-link">Edit this page</a>
+          <a href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/ConvexPolytope.cs/#L58" class="edit-link">Edit this page</a>
         </div>
 
 

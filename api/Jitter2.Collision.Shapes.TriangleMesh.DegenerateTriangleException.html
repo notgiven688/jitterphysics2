@@ -6,7 +6,7 @@
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
       <meta name="title" content="Class TriangleMesh.DegenerateTriangleException | Jitter2 ">
       
-      
+      <meta name="description" content="Thrown when mesh construction rejects a triangle with zero or nearly zero area.">
       <link rel="icon" href="../favicon.ico">
       <link rel="stylesheet" href="../public/docfx.min.css">
       <link rel="stylesheet" href="../public/main.css">
@@ -96,7 +96,7 @@
 
   <h1 id="Jitter2_Collision_Shapes_TriangleMesh_DegenerateTriangleException" data-uid="Jitter2.Collision.Shapes.TriangleMesh.DegenerateTriangleException" class="text-break">
     <span dir="auto">Class TriangleMesh.DegenerateTriangleException</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/Shapes/TriangleMesh.cs/#L21"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/Shapes/TriangleMesh.cs/#L23"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
@@ -104,7 +104,8 @@
   <dl><dt>Assembly</dt><dd>Jitter2.dll</dd></dl>
   </div>
 
-  <div class="markdown summary"></div>
+  <div class="markdown summary"><p>Thrown when mesh construction rejects a triangle with zero or nearly zero area.</p>
+</div>
   <div class="markdown conceptual"></div>
 
   <div class="codewrapper">
@@ -184,6 +185,9 @@
 
 
 
+  <h2 id="Jitter2_Collision_Shapes_TriangleMesh_DegenerateTriangleException_remarks">Remarks</h2>
+  <div class="markdown level0 remarks"><p>A triangle is degenerate if the squared length of the cross product of its edges is below 1e-12.</p>
+</div>
 
 
   <h2 class="section" id="constructors">Constructors
@@ -194,7 +198,7 @@
 
   <h3 id="Jitter2_Collision_Shapes_TriangleMesh_DegenerateTriangleException__ctor" data-uid="Jitter2.Collision.Shapes.TriangleMesh.DegenerateTriangleException.#ctor">
     <span dir="auto">DegenerateTriangleException()</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/Shapes/TriangleMesh.cs/#L23"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/Shapes/TriangleMesh.cs/#L25"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"></div>
@@ -220,7 +224,7 @@
 
   <h3 id="Jitter2_Collision_Shapes_TriangleMesh_DegenerateTriangleException__ctor_Jitter2_LinearMath_JTriangle_" data-uid="Jitter2.Collision.Shapes.TriangleMesh.DegenerateTriangleException.#ctor(Jitter2.LinearMath.JTriangle)">
     <span dir="auto">DegenerateTriangleException(JTriangle)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/Shapes/TriangleMesh.cs/#L37"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/Shapes/TriangleMesh.cs/#L39"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"></div>
@@ -251,7 +255,7 @@
 
   <h3 id="Jitter2_Collision_Shapes_TriangleMesh_DegenerateTriangleException__ctor_System_String_" data-uid="Jitter2.Collision.Shapes.TriangleMesh.DegenerateTriangleException.#ctor(System.String)">
     <span dir="auto">DegenerateTriangleException(string)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/Shapes/TriangleMesh.cs/#L27"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/Shapes/TriangleMesh.cs/#L29"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"></div>
@@ -282,7 +286,7 @@
 
   <h3 id="Jitter2_Collision_Shapes_TriangleMesh_DegenerateTriangleException__ctor_System_String_System_Exception_" data-uid="Jitter2.Collision.Shapes.TriangleMesh.DegenerateTriangleException.#ctor(System.String,System.Exception)">
     <span dir="auto">DegenerateTriangleException(string, Exception)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/Shapes/TriangleMesh.cs/#L32"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/Shapes/TriangleMesh.cs/#L34"><i class="bi bi-code-slash"></i></a>
   </h3>
 
   <div class="markdown level1 summary"></div>
@@ -319,10 +323,11 @@
 
   <h3 id="Jitter2_Collision_Shapes_TriangleMesh_DegenerateTriangleException_Triangle" data-uid="Jitter2.Collision.Shapes.TriangleMesh.DegenerateTriangleException.Triangle">
     <span dir="auto">Triangle</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/Shapes/TriangleMesh.cs/#L43"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/Shapes/TriangleMesh.cs/#L46"><i class="bi bi-code-slash"></i></a>
   </h3>
 
-  <div class="markdown level1 summary"></div>
+  <div class="markdown level1 summary"><p>Gets the rejected triangle in mesh coordinates, or the default value if none was supplied.</p>
+</div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
@@ -350,7 +355,7 @@
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/Shapes/TriangleMesh.cs/#L21" class="edit-link">Edit this page</a>
+          <a href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/Shapes/TriangleMesh.cs/#L23" class="edit-link">Edit this page</a>
         </div>
 
 
