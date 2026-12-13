@@ -169,6 +169,19 @@ public class JointDriveTests
     }
 
     [Test]
+    public void ConstraintAccessAfterWorldDisposalIsRejected()
+    {
+        using var world = new World();
+        var joint = new WeldJoint(world, world.NullBody, CreateBody(world), JVector.Zero);
+        world.Dispose();
+
+        Assert.Throws<ObjectDisposedException>(() => joint.BallSocket.Initialize(JVector.Zero));
+        Assert.Throws<ObjectDisposedException>(() => _ = joint.BallSocket.Impulse);
+        Assert.Throws<ObjectDisposedException>(() => joint.FixedAngle.IsEnabled = false);
+        Assert.Throws<ObjectDisposedException>(() => _ = joint.FixedAngle.IsEnabled);
+    }
+
+    [Test]
     public void InvalidWeldAnchorLeavesBodiesUnconnected()
     {
         using var world = new World();

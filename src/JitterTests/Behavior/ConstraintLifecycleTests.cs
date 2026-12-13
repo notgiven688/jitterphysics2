@@ -54,6 +54,7 @@ public class ConstraintLifecycleTests
         world.Remove(constraint);
 
         Assert.That(constraint.IsValid, Is.False);
+        Assert.Throws<InvalidOperationException>(() => _ = constraint.Impulse);
         Assert.That(bodyA.Constraints, Does.Not.Contain(constraint));
         Assert.That(bodyB.Constraints, Does.Not.Contain(constraint));
         Assert.That(bodyA.Connections, Does.Not.Contain(bodyB));

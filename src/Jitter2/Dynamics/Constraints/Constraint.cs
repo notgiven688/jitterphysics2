@@ -5,7 +5,6 @@
  */
 
 using System;
-using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Threading;
@@ -185,7 +184,7 @@ public abstract class Constraint<T> : Constraint where T : unmanaged
     {
         get
         {
-            Debug.Assert(IsValid);
+            VerifyNotZero();
             return ref JHandle<ConstraintData>.AsHandle<T>(Handle).Data;
         }
     }
@@ -303,9 +302,10 @@ public abstract class Constraint : IDebugDrawable
         if (Handle.IsZero)
         {
             throw new InvalidOperationException(
-                "The constraint has not been created by the world. " +
-                "Use World.CreateConstraint<T>() to create constraints.");
+                "The constraint is unregistered or has been removed. Use World.CreateConstraint<T>() to create constraints.");
         }
+
+        ObjectDisposedException.ThrowIf(Body1.World.IsDisposed, Body1.World);
     }
 
     /// <summary>
@@ -355,12 +355,12 @@ public abstract class Constraint : IDebugDrawable
     {
         get
         {
-            Debug.Assert(IsValid);
+            VerifyNotZero();
             return Handle.Data.DispatchId != 0;
         }
         set
         {
-            Debug.Assert(IsValid);
+            VerifyNotZero();
 
             if (value && DispatchId == 0)
             {
