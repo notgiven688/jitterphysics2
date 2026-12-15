@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using Vellum;
-using Vellum.Rendering;
 using JitterDemo.Renderer.OpenGL;
 
 namespace JitterDemo.Renderer;
@@ -66,17 +65,7 @@ public class RenderWindow : GLFWWindow
     public override void Load()
     {
         GuiRenderer = new GuiRenderer();
-        Gui = new Ui(GuiRenderer)
-        {
-            DefaultFontSize = 18f,
-            FontStack = UiFont.Merge(
-                UiFont.Source(UiFonts.DefaultSans),
-                UiFont.Source(MaterialSymbols.Font, offsetY: 2f)),
-            Lcd = true,
-            Platform = new UiPlatform(this)
-        };
-        Gui.Theme.SurfaceBg = Color.Transparent;
-        
+        Gui = new Ui(GuiRenderer) { Platform = new UiPlatform(this) };
         Shadow = new ShadowCaster();
         DebugRenderer = new DebugRenderer();
 
@@ -149,14 +138,10 @@ public class RenderWindow : GLFWWindow
             shadowDebug.Draw(fbw, fbh);
         }
 
-        if (Keyboard.IsKeyDown(Keyboard.Key.Escape)) Close();
-
         GLDevice.Viewport(0, 0, fbw, fbh);
+
         GuiRenderer.SetFramebufferSize(fbw, fbh);
         DrawCustomOverlay(Width, Math.Max(1, Height), fbw, fbh);
-
-        WantsCaptureKeyboard = Gui.WantsCaptureKeyboard;
-        WantsCaptureMouse = Gui.WantsCaptureMouse;
 
         // --- Clear per-frame instance data after we've used it ------------
         foreach (var d in drawables.Values) d.Clear();

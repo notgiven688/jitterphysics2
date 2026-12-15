@@ -1,7 +1,4 @@
 using System;
-using System.Collections.Generic;
-using System.Drawing;
-using Vellum;
 using Jitter2;
 using Jitter2.Collision;
 using Jitter2.Collision.Shapes;
@@ -9,7 +6,6 @@ using Jitter2.Dynamics;
 using Jitter2.LinearMath;
 using JitterDemo.Renderer;
 using JitterDemo.Renderer.OpenGL;
-using Color = Vellum.Rendering.Color;
 
 namespace JitterDemo;
 
@@ -60,60 +56,6 @@ public partial class Playground : RenderWindow
     public HalfSphereDrawable HalfSpheres => halfSpheres;
     public FloorDrawable Floor => floor;
 
-    private readonly List<IDemo> demos = new()
-    {
-        new Demo00(),
-        new Demo01(),
-        new Demo02(),
-        new Demo03(),
-        new Demo04(),
-        new Demo05(),
-        new Demo06(),
-        new Demo07(),
-        //new Demo08(),   // contact manifold test
-        new Demo09(),
-        new Demo10(),
-        // new Demo11(),  // double pendulum
-        new Demo12(),
-        new Demo13(),
-        new Demo14(),
-        new Demo15(),
-        new Demo16(),
-        new Demo17(),
-        // new Demo18(),  // point test
-        // new Demo19(),  // ray cast test
-        new Demo20(),
-        new Demo21(),
-        new Demo22(),
-        new Demo23(),
-        new Demo24(),
-        new Demo25(),
-        // new Demo26(), // angular sweep
-        new Demo27(),
-        new Demo28(),
-        new Demo29(),
-        new Demo30(),
-        new Demo31(),
-        new Demo32(),
-        new Demo33(),
-        new Demo34(),
-        // new Demo35(), // rolling
-        // new Demo36(), // trigger volumes
-        new Demo37(),
-        new Demo38(),
-    };
-
-    private IDemo? currentDemo;
-
-    private void SwitchDemo(int index)
-    {
-        currentDemo?.CleanUp();
-        ResetScene();
-        selectedDemoIndex = index;
-        currentDemo = demos[index];
-        currentDemo.Build(this);
-    }
-
     public Playground()
     {
         world = new World();
@@ -147,8 +89,6 @@ public partial class Playground : RenderWindow
     public override void Load()
     {
         base.Load();
-        ResetScene();
-        AddFloor();
 
         cubes = GetDrawable<CubeDrawable>();
         beveledCubes = GetDrawable<BeveledCubeDrawable>();
@@ -161,6 +101,7 @@ public partial class Playground : RenderWindow
         VerticalSync = false;
 
         ConfigureGuiTheme();
+        SwitchDemo(0);
     }
 
     public RigidBodyShape? FloorShape => floorShape;
@@ -212,25 +153,9 @@ public partial class Playground : RenderWindow
         }
     }
 
-    protected override void DrawCustomOverlay(int logicalWidth, int logicalHeight,
-        int framebufferWidth, int framebufferHeight)
-    {
-        if (!overlayFramePrepared)
-            PrepareCustomOverlayFrame(logicalWidth, logicalHeight, framebufferWidth, framebufferHeight);
-
-        DrawWorldLabels(logicalWidth, logicalHeight);
-        Gui.EndFrame();
-        overlayFramePrepared = false;
-        WantsCaptureKeyboard = Gui.WantsCaptureKeyboard;
-        WantsCaptureMouse = Gui.WantsCaptureMouse;
-    }
-
     public override void Draw()
     {
-        UpdateDisplayText();
-        (int framebufferWidth, int framebufferHeight) = FramebufferSize;
-        PrepareCustomOverlayFrame(Width, Math.Max(1, Height), framebufferWidth, framebufferHeight);
-
+        UpdateFrameRate();
         foreach (RigidBody body in world.RigidBodies)
         {
             if (body.Tag is RigidBodyTag { DoNotDraw: true }) continue;
@@ -263,35 +188,29 @@ public partial class Playground : RenderWindow
             }
         }
 
-        currentDemo?.DrawUpdate();
+        CurrentScene.Demo.DrawUpdate();
 
         DebugDraw();
 
-        if (!WantsCaptureMouse && (Mouse.ButtonPressBegin(Mouse.Button.Left) || grabbing))
-        {
-            Pick();
-        }
-
-        if (!Mouse.IsButtonDown(Mouse.Button.Left))
-        {
-            ClearGrab();
-        }
-
-        if (Keyboard.KeyPressBegin(Keyboard.Key.M))
-        {
-            multiThread = !multiThread;
-        }
-
-        if (Keyboard.KeyPressBegin(Keyboard.Key.Space))
-        {
-            ShootPrimitive();
-        }
-
         base.Draw();
+
+        // Scene changes are requested by the overlay. Finish submitting all draws
+        // before clearing the world or replacing any of the demo's resources.
+        if (requestedScene is int index)
+        {
+            requestedScene = null;
+            SwitchDemo(index);
+            return;
+        }
 
         // The step runs after the draw calls are sent, so the GPU renders the frame meanwhile.
         GLDevice.Flush();
-        currentDemo?.BeforeStep();
-        world.Step(PhysicsTimestep, multiThread);
+        if (!paused || singleStep)
+        {
+            CurrentScene.Demo.BeforeStep();
+            world.Step(PhysicsTimestep, multiThread);
+            SamplePhysics();
+            singleStep = false;
+        }
     }
 }

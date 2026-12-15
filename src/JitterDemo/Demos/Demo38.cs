@@ -49,7 +49,6 @@ public class Demo38 : IDemo
     private Playground pg = null!;
     private RopeCollisionFilter? ropeFilter;
 
-    private readonly WindowState controlsWindow = new();
     private HingeJoint leftHinge = null!;
     private HingeJoint rightHinge = null!;
     private float twistSpeed = 4.0f;
@@ -71,8 +70,6 @@ public class Demo38 : IDemo
         world.SolverIterations = (1, 1);
 
         BuildTwister(world);
-
-        controlsWindow.Position = new System.Numerics.Vector2(Math.Max(16, pg.Width - 316), 16);
     }
 
     /// <summary>
@@ -177,17 +174,13 @@ public class Demo38 : IDemo
         rightHinge.Motor.MaximumTorque = twistTorque;
     }
 
-    public void DrawGui(Ui root)
+    public string ControlsIcon => MaterialSymbols.Sync;
+
+    public void DrawGui(Ui controls)
     {
-        root.Window(MaterialSymbols.Sync + " Twister", controlsWindow, 300f, controls =>
-        {
-            controls.ItemSpacing(8f);
-            controls.Spacing(4f);
-            bool changed = controls.Slider("Speed per cube (rad/s)", ref twistSpeed, -12, 12, controls.AvailableWidth).Changed;
-            changed |= controls.Slider("Max torque", ref twistTorque, 0, 150, controls.AvailableWidth).Changed;
-            if (changed) ApplyTwisterMotor();
-            controls.Spacing(4f);
-        }, resizable: false, closable: false, id: "rope-twister-controls");
+        bool changed = controls.Slider("Speed per cube (rad/s)", ref twistSpeed, -12, 12, controls.AvailableWidth).Changed;
+        changed |= controls.Slider("Max torque", ref twistTorque, 0, 150, controls.AvailableWidth).Changed;
+        if (changed) ApplyTwisterMotor();
     }
 
     public void DrawUpdate()

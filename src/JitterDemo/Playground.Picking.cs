@@ -13,8 +13,8 @@ public partial class Playground : RenderWindow
 {
     private Vector3 Unproject(Vector3 source, in Matrix4 projection, in Matrix4 view)
     {
-        source.X = source.X / Width * 2.0f - 1.0f;
-        source.Y = -source.Y / Height * 2.0f + 1.0f;
+        source.X = source.X / ViewWidth * 2.0f - 1.0f;
+        source.Y = -(source.Y - (Height - ViewHeight)) / ViewHeight * 2.0f + 1.0f;
         Matrix4 matrix = Matrix4.Multiply(projection, view);
         Matrix4.Invert(matrix, out matrix);
         Vector4 vec = new(source, 1.0f);
@@ -68,13 +68,16 @@ public partial class Playground : RenderWindow
                 return;
             }
 
-            hitDistance += (float)Mouse.ScrollWheel.Y;
+            hitDistance = System.MathF.Max(0.1f, hitDistance + (float)Mouse.ScrollWheel.Y);
 
             grabConstraint.Anchor2 = origin + hitDistance * dir;
             grabBody.SetActivationState(true);
 
-            grabBody.Data.Velocity *= 0.98f;
-            grabBody.Data.AngularVelocity *= 0.98f;
+            if (!paused || singleStep)
+            {
+                grabBody.Data.Velocity *= 0.98f;
+                grabBody.Data.AngularVelocity *= 0.98f;
+            }
         }
         else
         {

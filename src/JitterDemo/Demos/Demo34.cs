@@ -43,13 +43,11 @@ public class Demo34 : IDemo
     private readonly PrismaticJoint[] fingerJoints = new PrismaticJoint[2];
 
     private float azimuth, shoulder, elbow, wristPitch, wristTilt, roll, opening;
-    private readonly WindowState controlsWindow = new();
 
     public void Build(Playground pg)
     {
         World world = pg.World;
 
-        controlsWindow.Position = new System.Numerics.Vector2(Math.Max(16, pg.Width - 316), 16);
         pg.AddFloor();
         world.SubstepCount = 4;
         // The stiff arm needs enough solver iterations for its joints and drives to settle together.
@@ -170,27 +168,23 @@ public class Demo34 : IDemo
         PlaceInitialPose();
     }
 
-    public void DrawGui(Ui root)
+    public string ControlsIcon => MaterialSymbols.PrecisionManufacturing;
+
+    public void DrawGui(Ui controls)
     {
-        root.Window(MaterialSymbols.PrecisionManufacturing + " Robot Arm", controlsWindow, 300f, controls =>
-        {
-            controls.ItemSpacing(8f);
-            controls.Spacing(4f);
-            AngleSlider(controls, "Base", ref azimuth, -170, 170, baseJoint.Servo!);
-            AngleSlider(controls, "Shoulder", ref shoulder, -75, 75, shoulderJoint.Servo!);
-            AngleSlider(controls, "Elbow", ref elbow, -145, 0, elbowJoint.Servo!);
+        AngleSlider(controls, "Base", ref azimuth, -170, 170, baseJoint.Servo!);
+        AngleSlider(controls, "Shoulder", ref shoulder, -75, 75, shoulderJoint.Servo!);
+        AngleSlider(controls, "Elbow", ref elbow, -145, 0, elbowJoint.Servo!);
 
-            controls.Spacing(4f);
-            bool wristChanged = controls.Slider("Wrist pitch (deg)", ref wristPitch, -110, 110, controls.AvailableWidth).Changed;
-            wristChanged |= controls.Slider("Wrist tilt (deg)", ref wristTilt, -45, 45, controls.AvailableWidth).Changed;
-            if (wristChanged) wristJoint.Servo!.TargetRelativeOrientation = WristTarget();
-            AngleSlider(controls, "Wrist roll", ref roll, -170, 170, rollJoint.Servo!);
+        controls.Spacing(4f);
+        bool wristChanged = controls.Slider("Wrist pitch (deg)", ref wristPitch, -110, 110, controls.AvailableWidth).Changed;
+        wristChanged |= controls.Slider("Wrist tilt (deg)", ref wristTilt, -45, 45, controls.AvailableWidth).Changed;
+        if (wristChanged) wristJoint.Servo!.TargetRelativeOrientation = WristTarget();
+        AngleSlider(controls, "Wrist roll", ref roll, -170, 170, rollJoint.Servo!);
 
-            controls.Spacing(4f);
-            if (controls.Slider("Gripper opening", ref opening, 0, MaximumOpening, controls.AvailableWidth).Changed)
-                ApplyGripperTarget();
-            controls.Spacing(4f);
-        }, resizable: false, closable: false, id: "robot-arm-controls");
+        controls.Spacing(4f);
+        if (controls.Slider("Gripper opening", ref opening, 0, MaximumOpening, controls.AvailableWidth).Changed)
+            ApplyGripperTarget();
     }
 
     private static void AngleSlider(Ui ui, string label, ref float value, float min, float max, TwistServo servo)

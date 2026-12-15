@@ -109,6 +109,16 @@ public class GuiRenderer : IRenderer
         //throw new System.NotImplementedException();
     }
 
+    // Keep small artwork sharp across framebuffer scales without changing the
+    // nearest-neighbor sampling used for Vellum's glyph atlases.
+    public int CreateTexture(Image image)
+    {
+        Texture2D texture = new Texture2D();
+        image.FixedData((img, ptr) => texture.LoadImage(ptr, img.Width, img.Height));
+        texture.SetWrap(TextureWrap.ClampToEdge);
+        return RegisterTexture(texture);
+    }
+
     public unsafe int CreateTexture(ReadOnlySpan<byte> rgba, int width, int height)
     {
         if (rgba.Length == 0 || width <= 0 || height <= 0) return -1;
@@ -122,6 +132,11 @@ public class GuiRenderer : IRenderer
             texture.SetMinMagFilter(TextureFilter.Nearest, TextureFilter.Nearest);
         }
 
+        return RegisterTexture(texture);
+    }
+
+    private int RegisterTexture(Texture2D texture)
+    {
         if (freeTextureSlots.Count > 0)
         {
             int slot = freeTextureSlots.Pop();

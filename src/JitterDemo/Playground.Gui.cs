@@ -1,202 +1,276 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
+using System.IO;
 using System.Text;
-using Vellum;
-using Vellum.Rendering;
-using Jitter2;
-using Jitter2.Collision;
 using JitterDemo.Renderer;
 using JitterDemo.Renderer.OpenGL;
-using Color = Vellum.Rendering.Color;
+using Vellum;
+using Vellum.Rendering;
+using Icon = Vellum.MaterialSymbols;
 
 namespace JitterDemo;
 
-public partial class Playground : RenderWindow
+public partial class Playground
 {
-    private const string GlobalControls =
-        "[Controls]\n" +
-        "WASD - Move camera\n" +
-        "Right Mouse (hold) - Rotate camera\n" +
-        "Left Mouse (hold) - Grab object\n" +
-        "Scroll Wheel - Adjust grab distance\n" +
-        "Space - Shoot cube\n" +
-        "M - Toggle multi-threading";
+    private static readonly Color Bar = new(250, 249, 245);
+    private static readonly Color Panel = new(242, 242, 238);
+    private static readonly Color Line = new(199, 205, 211);
+    private static readonly Color Ink = new(22, 38, 63);
+    private static readonly Color Muted = new(76, 94, 116);
+    private static readonly Color Hover = new(255, 237, 220);
+    private static readonly Color Selection = new(255, 222, 187);
+    private static readonly Color AccentFill = new(255, 158, 42);
+    private static readonly Color Accent = new(221, 87, 0);
+    private static readonly Color AccentInk = new(176, 64, 0);
+    private static readonly Color Live = new(0, 115, 98);
+    private static readonly Color PlotBackground = new(255, 253, 249);
+    private static readonly Color Trace = Accent;
 
-    private int selectedDemoIndex = -1;
-    private bool demoMenuHintDismissed;
-    private readonly double[] debugTimes = new double[(int)World.Timings.Last];
-    private readonly StringBuilder gcText = new();
-    private readonly float[] physicsTime = new float[100];
-    private readonly float[] treeCost = new float[100];
+    // Text drawn directly over the simulation sits on the dark corner fades.
+    private static readonly Color OverlayInk = new(250, 250, 249);
+
+    private UiFont regular = null!;
+    private UiFont bold = null!;
     private readonly HashSet<UiKey> uiPressedKeys = new();
     private readonly HashSet<UiMouseButton> uiDownMouseButtons = new();
     private readonly StringBuilder uiTextInput = new();
-    private readonly WindowState statsWindowState = new()
-    {
-        Position = new System.Numerics.Vector2(16f, 16f),
-        Size = new System.Numerics.Vector2(0f, 760f),
-        MaxSize = new System.Numerics.Vector2(300f, 0f)
-    };
 
-    private double totalTime;
-    private int samplingRate = 5;
-    private int accSteps;
-    private bool treeCostSampleDue;
-    private int treeDepth;
-    private int maximumTreeImbalance;
-    private double treeAreaRatio;
-    private double lastTime;
-    private ushort frameCount;
-    private ushort fps = 100;
-    private bool overlayFramePrepared;
-    private bool objectsSectionOpen = true;
-    private bool optionsSectionOpen = true;
-    private bool debugDrawSectionOpen;
-    private bool broadphaseSectionOpen;
-    private bool treeQualitySectionOpen;
-    private bool timingsSectionOpen = true;
-    private bool gcSectionOpen = true;
+    private const int ToolbarHeight = 62;
+    private const int SidebarWidth = 316;
+    private bool hideUi;
+    private bool hoveringButton;
+    private bool? showInspector;
+    private bool InspectorVisible => showInspector ?? Width >= 860;
+    private int InspectorWidth => !hideUi && InspectorVisible ? Math.Min(SidebarWidth, Math.Max(0, Width - 1)) : 0;
+    protected override int ViewWidth => Math.Max(1, Width - InspectorWidth);
+    protected override int ViewHeight => Math.Max(1, hideUi ? Height : Height - ToolbarHeight);
+
+    private bool paused;
+    private bool singleStep;
+    private int? requestedScene;
+    private string? pressedButton;
+    private string sceneQuery = "";
+    private bool focusSearch;
 
     private void ConfigureGuiTheme()
     {
+        static string Asset(string filename) => Path.Combine(AppContext.BaseDirectory, "assets", filename);
+        static UiFont LoadFont(string filename) => UiFont.Merge(
+            UiFont.Source(TrueTypeFont.FromFile(Asset(filename))),
+            UiFont.Source(Icon.Font, offsetY: 2f));
+
+        logoIcon = GuiRenderer.CreateTexture(Image.LoadImage(Asset("logo.tga")));
+        wordmark = GuiRenderer.CreateTexture(Image.LoadImage(Asset("wordmark.tga")));
+        CreateShadeTexture();
+        regular = LoadFont("OpenSans-Regular.ttf");
+        bold = LoadFont("OpenSans-Bold.ttf");
+        Gui.FontStack = regular;
+        Gui.DefaultFontSize = 19;
+        Gui.RootPadding = 0;
+        Gui.Lcd = false;
         Gui.Theme = new Theme
         {
-            PanelBg = new Color(20, 20, 20, 80),
-            PanelBorder = new Color(156, 156, 156, 72),
-            ButtonBg = new Color(68, 68, 68, 120),
-            ButtonBgHover = new Color(92, 92, 92, 152),
-            ButtonBgPressed = new Color(60, 60, 60, 136),
-            ButtonBorder = new Color(148, 148, 148, 72),
-            ButtonBorderHover = new Color(188, 188, 188, 96),
-            ButtonBorderPressed = new Color(140, 140, 140, 84),
-            ToggleBg = new Color(72, 72, 72, 132),
-            ToggleBgHover = new Color(72, 104, 156, 176),
-            ToggleBgPressed = new Color(60, 90, 140, 188),
-            ToggleBgActive = new Color(88, 78, 58, 176),
-            ToggleBorder = new Color(148, 148, 148, 72),
-            ToggleBorderHover = new Color(154, 184, 224, 124),
-            ToggleBorderPressed = new Color(132, 166, 210, 132),
-            ToggleBorderActive = new Color(255, 200, 90, 216),
-            PlotBg = new Color(54, 84, 132, 108),
-            PlotBorder = new Color(136, 170, 222, 132),
-            PlotFill = new Color(255, 186, 52, 240),
-            SliderBg = new Color(40, 48, 60, 188),
-            SliderBgHover = new Color(48, 58, 72, 204),
-            SliderBgActive = new Color(34, 42, 54, 216),
-            SliderFill = new Color(77, 121, 186, 222),
-            SliderFillActive = new Color(96, 145, 216, 234),
-            SliderBorder = new Color(142, 152, 168, 108),
-            Separator = new Color(196, 196, 196, 112),
-            SelectableBg = Color.Transparent,
-            SelectableBgHover = new Color(72, 118, 188, 76),
-            SelectableBgPressed = new Color(72, 118, 188, 112),
-            SelectableBgSelected = new Color(72, 118, 188, 188),
-            SelectableBorder = Color.Transparent,
-            SelectableBorderHover = Color.Transparent,
-            SelectableBorderPressed = Color.Transparent,
-            SelectableBorderSelected = new Color(128, 170, 226, 136),
-            CollapsingHeaderBg = Color.Transparent,
-            CollapsingHeaderBgHover = new Color(72, 118, 188, 64),
-            CollapsingHeaderBgPressed = new Color(72, 118, 188, 96),
-            CollapsingHeaderBgOpen = new Color(20,20,20, 22),
-            CollapsingHeaderPadding = new EdgeInsets(2f, 2f),
-            ScrollbarTrack = new Color(80, 80, 80, 150),
-            ScrollbarThumb = new Color(40, 40, 40, 150),
-            ScrollbarThumbHover = new Color(120, 166, 232, 150),
-            ScrollbarThumbActive = new Color(120, 166, 232, 208),
-            WindowTitleText = new Color(255, 200, 90),
-            TextPrimary = Color.White,
-            TextSecondary = new Color(228, 228, 228),
-            TreeIndent = 0f,
-            UseLcdText = true,
-            SliderBlockWidthFactor = 0.2f,
-            SliderFillText = Color.White
+            Accent = Accent, FocusBorder = Accent, SurfaceBg = Color.Transparent, PanelBg = Panel, PanelBorder = Line,
+            TextPrimary = Ink, TextSecondary = Muted, TextMuted = Muted, WindowTitleText = AccentInk,
+            UseLcdText = false, Gap = 8, BorderRadius = 6, Separator = Line,
+            ButtonBg = Bar, ButtonBgHover = Hover, ButtonBgPressed = Selection,
+            ButtonBorder = Line, ButtonBorderHover = Accent, ButtonBorderPressed = Accent,
+            PopupBg = Panel, PopupBorder = Line, PopupPadding = new EdgeInsets(14),
+            TooltipBg = Bar, TooltipBorder = Line, TooltipText = Ink, TooltipPadding = new EdgeInsets(8, 12),
+            TextFieldBg = Bar, TextFieldBgFocused = Bar, TextFieldBgHover = Hover,
+            TextFieldBorder = Line, TextFieldBorderFocused = Accent, TextFieldPlaceholder = Muted,
+            TextFieldSelectionBg = Accent.WithAlpha(55), TextFieldCaret = Ink,
+            SelectableBg = Color.Transparent, SelectableBgHover = Hover, SelectableBgPressed = Selection,
+            SelectableBgSelected = Selection, SelectableIndicator = Accent,
+            SelectableBorder = Color.Transparent, SelectableBorderHover = Color.Transparent,
+            SelectableBorderSelected = Accent, SelectableBorderPressed = Accent,
+            ScrollAreaBg = Color.Transparent, ScrollAreaBorder = Color.Transparent, ScrollbarTrack = Color.Transparent,
+            ScrollbarThumb = new Color(161, 175, 190), ScrollbarThumbHover = Muted, ScrollbarThumbActive = Accent,
+            ScrollbarWidth = 6, ScrollWheelStep = 52,
+            SliderBg = Bar, SliderBgHover = Hover, SliderBgActive = Bar,
+            SliderFill = new Color(255, 196, 128), SliderFillActive = AccentFill,
+            SliderBorder = Line, SliderFillText = Ink, SliderHeight = 30, SliderBlockWidthFactor = 0.18f,
+            ToggleBg = Line, ToggleBorder = Line, ToggleBgActive = Accent,
+            ToggleBorderActive = Accent, ToggleIndicator = Color.White, ToggleBgHover = Hover,
+            ToggleBorderHover = Accent, ToggleBgPressed = Selection, ToggleBorderPressed = Accent,
+            SwitchThumb = new Color(128, 128, 125), SwitchThumbHover = new Color(40, 40, 38),
+            SwitchTrack = new Color(229, 229, 226), SwitchBorder = new Color(184, 184, 179),
+            PlotBg = PlotBackground, PlotFill = Trace.WithAlpha(70), PlotBorder = Line,
+            CollapsingHeaderBg = Color.Transparent, CollapsingHeaderBgOpen = Color.Transparent,
+            CollapsingHeaderBgHover = Hover, CollapsingHeaderBgPressed = Selection, TreeIndent = 0
         };
     }
 
-    private void UpdateDisplayText()
+    protected override void DrawCustomOverlay(int logicalWidth, int logicalHeight,
+        int framebufferWidth, int framebufferHeight)
     {
-        if (Time - lastTime > 1.0d)
+        var mouse = new System.Numerics.Vector2((float)Mouse.Position.X, (float)Mouse.Position.Y);
+        bool popupOpen = Gui.IsPopupOpen("scenes") || Gui.IsPopupOpen("help");
+        var frame = new RenderFrameInfo(logicalWidth, logicalHeight, framebufferWidth, framebufferHeight);
+        Gui.BeginFrame(frame, mouse, BuildUiInputState());
+
+        if (Keyboard.KeyPressBegin(Keyboard.Key.Escape))
         {
-            lastTime = Time;
-            fps = frameCount;
-            frameCount = 0;
+            if (hideUi) hideUi = false;
+            else if (popupOpen || WantsCaptureKeyboard)
+            {
+                Gui.CloseAllPopups();
+                Gui.ClearFocus();
+            }
+            else Close();
         }
+        else if (Keyboard.KeyPressBegin(Keyboard.Key.F1)) TogglePopup("help");
+        else if (Keyboard.KeyPressBegin(Keyboard.Key.F2)) TogglePopup("scenes");
+        else if (!popupOpen && !Gui.WantsCaptureKeyboard) HandleShortcuts();
 
-        frameCount++;
+        hoveringButton = false;
+        if (hideUi) worldLabels.Clear();
+        else DrawWorkspace(logicalWidth);
 
-        accSteps += 1;
-        if (accSteps < samplingRate) return;
+        // A mouse click on an inspector widget should not take the camera's
+        // keyboard controls away. Leave keyboard navigation and text entry alone.
+        if (!popupOpen && Mouse.ButtonPressEnd(Mouse.Button.Left)) Gui.ClearFocus();
+        Gui.EndFrame();
+        if (hoveringButton) Gui.Platform.SetCursor(UiCursor.PointingHand);
 
-        accSteps = 0;
-
-        gcText.Clear();
-
-        World.DebugTimings.CopyTo(debugTimes);
-        totalTime = debugTimes.Sum();
-
-        for (int i = physicsTime.Length; i-- > 1;)
-            physicsTime[i] = physicsTime[i - 1];
-
-        physicsTime[0] = (float)totalTime;
-        treeCostSampleDue = true;
-
-        gcText.Append("gen0: ").Append(GC.CollectionCount(0))
-              .Append("; gen1: ").Append(GC.CollectionCount(1))
-              .Append("; gen2: ").AppendLine(GC.CollectionCount(2).ToString());
-        gcText.Append("pause total: ").Append(GC.GetTotalPauseDuration().TotalSeconds).AppendLine(" s");
+        if (!Mouse.IsButtonDown(Mouse.Button.Left)) pressedButton = null;
+        WantsCaptureKeyboard = popupOpen || Gui.WantsCaptureKeyboard;
+        WantsCaptureMouse = popupOpen || Gui.WantsCaptureMouse || pressedButton != null ||
+                            mouse.X >= ViewWidth || mouse.Y < Height - ViewHeight;
+        if (!WantsCaptureMouse && (Mouse.ButtonPressBegin(Mouse.Button.Left) || grabbing)) Pick();
+        if (!Mouse.IsButtonDown(Mouse.Button.Left)) ClearGrab();
     }
 
-    private void SampleTreeQuality()
+    private void DrawWorkspace(int logicalWidth)
     {
-        for (int i = treeCost.Length; i-- > 1;)
-            treeCost[i] = treeCost[i - 1];
-
-        DynamicTree tree = World.DynamicTree;
-        double cost = tree.CalculateCost();
-        treeCost[0] = (float)cost;
-        treeDepth = 0;
-        maximumTreeImbalance = 0;
-        treeAreaRatio = 0.0d;
-
-        if (tree.Root != DynamicTree.NullNode)
+        Gui.ItemSpacing(0);
+        Gui.Canvas(logicalWidth, ToolbarHeight, DrawToolbar);
+        using (Gui.Row())
         {
-            ReadOnlySpan<DynamicTree.Node> nodes = tree.Nodes;
-            DynamicTree.Node rootNode = nodes[tree.Root];
-            treeDepth = rootNode.Height + 1;
-
-            double rootArea = rootNode.ExpandedBox.GetSurfaceArea();
-            if (rootArea > 0.0d) treeAreaRatio = cost / rootArea;
-
-            for (int i = 0; i < nodes.Length; i++)
+            Gui.ItemSpacing(0);
+            Gui.Canvas(ViewWidth, ViewHeight, DrawViewport);
+            if (InspectorWidth > 0)
             {
-                DynamicTree.Node node = nodes[i];
-                if (node.Left == DynamicTree.NullNode || node.Right == DynamicTree.NullNode)
-                    continue;
-
-                int imbalance = int.Abs(nodes[node.Left].Height - nodes[node.Right].Height);
-                maximumTreeImbalance = int.Max(maximumTreeImbalance, imbalance);
+                using (Gui.FixedWidth(InspectorWidth)) DrawInspector(Gui);
             }
         }
 
-        treeCostSampleDue = false;
+        float popupWidth = Math.Clamp(Width - 24, 1, 420);
+        float popupHeight = Math.Max(1, Height - ToolbarHeight - 22);
+        Gui.Popup("scenes", Math.Min(SceneButtonLeft, Width - popupWidth - 12), ToolbarHeight + 6,
+            popupWidth, popupHeight, DrawScenePicker);
+        Gui.Popup("help", Width - popupWidth - 12, ToolbarHeight + 6, popupWidth, popupHeight, DrawHelp);
     }
 
-    private void PrepareCustomOverlayFrame(int logicalWidth, int logicalHeight,
-        int framebufferWidth, int framebufferHeight)
+    private void HandleShortcuts()
     {
-        var mousePosition = Mouse.Position;
-        var logicalMouse = new System.Numerics.Vector2((float)mousePosition.X, (float)mousePosition.Y);
+        if (Keyboard.KeyPressBegin(Keyboard.Key.M)) multiThread = !multiThread;
+        if (Keyboard.KeyPressBegin(Keyboard.Key.Space)) ShootPrimitive();
+        if (Keyboard.KeyPressBegin(Keyboard.Key.K)) paused = !paused;
+        if (Keyboard.KeyPressBegin(Keyboard.Key.Period)) StepOnce();
+        if (Keyboard.KeyPressBegin(Keyboard.Key.R)) requestedScene = selectedDemoIndex;
+        if (Keyboard.KeyPressBegin(Keyboard.Key.F)) ResetCamera();
+        if (Keyboard.KeyPressBegin(Keyboard.Key.L)) Shadow.AmbientOcclusion = !Shadow.AmbientOcclusion;
+        if (Keyboard.KeyPressBegin(Keyboard.Key.I)) showInspector = !InspectorVisible;
+        if (Keyboard.KeyPressBegin(Keyboard.Key.LeftBracket)) requestedScene = selectedDemoIndex - 1;
+        if (Keyboard.KeyPressBegin(Keyboard.Key.RightBracket)) requestedScene = selectedDemoIndex + 1;
+        if (Keyboard.KeyPressBegin(Keyboard.Key.H)) hideUi = !hideUi;
+    }
 
-        var frame = new RenderFrameInfo(logicalWidth, logicalHeight, framebufferWidth, framebufferHeight);
-        Gui.BeginFrame(frame, logicalMouse, BuildUiInputState());
-        BuildDemoOverlay(Gui);
-        currentDemo?.DrawGui(Gui);
+    private void StepOnce()
+    {
+        paused = true;
+        singleStep = true;
+    }
 
-        overlayFramePrepared = true;
-        WantsCaptureKeyboard = Gui.WantsCaptureKeyboard;
-        WantsCaptureMouse = Gui.WantsCaptureMouse;
+    private void TogglePopup(string id)
+    {
+        bool wasOpen = Gui.IsPopupOpen(id);
+        Gui.CloseAllPopups();
+        Gui.ClearFocus();
+        if (wasOpen) return;
+
+        hideUi = false;
+        if (id == "scenes")
+        {
+            sceneQuery = "";
+            focusSearch = true;
+        }
+        Gui.OpenPopup(id);
+    }
+
+    private void DrawScenePicker(Ui ui)
+    {
+        ui.ItemSpacing(10);
+        ui.FontStack = bold;
+        ui.Label($"Scenes   ·   {scenes.Length}", size: 23);
+        ui.FontStack = regular;
+        if (focusSearch)
+        {
+            ui.RequestFocus(UiWidgetKind.TextField, "search");
+            focusSearch = false;
+        }
+        var search = ui.TextField("search", ref sceneQuery, placeholder: "Find a scene or category");
+        ui.ScrollArea("scene-list", ui.AvailableWidth, Math.Clamp(Height - 210, 46, 490), list =>
+        {
+            list.ItemSpacing(2);
+            int matches = 0;
+            for (int i = 0; i < scenes.Length; i++)
+            {
+                Scene scene = scenes[i];
+                if (!scene.Demo.Name.Contains(sceneQuery, StringComparison.OrdinalIgnoreCase) &&
+                    !scene.Category.Contains(sceneQuery, StringComparison.OrdinalIgnoreCase) &&
+                    !$"{i + 1:00}".Contains(sceneQuery, StringComparison.OrdinalIgnoreCase)) continue;
+
+                matches++;
+                var row = list.Selectable($"{i + 1:00}    {scene.Demo.Name}", selectedDemoIndex == i,
+                    width: list.AvailableWidth, padding: new EdgeInsets(7, 10), id: i);
+                if (row.Hovered)
+                {
+                    string details = $"{scene.Category}   ·   {scene.Demo.GetType().Name}\n{scene.Demo.Description}";
+                    if (scene.Demo.Controls.Length > 0) details += "\n\n" + scene.Demo.Controls;
+                    list.Tooltip(details, 330, 18);
+                }
+                if (row.Activated || (matches == 1 && search.Submitted))
+                {
+                    requestedScene = i;
+                    ui.CloseCurrentPopup();
+                    ui.ClearFocus();
+                    break;
+                }
+            }
+            if (matches == 0) list.Label("No matching scenes", color: Muted);
+        });
+    }
+
+    private void DrawHelp(Ui ui)
+    {
+        ui.ItemSpacing(8);
+        ui.FontStack = bold;
+        ui.Label(CurrentScene.Demo.Name, size: 23, color: AccentInk);
+        ui.FontStack = regular;
+        ui.Label(CurrentScene.Demo.Description, maxWidth: ui.AvailableWidth, wrap: TextWrapMode.WordWrap);
+        if (!string.IsNullOrEmpty(CurrentScene.Demo.Controls))
+            ui.Label(CurrentScene.Demo.Controls, color: AccentInk, maxWidth: ui.AvailableWidth, wrap: TextWrapMode.WordWrap);
+        ui.Separator();
+        TableRow(ui, "Move camera", "W A S D");
+        TableRow(ui, "Move faster", "Shift");
+        TableRow(ui, "Look around", "Right drag");
+        TableRow(ui, "Grab a body", "Left drag");
+        TableRow(ui, "Adjust grab distance", "Scroll");
+        TableRow(ui, "Launch a cube", "Space");
+        TableRow(ui, "Reset camera", "F");
+        TableRow(ui, "Toggle ambient occlusion", "L");
+        TableRow(ui, "Pause or resume", "K");
+        TableRow(ui, "Advance one step", ".");
+        TableRow(ui, "Restart scene", "R");
+        TableRow(ui, "Previous or next scene", "[   ]");
+        TableRow(ui, "Browse scenes", "F2");
+        TableRow(ui, "Toggle multithreading", "M");
+        TableRow(ui, "Toggle inspector", "I");
+        TableRow(ui, "Hide or show interface", "H");
+        TableRow(ui, "Show controls", "F1");
+        TableRow(ui, "Dismiss or quit", "Esc");
     }
 
     private UiInputState BuildUiInputState()
@@ -253,283 +327,5 @@ public partial class Playground : RenderWindow
     {
         if (Keyboard.KeyPressBegin(key))
             uiPressedKeys.Add(uiKey);
-    }
-
-    private void BuildDemoOverlay(Ui root)
-    {
-        float maxPhysicsTime = 0f;
-        for (int i = 0; i < physicsTime.Length; i++)
-            maxPhysicsTime = MathF.Max(maxPhysicsTime, physicsTime[i]);
-
-        root.Window("Jitter2 Demo", statsWindowState, 300f, content =>
-        {
-            content.ItemSpacing(0f);
-            content.Label($"{fps} fps", color: content.Theme.WindowTitleText);
-
-            string demoMenuLabel = BuildDemoMenuLabel();
-            Color originalMenuTextColor = content.Theme.TextPrimary;
-            if (!demoMenuHintDismissed)
-            {
-                float pulse = 0.5f + 0.5f * MathF.Sin((float)Time * 4f);
-                Color hintBaseColor = new(110, 110, 110, originalMenuTextColor.A);
-                byte r = (byte)(hintBaseColor.R + (originalMenuTextColor.R - hintBaseColor.R) * pulse);
-                byte g = (byte)(hintBaseColor.G + (originalMenuTextColor.G - hintBaseColor.G) * pulse);
-                byte b = (byte)(hintBaseColor.B + (originalMenuTextColor.B - hintBaseColor.B) * pulse);
-                content.Theme.TextPrimary = new Color(r, g, b, originalMenuTextColor.A);
-            }
-
-            var demoMenu = content.Menu(demoMenuLabel, popup =>
-            {
-                popup.ItemSpacing(0);
-
-                for (int i = 0; i < demos.Count; i++)
-                {
-                    var demo = demos[i];
-                    var item = popup.MenuItem($"{MaterialSymbols.ViewInAr} Demo {i:00} - {demo.Name}",
-                        selected: i == selectedDemoIndex, closeOnActivate: true, id: i);
-                    if (item.Activated)
-                        SwitchDemo(i);
-
-                    string tooltip = BuildDemoTooltip(demo);
-                    if (!string.IsNullOrWhiteSpace(tooltip))
-                        popup.Tooltip(item, tooltip, maxWidth: 420f);
-                }
-            }, width: content.AvailableWidth, maxPopupHeight: 720f, openOnHover: true, openToSide: true,
-                id: "demo-menu");
-            content.Theme.TextPrimary = originalMenuTextColor;
-
-            if (!demoMenuHintDismissed && (demoMenu.Hovered || demoMenu.Opened))
-                demoMenuHintDismissed = true;
-
-            content.Separator();
-
-            content.CollapsingHeader($"{MaterialSymbols.Numbers} Objects", ref objectsSectionOpen, width: content.AvailableWidth);
-            if (objectsSectionOpen)
-            {
-                World.SpanData data = World.RawData;
-                content.Column(labels =>
-                {
-                    labels.ItemSpacing(1f);
-                    TableRow(labels, "Islands", $"{World.Islands.Count}/{World.Islands.ActiveCount}", 82f);
-                    TableRow(labels, "Bodies", $"{data.RigidBodies.Length}/{data.ActiveRigidBodies.Length}", 82f);
-                    TableRow(labels, "Arbiter", $"{data.Contacts.Length}/{data.ActiveContacts.Length}", 82f);
-                    TableRow(labels, "Constraints", $"{data.Constraints.Length}/{data.ActiveConstraints.Length}", 82f);
-                    TableRow(labels, "SmallConstraints", $"{data.SmallConstraints.Length}/{data.ActiveSmallConstraints.Length}", 82f);
-                    TableRow(labels, "Proxies", $"{World.DynamicTree.Proxies.Count}/{World.DynamicTree.Proxies.ActiveCount}", 82f);
-                });
-            }
-
-            content.CollapsingHeader($"{MaterialSymbols.Tune} Options", ref optionsSectionOpen, width: content.AvailableWidth);
-            if (optionsSectionOpen)
-            {
-                content.Column(options =>
-                {
-                    options.ItemSpacing(4f);
-
-                    bool allowDeactivation = World.AllowDeactivation;
-                    var deactivationBox = options.Checkbox("Allow Deactivation", ref allowDeactivation);
-                    if (deactivationBox.Changed) World.AllowDeactivation = allowDeactivation;
-                    options.Tooltip(deactivationBox,
-                        "Bodies at rest go to sleep and cost no time until something wakes them.", maxWidth: 320f);
-
-                    bool auxiliaryContacts = World.EnableAuxiliaryContactPoints;
-                    var auxiliaryBox = options.Checkbox("Auxiliary Contact Points", ref auxiliaryContacts);
-                    if (auxiliaryBox.Changed) World.EnableAuxiliaryContactPoints = auxiliaryContacts;
-                    options.Tooltip(auxiliaryBox,
-                        "Each collision test gives up to four contact points instead of only the deepest one.",
-                        maxWidth: 320f);
-
-                    var multiThreadBox = options.Checkbox("Multithreading", ref multiThread);
-                    options.Tooltip(multiThreadBox,
-                        "The step runs on all worker threads instead of on one.", maxWidth: 320f);
-
-                    bool deterministic = World.SolveMode == SolveMode.Deterministic;
-                    var deterministicBox = options.Checkbox("Deterministic Solver", ref deterministic);
-                    if (deterministicBox.Changed)
-                        World.SolveMode = deterministic ? SolveMode.Deterministic : SolveMode.Regular;
-                    options.Tooltip(deterministicBox,
-                        "Slower. The same state always gives the same result.", maxWidth: 320f);
-                });
-            }
-
-            content.CollapsingHeader($"{MaterialSymbols.Shapes} Debug Draw", ref debugDrawSectionOpen, width: content.AvailableWidth);
-            if (debugDrawSectionOpen)
-            {
-                content.Column(debugDraw =>
-                {
-                    debugDraw.ItemSpacing(4f);
-                    debugDraw.Row(columns =>
-                    {
-                        const float columnGap = 8f;
-                        columns.ItemSpacing(columnGap);
-                        float columnWidth = (columns.AvailableWidth - columnGap) / 2f;
-                        columns.FixedWidth(columnWidth, left =>
-                        {
-                            left.ItemSpacing(4f);
-                            left.Checkbox("Island Bounds", ref debugDrawIslands);
-                            left.Checkbox("Shape Bounds", ref debugDrawShapeBounds);
-                            left.Checkbox("Contacts", ref debugDrawContacts);
-                        });
-                        columns.FixedWidth(columnWidth, right =>
-                        {
-                            right.ItemSpacing(4f);
-                            right.Checkbox("Bodies", ref debugDrawBodies);
-                            right.Checkbox("Constraints", ref debugDrawConstraints);
-                        });
-                    });
-                    if (debugDrawConstraints)
-                        debugDraw.Slider("Constraint size", ref debugDrawConstraintSize, 0.05f, 2f,
-                            debugDraw.AvailableWidth);
-                });
-            }
-
-            bool broadphaseWasOpen = broadphaseSectionOpen;
-            content.CollapsingHeader($"{MaterialSymbols.AccountTree} Broadphase", ref broadphaseSectionOpen, width: content.AvailableWidth);
-            if (broadphaseSectionOpen)
-            {
-                content.Column(labels =>
-                {
-                    labels.ItemSpacing(0f);
-                    TableRow(labels, "PairHashSet Size", World.DynamicTree.HashSetInfo.TotalSize.ToString(), 72f);
-                    TableRow(labels, "PairHashSet Count", World.DynamicTree.HashSetInfo.Count.ToString(), 72f);
-                    TableRow(labels, "Proxies Updated", World.DynamicTree.UpdatedProxyCount.ToString(), 72f);
-
-                    for (int i = 0; i < (int)DynamicTree.Timings.Last; i++)
-                        TableRow(labels, ((DynamicTree.Timings)i).ToString(), $"{World.DynamicTree.DebugTimings[i]:N2}", 72f);
-                });
-
-                content.Spacing(4f);
-                content.Column(controls =>
-                {
-                    controls.ItemSpacing(4f);
-                    controls.Checkbox("Debug draw tree", ref debugDrawTree);
-
-                    if (controls.Slider("tree depth", ref debugDrawTreeDepth, 1, 64, controls.AvailableWidth,
-                        id: "tree-depth").Changed)
-                        debugDrawTree = true;
-                });
-
-                content.Spacing(4f);
-                bool treeQualityWasOpen = treeQualitySectionOpen;
-                content.CollapsingHeader($"{MaterialSymbols.QueryStats} Tree quality", ref treeQualitySectionOpen,
-                    width: content.AvailableWidth, id: "tree-quality");
-                if (treeQualitySectionOpen)
-                {
-                    if (treeCostSampleDue || !broadphaseWasOpen || !treeQualityWasOpen)
-                        SampleTreeQuality();
-
-                    content.Column(labels =>
-                    {
-                        labels.ItemSpacing(0f);
-                        TableRow(labels, "Tree Depth", treeDepth.ToString(), 72f);
-                        TableRow(labels, "Max Imbalance", maximumTreeImbalance.ToString(), 72f);
-                        TableRow(labels, "Area Ratio", $"{treeAreaRatio:N2}", 72f);
-                    });
-
-                    float maxTreeCost = 0f;
-                    for (int i = 0; i < treeCost.Length; i++)
-                        maxTreeCost = MathF.Max(maxTreeCost, treeCost[i]);
-
-                    content.Spacing(4f);
-                    content.Histogram(treeCost, content.AvailableWidth, 80f,
-                        $"SAH current {treeCost[0] / 1000f:N0}k; max {maxTreeCost / 1000f:N0}k",
-                        scaleMin: 0f);
-                }
-                
-            }
-
-            content.CollapsingHeader($"{MaterialSymbols.AvgTime} Timings", ref timingsSectionOpen, width: content.AvailableWidth);
-            if (timingsSectionOpen)
-            {
-                content.Column(labels =>
-                {
-                    labels.ItemSpacing(0f);
-
-                    for (int i = 0; i < (int)World.Timings.Last; i++)
-                        TableRow(labels, ((World.Timings)i).ToString(), $"{debugTimes[i]:N2}", 72f);
-                });
-                
-                content.Spacing(4);
-
-                content.Histogram(physicsTime, content.AvailableWidth, 80f,
-                    $"max. {maxPhysicsTime:0.00} ms", scaleMin: 0f);
-                content.Column(labels =>
-                {
-                    labels.ItemSpacing(0f);
-                    labels.Label($"Total: {totalTime:0.00}ms ({(totalTime > 0 ? 1000.0d / totalTime : 0d):0} fps)",
-                        maxWidth: labels.AvailableWidth,
-                        overflow: TextOverflowMode.Ellipsis);
-                });
-                
-                content.Spacing(4f);
-                
-                content.Slider("sampling rate", ref samplingRate, 1, 10, content.AvailableWidth,
-                    id: "sample-rate");
-            }
-
-            content.CollapsingHeader($"{MaterialSymbols.Memory} GC statistics", ref gcSectionOpen, width: content.AvailableWidth);
-            if (gcSectionOpen)
-            {
-                content.Label(gcText.ToString(), maxWidth: content.AvailableWidth, wrap: TextWrapMode.WordWrap);
-            }
-        }, resizable: true, closable: false, header: false, id: "stats");
-    }
-
-    private string BuildDemoTooltip(IDemo demo)
-    {
-        if (string.IsNullOrWhiteSpace(demo.Description) && string.IsNullOrWhiteSpace(demo.Controls))
-            return string.Empty;
-
-        if (string.IsNullOrWhiteSpace(demo.Controls))
-            return $"{demo.Description}\n\n{GlobalControls}";
-
-        if (string.IsNullOrWhiteSpace(demo.Description))
-            return $"{GlobalControls}\n{demo.Controls}";
-
-        return $"{demo.Description}\n\n{GlobalControls}\n{demo.Controls}";
-    }
-
-    private string BuildDemoMenuLabel()
-    {
-        if (selectedDemoIndex < 0 || selectedDemoIndex >= demos.Count)
-            return $"Select Demo Scene";
-
-        const int maxNameLength = 18;
-        string name = demos[selectedDemoIndex].Name;
-        if (name.Length > maxNameLength)
-            name = name[..(maxNameLength - 3)] + "...";
-
-        return $"Demo {selectedDemoIndex:00} - {name}";
-    }
-
-    private static void TableRow(Ui ui, string label, string value, float valueWidth = 96f)
-    {
-        const float columnGap = 8f;
-
-        using (ui.Row())
-        {
-            ui.ItemSpacing(columnGap);
-
-            float rowWidth = ui.AvailableWidth;
-            float resolvedValueWidth = MathF.Min(valueWidth, MathF.Max(0f, rowWidth));
-            float labelWidth = MathF.Max(0f, rowWidth - resolvedValueWidth - columnGap);
-
-            using (ui.FixedWidth(labelWidth))
-            {
-                ui.Label(label,
-                    maxWidth: ui.AvailableWidth,
-                    overflow: TextOverflowMode.Ellipsis);
-            }
-
-            using (ui.FixedWidth(resolvedValueWidth))
-            {
-                ui.Label(value,
-                    color: ui.Theme.TextSecondary,
-                    maxWidth: ui.AvailableWidth,
-                    overflow: TextOverflowMode.Ellipsis,
-                    width: ui.AvailableWidth,
-                    align: UiAlign.End);
-            }
-        }
     }
 }

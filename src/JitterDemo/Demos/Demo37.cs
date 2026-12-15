@@ -510,7 +510,6 @@ public class Demo37 : IDemo
 
     private readonly List<Mannequin> mannequins = new();
     private readonly Matrix4[] pose = new Matrix4[Mannequin.BoneCount];
-    private readonly WindowState controlsWindow = new();
     private RigidSkinDrawable drawable = null!;
     private float strength = 0.4f;
     private Random random = new(7);
@@ -520,7 +519,6 @@ public class Demo37 : IDemo
     public void Build(Playground pg)
     {
         World world = pg.World;
-        controlsWindow.Position = new System.Numerics.Vector2(Math.Max(16, pg.Width - 316), 16);
 
         pg.AddFloor();
         world.SubstepCount = 4;
@@ -605,20 +603,16 @@ public class Demo37 : IDemo
         drawable.Commit(Wood);
     }
 
-    public void DrawGui(Ui root)
-    {
-        root.Window(MaterialSymbols.Accessibility + " Mannequins", controlsWindow, 300f, controls =>
-        {
-            controls.ItemSpacing(8f);
-            controls.Spacing(4f);
-            if (controls.Slider("Muscle strength", ref strength, 0, 2, controls.AvailableWidth).Changed)
-            {
-                foreach (var mannequin in mannequins) mannequin.SetStrength(strength);
-            }
+    public string ControlsIcon => MaterialSymbols.Accessibility;
 
-            if (controls.Button("Drop").Clicked) Drop();
-            controls.Spacing(4f);
-        }, resizable: false, closable: false, id: "mannequin-controls");
+    public void DrawGui(Ui controls)
+    {
+        if (controls.Slider("Muscle strength", ref strength, 0, 2, controls.AvailableWidth).Changed)
+        {
+            foreach (var mannequin in mannequins) mannequin.SetStrength(strength);
+        }
+
+        if (controls.Button("Drop").Activated) Drop();
     }
 
     // Procedural grain: fine streaks along the segment axis (texture v) with a slow wobble.
