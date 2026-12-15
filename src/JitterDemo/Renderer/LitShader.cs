@@ -4,7 +4,7 @@ namespace JitterDemo.Renderer;
 
 /// Phong lit shader consumed by <see cref="InstancedDrawable"/> for the lit pass.
 /// Samples <see cref="ShadowCaster.CascadeCount"/> shadow maps bound to texture
-/// units 0..CASCADES-1 and a diffuse texture bound to unit 3.
+/// units 0..CASCADES-1, a diffuse texture on unit 3 and optional camera depth on unit 4.
 public static class LitShader
 {
     public static Shader Create()
@@ -17,6 +17,7 @@ public static class LitShader
         shader.Set("uShadowMid", 1);
         shader.Set("uShadowFar", 2);
         shader.Set("uDiffuse", 3);
+        shader.Set("uCameraDepth", 4);
 
         return shader;
     }
@@ -66,6 +67,7 @@ struct Material {
     float vertexColorWeight;
     float textureWeight;
     float normalFlip;
+    bool grid;
 };
 
 uniform Material uMat;
@@ -80,6 +82,9 @@ uniform sampler2D uShadowNear;
 uniform sampler2D uShadowMid;
 uniform sampler2D uShadowFar;
 uniform sampler2D uDiffuse;
+uniform sampler2D uCameraDepth;
+uniform bool uAmbientOcclusion;
+uniform mat4 uProjection;
 
 in vec3 vWorldPos;
 in vec3 vWorldNormal;
@@ -90,28 +95,21 @@ out vec4 FragColor;
 
 float sampleShadow(mat4 lightMatrix, sampler2D shadowmap, vec3 n)
 {
-    // Slope-scale bias. The 0.6/0.4 coefficients are empirical: they widen the
-    // bias on surfaces nearly parallel to the sun (to kill shadow acne) while
-    // keeping it near-zero on surfaces facing the sun head-on (to avoid Peter
-    // Panning). If cascades gain resolution or the light angle changes,
-    // re-tune by eye.
-    float bias = max(0.6 * (0.4 - dot(n, uSunDir)), 0.0001);
     vec4 lp = lightMatrix * vec4(vWorldPos, 1.0);
     vec3 proj = lp.xyz / lp.w * 0.5 + 0.5;
-
     if (proj.z > 1.0) return 0.0;
 
-    float mapped = texture(shadowmap, proj.xy).r;
-    if (proj.z - bias > mapped)
+    // Small PCF kernel to soften the edge of contact shadows.
+    vec2 texel = 1.0 / vec2(textureSize(shadowmap, 0));
+    float bias = 0.0001 + 0.00055 * (1.0 - max(0.0, dot(n, uSunDir)));
+    float shadow = 0.0;
+    for (int x = -1; x <= 1; x++)
+    for (int y = -1; y <= 1; y++)
     {
-        // Empirical: return abs(dot(n, sun)) as the shadow strength instead of a
-        // flat 1.0. Combined with `(diffusive + specular) * (1 - shadow)` in main,
-        // this cancels roughly the sun's own diffuse contribution on shadowed
-        // fragments while leaving the three fill lights mostly intact — looks
-        // softer than a hard binary shadow.
-        return abs(dot(n, uSunDir));
+        float depth = texture(shadowmap, proj.xy + texel * vec2(x,y)).r;
+        shadow += step(depth + bias, proj.z);
     }
-    return 0.0;
+    return shadow / 9.0;
 }
 
 float shadowForPixel(vec3 n)
@@ -122,37 +120,80 @@ float shadowForPixel(vec3 n)
     return sampleShadow(uLightMatrices[2], uShadowFar, n);
 }
 
+// Estimate local occlusion from nearby camera-depth samples. Reconstruct in
+// view space so the falloff and the rejection of distant surfaces use meters.
+float ambientOcclusion(vec3 n)
+{
+    vec3 p = (uView * vec4(vWorldPos, 1.0)).xyz;
+    vec3 normal = mat3(uView) * n;
+    vec2 scale = vec2(uProjection[0][0], uProjection[1][1]);
+    vec2 center = p.xy / -p.z * scale;
+    float radius = clamp(-0.025 * p.z, 0.25, 0.85);
+    vec2 range = scale * radius / -p.z;
+    // Rotate the taps from pixel to pixel to avoid bands at depth discontinuities.
+    float angle = 0.45 * fract(52.982 * fract(dot(gl_FragCoord.xy, vec2(0.06711, 0.00584))));
+    vec2 dir = vec2(sin(angle), cos(angle));
+    float occlusion = 0.0;
+    for (int i = 0; i < 9; i++)
+    {
+        vec2 uv = center + dir * range * (float(i) + 1.0) / 9.0;
+        dir = mat2(-0.737, 0.676, -0.676, -0.737) * dir;
+        float z = texture(uCameraDepth, uv * 0.5 + 0.5).r * 2.0 - 1.0;
+        float depth = uProjection[3][2] / (z + uProjection[2][2]);
+        vec3 delta = vec3(uv / scale, -1.0) * depth - p;
+        float d = max(length(delta), 0.001);
+        float horizon = max(0.0, dot(normal, delta) / d - 0.08);
+        occlusion += horizon * max(0.0, 1.0 - d / radius);
+    }
+    return min(0.5, occlusion * 0.24);
+}
+
+// Filter in screen space, then fade out lines that are too dense to resolve.
+float gridLines(vec2 p)
+{
+    vec2 pixel = max(fwidth(p), vec2(0.0001));
+    vec2 dist = abs(fract(p - 0.5) - 0.5) / pixel;
+    vec2 lines = (1.0 - smoothstep(0.0, 1.0, dist)) * (1.0 - smoothstep(0.12, 0.5, pixel));
+    return max(lines.x, lines.y);
+}
+
 void main()
 {
     vec3 n = normalize(vWorldNormal) * uMat.normalFlip;
+    vec3 eye = uViewPos - vWorldPos;
+    vec3 viewDir = normalize(eye);
+    float lit = 1.0 - shadowForPixel(n);
+    vec3 color;
 
-    vec3 ambient = uMat.vertexColorWeight * vInstanceColor + (1.0 - uMat.vertexColorWeight) * uMat.tint;
-    vec3 diffuseBase = mix(vec3(0.6), texture(uDiffuse, vTexCoord).rgb, uMat.textureWeight);
-
-    // Four fixed directional fills: main sun plus three rim/bounce.
-    vec3 lightDirs[4];
-    float lightStrengths[4];
-    lightDirs[0] = uSunDir;          lightStrengths[0] = 1.0;
-    lightDirs[1] = vec3(-1, 0,  1);  lightStrengths[1] = 0.2;
-    lightDirs[2] = vec3( 0, 0, -1);  lightStrengths[2] = 0.2;
-    lightDirs[3] = vec3(-1, 0, -1);  lightStrengths[3] = 0.2;
-
-    vec3 diffusive = vec3(0);
-    for (int i = 0; i < 4; i++)
+    if (uMat.grid)
     {
-        vec3 ld = normalize(lightDirs[i]);
-        float d = max(dot(n, ld), 0.0);
-        diffusive += lightStrengths[i] * d * diffuseBase;
+        float grid = 0.050 * gridLines(vWorldPos.xz) + 0.042 * gridLines(vWorldPos.xz / 5.0);
+        float pool = 1.0 - smoothstep(0.0, 18.0, length(vWorldPos.xz));
+        color = vec3(0.136, 0.166, 0.215) + grid + vec3(0.077, 0.083, 0.095) * pool;
+        color *= 0.48 + 0.52 * lit;
+        // Scale the haze with camera height to keep distant contact shadows visible.
+        float haze = smoothstep(max(24.0, eye.y * 1.6), max(125.0, eye.y * 4.5), length(eye));
+        float edge = smoothstep(80.0, 100.0, max(abs(vWorldPos.x), abs(vWorldPos.z)));
+        color = mix(color, vec3(0.22, 0.27, 0.35), mix(haze, 1.0, edge));
+    }
+    else
+    {
+        vec3 base = mix(uMat.tint, vInstanceColor, uMat.vertexColorWeight);
+        if (uMat.textureWeight > 0.0)
+            base = mix(base, texture(uDiffuse, vTexCoord).rgb, min(1.0, uMat.textureWeight));
+        vec3 fill = mix(vec3(0.42, 0.44, 0.51), vec3(0.72, 0.77, 0.86), 0.5 + 0.5 * n.y);
+        float diffuse = max(dot(n, uSunDir), 0.0);
+        float edge = pow(1.0 - clamp(dot(viewDir, n), 0.0, 1.0), 3.0);
+        float spec = pow(max(dot(n, normalize(uSunDir + viewDir)), 0.0), uMat.shininess);
+        float bounce = smoothstep(0.0, 0.6, vWorldPos.y);
+        color = base * (fill * (0.72 + 0.28 * bounce) + vec3(0.58, 0.52, 0.42) * diffuse * lit);
+        color += uMat.specular * (spec * lit + edge * 0.32);
+        color += vec3(0.09, 0.12, 0.15) * edge;
+        color += vec3(0.035, 0.046, 0.066) * max(0.0, n.x);
+        color = mix(color, vec3(0.22, 0.27, 0.35), 0.45 * smoothstep(60.0, 260.0, length(eye)));
     }
 
-    vec3 viewDir = normalize(uViewPos - vWorldPos);
-    vec3 halfway = normalize(normalize(lightDirs[0]) + viewDir);
-    float specFactor = pow(max(dot(n, halfway), 0.0), uMat.shininess);
-    vec3 specular = specFactor * uMat.specular;
-
-    float shadow = shadowForPixel(n);
-    vec3 color = ambient + (diffusive + 0.4 * specular) * (1.0 - shadow);
-
+    if (uAmbientOcclusion) color *= 1.0 - ambientOcclusion(n);
     FragColor = vec4(color, uMat.alpha);
 }
 ";

@@ -12,7 +12,7 @@ namespace JitterDemo.Renderer;
 public sealed class ShadowCaster
 {
     public const int CascadeCount = 3;
-    public const int ShadowMapSize = 4096;
+    public const int ShadowMapSize = 2048;
 
     public Texture2D[] DepthMaps { get; } = new Texture2D[CascadeCount];
 
@@ -20,11 +20,18 @@ public sealed class ShadowCaster
     private readonly Matrix4[] lightMatrices = new Matrix4[CascadeCount];
 
     /// Linear view-space ranges [near, far] for each cascade in cascade-order.
-    public float[] CascadeSplits { get; set; } = { 20f, 60f };
+    public float[] CascadeSplits { get; set; } = { 26f, 86f };
 
-    public Vector3 LightDirection { get; set; } = Vector3.Normalize(new Vector3(1, 2, 1));
+    public Vector3 LightDirection { get; set; } = Vector3.Normalize(new Vector3(-0.85f, 1.8f, 1.12f));
 
-    private readonly Shader shadowShader;
+    private readonly Shader depthShader;
+    private readonly float[] splits = new float[CascadeCount];
+
+    // A separate camera-depth pass keeps the multisampled scene framebuffer intact.
+    private const int CameraDepthSize = 1024;
+    private readonly Texture2D cameraDepth = new();
+    private readonly Framebuffer cameraFramebuffer = new();
+    public bool AmbientOcclusion { get; set; } = true;
 
     public ShadowCaster()
     {
@@ -43,22 +50,25 @@ public sealed class ShadowCaster
             depthFramebuffers[i] = fb;
         }
 
+        cameraDepth.Allocate(TextureFormat.Depth, CameraDepthSize, CameraDepthSize, TexelType.Float);
+        cameraDepth.SetMinMagFilter(TextureFilter.Nearest, TextureFilter.Nearest);
+        cameraDepth.SetWrap(TextureWrap.ClampToEdge);
+        cameraFramebuffer.AttachDepthTexture(cameraDepth);
         Framebuffer.Default.Bind();
 
-        shadowShader = new Shader(ShadowVs, ShadowFs);
+        depthShader = new Shader(ShadowVs, ShadowFs);
     }
 
     public ReadOnlySpan<Matrix4> LightMatrices => lightMatrices;
 
     /// <summary>
-    /// Renders the shadow cascades. Calls the supplied <paramref name="drawCallback"/>
-    /// once per cascade after binding the framebuffer and setting the uniform light
-    /// matrix.
+    /// Renders each shadow cascade with front-face culling, then optionally records
+    /// camera depth with back-face culling for screen-space ambient occlusion.
     /// </summary>
-    public void Render(Camera camera, int viewportW, int viewportH, Action<Shader> drawCallback)
+    public void Render(Camera camera, int viewportW, int viewportH, Action<CullMode> drawCallback)
     {
         GLDevice.Viewport(0, 0, ShadowMapSize, ShadowMapSize);
-        shadowShader.Use();
+        depthShader.Use();
 
         ComputeLightMatrices(camera, viewportW, viewportH);
 
@@ -67,8 +77,17 @@ public sealed class ShadowCaster
             depthFramebuffers[i].Bind();
             GLDevice.Clear(ClearFlags.Depth);
 
-            shadowShader.Set("uLightMatrix", lightMatrices[i]);
-            drawCallback(shadowShader);
+            depthShader.Set("uDepthMatrix", lightMatrices[i]);
+            drawCallback(CullMode.Front);
+        }
+
+        if (AmbientOcclusion)
+        {
+            GLDevice.Viewport(0, 0, CameraDepthSize, CameraDepthSize);
+            cameraFramebuffer.Bind();
+            GLDevice.Clear(ClearFlags.Depth);
+            depthShader.Set("uDepthMatrix", camera.ProjectionMatrix * camera.ViewMatrix);
+            drawCallback(CullMode.Back);
         }
 
         Framebuffer.Default.Bind();
@@ -86,13 +105,14 @@ public sealed class ShadowCaster
             lit.Set($"uLightMatrices[{i}]", lightMatrices[i]);
         }
 
-        float[] splits = new float[CascadeCount];
         for (int i = 0; i < CascadeCount; i++)
         {
             splits[i] = i < CascadeSplits.Length ? CascadeSplits[i] : float.MaxValue;
         }
         lit.Set("uCascadeSplits", splits);
         lit.Set("uSunDir", LightDirection);
+        lit.Set("uAmbientOcclusion", AmbientOcclusion);
+        if (AmbientOcclusion) cameraDepth.Bind(4);
     }
 
     private void ComputeLightMatrices(Camera camera, int viewportW, int viewportH)
@@ -109,7 +129,7 @@ public sealed class ShadowCaster
 
     private Matrix4 FitLightMatrixToFrustum(Camera camera, float aspect, float near, float far)
     {
-        Matrix4 proj = MatrixHelper.CreatePerspectiveFieldOfView(camera.FieldOfView, aspect, near, far);
+        Matrix4 proj = MatrixHelper.CreatePerspectiveFieldOfView(camera.VerticalFieldOfView(aspect), aspect, near, far);
         Span<Vector4> corners = stackalloc Vector4[8];
         FrustumCorners(corners, proj, camera.ViewMatrix);
 
@@ -134,7 +154,7 @@ public sealed class ShadowCaster
         min.Z = min.Z < 0 ? min.Z * zMult : min.Z / zMult;
         max.Z = max.Z < 0 ? max.Z / zMult : max.Z * zMult;
 
-        Matrix4 lightProj = MatrixHelper.CreateOrthographicOffCenter(min.X, max.X, min.Y, max.Y, min.Z, max.Z);
+        Matrix4 lightProj = MatrixHelper.CreateOrthographicOffCenter(min.X, max.X, min.Y, max.Y, -max.Z, -min.Z);
         return lightProj * lightView;
     }
 
@@ -147,7 +167,7 @@ public sealed class ShadowCaster
         for (int y = 0; y < 2; y++)
         for (int z = 0; z < 2; z++)
         {
-            Vector4 p = new(2f * x - 1f, 2f * y - 1f, 2f * z - 1f, 1f);
+            Vector4 p = new(2f * x - 1f, 2f * y - 1f, z, 1f);
             p = inv * p;
             corners[4 * x + 2 * y + z] = p * (1f / p.W);
         }
@@ -158,11 +178,11 @@ public sealed class ShadowCaster
 layout(location = 0) in vec3 aPos;
 layout(location = 3) in mat4 aInstanceModel;
 
-uniform mat4 uLightMatrix;
+uniform mat4 uDepthMatrix;
 
 void main()
 {
-    gl_Position = uLightMatrix * aInstanceModel * vec4(aPos, 1.0);
+    gl_Position = uDepthMatrix * aInstanceModel * vec4(aPos, 1.0);
 }
 ";
 

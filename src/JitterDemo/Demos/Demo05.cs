@@ -10,21 +10,7 @@ using JitterDemo.Renderer.OpenGL;
 
 namespace JitterDemo;
 
-public class Dust : TriangleMeshDrawable
-{
-    public Dust() : base("level.obj", 0.8f)
-    {
-        Material = new Material
-        {
-            Tint = Vector3.Zero,
-            Specular = new Vector3(0.1f, 0.1f, 0.1f),
-            Shininess = 128f,
-            Alpha = 1f,
-            VertexColorWeight = 1.2f,
-            TextureWeight = 0.5f
-        };
-    }
-}
+public class Dust() : TriangleMeshDrawable("level.obj", 0.8f);
 
 public class Demo05 : IDemo
 {
@@ -67,7 +53,7 @@ public class Demo05 : IDemo
 
     public void DrawUpdate()
     {
-        tm.Push(Conversion.FromJitter(level), new Vector3(0.35f, 0.35f, 0.35f));
+        tm.Push(Conversion.FromJitter(level), new Vector3(0.45f, 0.52f, 0.63f));
 
         Keyboard kb = Keyboard.Instance;
 

@@ -22,10 +22,14 @@ public class RenderWindow : GLFWWindow
     private Skybox skybox = null!;
     private Shader litShader = null!;
     private TexturedQuad? shadowDebug;
+    private double lastTime;
 
     private readonly Dictionary<Type, InstancedDrawable> drawables = new();
 
-    private double lastTime;
+    // The scene occupies the lower left of the framebuffer. The UI uses logical pixels.
+    protected virtual int ViewWidth => Math.Max(1, Width);
+    protected virtual int ViewHeight => Math.Max(1, Height);
+    protected float ViewAspect => (float)ViewWidth / ViewHeight;
 
     public RenderWindow()
     {
@@ -78,15 +82,15 @@ public class RenderWindow : GLFWWindow
         skybox.Load();
 
         litShader = LitShader.Create();
+        // Initialize the fallback texture before any shadow samplers are bound.
+        Texture2D.Empty();
 
-        var fb = FramebufferSize;
         DebugRenderer.Load();
 
         VerticalSync = true;
 
         Camera.Position = new Vector3(0, 4, 8);
-        Camera.Update(Keyboard, Mouse, Width > 0 ? (float)Width / Math.Max(1, Height) : 1f);
-
+        Camera.UpdateMatrices(ViewAspect);
         lastTime = Time;
     }
 
@@ -97,15 +101,18 @@ public class RenderWindow : GLFWWindow
 
     public override void Draw()
     {
-        float dt = (float)(Time - lastTime);
-        lastTime = Time;
+        (int fbw, int fbh) = FramebufferSize;
+        int viewW = (int)MathF.Round(fbw * (float)ViewWidth / Math.Max(1, Width));
+        int viewH = (int)MathF.Round(fbh * (float)ViewHeight / Math.Max(1, Height));
+        GLDevice.Viewport(0, 0, viewW, viewH);
 
         // --- Render setup -------------------------------------------------
         GLDevice.Enable(Capability.DepthTest);
+        GLDevice.Enable(Capability.CullFace);
         GLDevice.Enable(Capability.Blend);
         GLDevice.Blend(BlendFunc.SrcAlpha, BlendFunc.OneMinusSrcAlpha);
 
-        GLDevice.ClearColor(73f / 255f, 76f / 255f, 92f / 255f, 1f);
+        GLDevice.ClearColor(0.10f, 0.12f, 0.15f, 1f);
         GLDevice.Clear(ClearFlags.ColorAndDepth);
 
         skybox.Draw(Camera);
@@ -114,14 +121,13 @@ public class RenderWindow : GLFWWindow
         foreach (var d in drawables.Values) d.UploadInstances();
 
         // --- Shadow pass --------------------------------------------------
-        Shadow.Render(Camera, Width, Math.Max(1, Height), _ =>
+        Shadow.Render(Camera, ViewWidth, ViewHeight, cullMode =>
         {
-            foreach (var d in drawables.Values) d.DrawShadow();
+            foreach (var d in drawables.Values) d.DrawDepth(cullMode);
         });
 
         // --- Lit pass -----------------------------------------------------
-        (int fbw, int fbh) = FramebufferSize;
-        GLDevice.Viewport(0, 0, fbw, fbh);
+        GLDevice.Viewport(0, 0, viewW, viewH);
 
         litShader.Use();
         litShader.Set("uProjection", Camera.ProjectionMatrix);
@@ -143,6 +149,7 @@ public class RenderWindow : GLFWWindow
 
         if (Keyboard.IsKeyDown(Keyboard.Key.Escape)) Close();
 
+        GLDevice.Viewport(0, 0, fbw, fbh);
         GuiRenderer.SetFramebufferSize(fbw, fbh);
         DrawCustomOverlay(Width, Math.Max(1, Height), fbw, fbh);
 
@@ -155,7 +162,8 @@ public class RenderWindow : GLFWWindow
         // --- Camera update ------------------------------------------------
         Camera.IgnoreKeyboardInput = WantsCaptureKeyboard;
         Camera.IgnoreMouseInput = WantsCaptureMouse;
-        float aspect = Width > 0 ? (float)Width / Math.Max(1, Height) : 1f;
-        Camera.Update(Keyboard, Mouse, aspect);
+        float elapsed = Math.Clamp((float)(Time - lastTime), 0, 0.1f);
+        lastTime = Time;
+        Camera.Update(Keyboard, Mouse, ViewAspect, elapsed);
     }
 }

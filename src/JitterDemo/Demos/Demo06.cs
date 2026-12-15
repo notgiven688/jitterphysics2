@@ -18,7 +18,7 @@ public static class CarTextureCache
             if (carTexture == null)
             {
                 carTexture = new Texture2D();
-                string filename = Path.Combine("assets", "car.tga");
+                string filename = Path.Combine(AppContext.BaseDirectory, "assets", "car.tga");
                 Image.LoadImage(filename).FixedData((img, ptr) => carTexture.LoadImage(ptr, img.Width, img.Height));
                 carTexture.SetWrap(TextureWrap.Repeat);
                 carTexture.SetAnisotropy(Anisotropy.X8);

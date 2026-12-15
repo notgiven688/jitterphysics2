@@ -283,6 +283,6 @@ public class Demo25 : IDemo
 
     public void DrawUpdate()
     {
-        terrainRenderer.Push(Matrix4.Identity);
+        terrainRenderer.Push(Matrix4.Identity, new Vector3(0.31f, 0.43f, 0.59f));
     }
 }

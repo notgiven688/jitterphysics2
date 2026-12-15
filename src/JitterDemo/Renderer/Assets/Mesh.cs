@@ -37,34 +37,56 @@ public class Mesh
         }
     }
 
-    public static Mesh Cube()
+    public static Mesh Cube(bool bevel = false)
     {
+        // A narrow bevel catches the light between neighboring blocks. Each of the
+        // eight corners has three vertices, one for each incident face normal.
+        float inset = bevel ? 0.48f : 0.5f;
         Vertex[] vertices = new Vertex[24];
-        TriangleVertexIndex[] indices = new TriangleVertexIndex[12];
+        var indices = new List<TriangleVertexIndex>(44);
+        Vector3[] axes = [Vector3.UnitX, Vector3.UnitY, Vector3.UnitZ];
 
-        Vector3[] normals =
+        for (int corner = 0; corner < 8; corner++)
         {
-            new(0, 0, 1), new(0, 0, -1),
-            new(1, 0, 0), new(-1, 0, 0),
-            new(0, 1, 0), new(0, -1, 0)
-        };
-
-        for (int i = 0; i < 6; i++)
-        {
-            Vector3 n = normals[i];
-            Vector3 s1 = new(n.Y, n.Z, n.X);
-            Vector3 s2 = Vector3.Cross(n, s1);
-
-            vertices[4 * i + 0] = new Vertex((n - s1 - s2) * 0.5f, n);
-            vertices[4 * i + 1] = new Vertex((n - s1 + s2) * 0.5f, n);
-            vertices[4 * i + 2] = new Vertex((n + s1 + s2) * 0.5f, n);
-            vertices[4 * i + 3] = new Vertex((n + s1 - s2) * 0.5f, n);
-
-            indices[2 * i + 0] = new TriangleVertexIndex(4 * i + 1, 4 * i + 0, 4 * i + 2);
-            indices[2 * i + 1] = new TriangleVertexIndex(4 * i + 2, 4 * i + 0, 4 * i + 3);
+            Vector3 sign = new((corner & 1) == 0 ? -1 : 1, (corner & 2) == 0 ? -1 : 1,
+                (corner & 4) == 0 ? -1 : 1);
+            for (int axis = 0; axis < 3; axis++)
+            {
+                Vector3 n = (corner & (1 << axis)) == 0 ? -axes[axis] : axes[axis];
+                vertices[corner * 3 + axis] = new Vertex(sign * inset + n * (0.5f - inset), n);
+            }
         }
 
-        return new Mesh(vertices, indices);
+        void Triangle(int a, int b, int c)
+        {
+            Vector3 origin = vertices[a].Position;
+            Vector3 normal = Vector3.Cross(vertices[b].Position - origin, vertices[c].Position - origin);
+            if (Vector3.Dot(normal, origin) < 0) (b, c) = (c, b);
+            indices.Add(new TriangleVertexIndex(a, b, c));
+        }
+
+        for (int corner = 0; corner < 8; corner++)
+        {
+            int v = 3 * corner;
+            if (bevel) Triangle(v, v + 1, v + 2);
+            for (int axis = 0; axis < 3; axis++)
+            {
+                int j = (axis + 1) % 3, k = (axis + 2) % 3;
+                if (bevel && (corner & (1 << axis)) == 0)
+                {
+                    int other = 3 * (corner | (1 << axis));
+                    Triangle(v + j, v + k, other + j);
+                    Triangle(other + j, other + k, v + k);
+                }
+                if ((corner & ((1 << j) | (1 << k))) == 0)
+                {
+                    int a = v + axis, b = a + 3 * (1 << j), c = a + 3 * (1 << k);
+                    Triangle(a, b, c);
+                    Triangle(b, c, b + c - a);
+                }
+            }
+        }
+        return new Mesh(vertices, indices.ToArray());
     }
 
     public static Mesh Sphere(int tesselation = 20)
@@ -261,7 +283,7 @@ public class Mesh
 
     public static Mesh LoadObj(string filename, float scale = 1f, bool reverseWinding = false)
     {
-        string path = Path.IsPathRooted(filename) ? filename : Path.Combine("assets", filename);
+        string path = Path.Combine(AppContext.BaseDirectory, "assets", filename);
 
         var format = new NumberFormatInfo { NumberDecimalSeparator = "." };
         float ParseFloat(string s) => float.Parse(s, format);

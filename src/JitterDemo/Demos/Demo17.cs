@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -21,7 +22,7 @@ internal static class ClothMaterial
         if (cached == null)
         {
             cached = new Texture2D();
-            Image.LoadImage(Path.Combine("assets", "texture_10.tga"))
+            Image.LoadImage(Path.Combine(AppContext.BaseDirectory, "assets", "texture_10.tga"))
                  .FixedData((img, ptr) => cached.LoadImage(ptr, img.Width, img.Height));
             cached.SetWrap(TextureWrap.Repeat);
             cached.SetAnisotropy(Anisotropy.X8);
@@ -33,8 +34,8 @@ internal static class ClothMaterial
             Specular = new Vector3(0.1f, 0.1f, 0.1f),
             Shininess = 128f,
             Alpha = 1f,
-            VertexColorWeight = 0.1f,
-            TextureWeight = 0.9f,
+            VertexColorWeight = 1f,
+            TextureWeight = 0.34f,
             Texture = cached
         };
     }
@@ -149,7 +150,7 @@ public class Demo17 : IDemo
     public void DrawUpdate()
     {
         UpdateRenderVertices();
-        clothRenderer.Push(Matrix4.Identity, Vector3.UnitY);
+        clothRenderer.Push(Matrix4.Identity, new Vector3(0.20f, 0.52f, 0.96f));
     }
 
     public void CleanUp()

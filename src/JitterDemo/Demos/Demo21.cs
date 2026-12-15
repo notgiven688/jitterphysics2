@@ -282,8 +282,8 @@ public class Demo21 : IDemo
 
     private readonly Vector3[] palette =
     [
-        new Vector3(0.1f, 0.5f, 0.1f), // Grass
-        new Vector3(0.3f, 0.3f, 0.3f), // Rock (Darker)
+        new Vector3(0.25f, 0.54f, 0.41f), // Grass
+        new Vector3(0.32f, 0.38f, 0.47f), // Rock (Darker)
         new Vector3(0.9f, 0.9f, 0.9f)  // Snow
     ];
 

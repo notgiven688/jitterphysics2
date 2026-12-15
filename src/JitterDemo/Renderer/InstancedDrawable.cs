@@ -125,14 +125,14 @@ public class InstancedDrawable
         InstanceVbo.Stream<Instance>(instances, count);
     }
 
-    /// Invoked by the shadow pass. Default implementation draws the entire mesh.
-    public virtual void DrawShadow()
+    /// Depth-only pass for shadows and ambient occlusion.
+    public virtual void DrawDepth(CullMode cullMode)
     {
         if (count == 0) return;
         Vao.Bind();
 
         if (ShadowsDoubleSided) GLDevice.Disable(Capability.CullFace);
-        else GLDevice.CullFace(CullMode.Front);
+        else GLDevice.CullFace(cullMode);
 
         GLDevice.DrawElementsInstanced(DrawMode.Triangles, Mesh.Indices.Length * 3,
             IndexType.UnsignedInt, 0, count);
@@ -213,6 +213,7 @@ public class InstancedDrawable
 
     protected void ApplyMaterial(Shader shader, in Material material)
     {
+        shader.Set("uMat.grid", material.Grid);
         shader.Set("uMat.tint", material.Tint);
         shader.Set("uMat.specular", material.Specular);
         shader.Set("uMat.shininess", material.Shininess);

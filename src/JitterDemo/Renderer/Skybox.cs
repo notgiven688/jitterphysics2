@@ -75,9 +75,8 @@ out vec4 FragColor;
 
 void main()
 {
-    vec3 blue = vec3(66.0/255.0, 135.0/255.0, 245.0/255.0);
-    float d = max(dot(vDir / length(vDir), vec3(0, 1, 1)) + 0.4, 0.0);
-    FragColor = vec4(blue * 0.9 + vec3(1) * d * 0.1, 1.0);
+    float elevation = smoothstep(0.0, 0.9, normalize(vDir).y);
+    FragColor = vec4(mix(vec3(0.22, 0.27, 0.35), vec3(0.07, 0.10, 0.16), elevation), 1.0);
 }
 ";
 }

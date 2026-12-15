@@ -22,7 +22,8 @@ public class RigidBodyTag(bool doNotDraw = true)
 // Built-in primitive drawables. Subclassing is the simplest way to key them in
 // the RenderWindow's Type-based registry and to configure per-shape material bits.
 public sealed class CubeDrawable() : InstancedDrawable(Mesh.Cube());
-public sealed class SphereDrawable() : InstancedDrawable(Mesh.Sphere());
+internal sealed class BeveledCubeDrawable() : InstancedDrawable(Mesh.Cube(bevel: true));
+public sealed class SphereDrawable() : InstancedDrawable(Mesh.Sphere(32));
 public sealed class ConeDrawable() : InstancedDrawable(Mesh.Cone());
 public sealed class CylinderDrawable() : InstancedDrawable(Mesh.Cylinder());
 public sealed class HalfSphereDrawable() : InstancedDrawable(Mesh.HalfSphere());
@@ -31,22 +32,8 @@ public sealed class FloorDrawable : InstancedDrawable
 {
     public FloorDrawable() : base(Mesh.Quad(halfSize: 100, uvScale: 100))
     {
-        var texture = new Texture2D();
-        Image.LoadImage(System.IO.Path.Combine("assets", "unit.tga"))
-             .FixedData((img, ptr) => texture.LoadImage(ptr, img.Width, img.Height));
-        texture.SetWrap(TextureWrap.Repeat);
-        texture.SetAnisotropy(Anisotropy.X8);
-
-        Material = new Material
-        {
-            Tint = Vector3.Zero,
-            Specular = new Vector3(0.1f, 0.1f, 0.1f),
-            Shininess = 10f,
-            Alpha = 1f,
-            VertexColorWeight = 0f,
-            TextureWeight = 1f,
-            Texture = texture
-        };
+        Material = Material.Default;
+        Material.Grid = true;
     }
 }
 
@@ -59,6 +46,7 @@ public partial class Playground : RenderWindow
     private RigidBodyShape? floorShape;
 
     private CubeDrawable cubes = null!;
+    private BeveledCubeDrawable beveledCubes = null!;
     private SphereDrawable spheres = null!;
     private ConeDrawable cones = null!;
     private CylinderDrawable cylinders = null!;
@@ -163,6 +151,7 @@ public partial class Playground : RenderWindow
         AddFloor();
 
         cubes = GetDrawable<CubeDrawable>();
+        beveledCubes = GetDrawable<BeveledCubeDrawable>();
         spheres = GetDrawable<SphereDrawable>();
         cones = GetDrawable<ConeDrawable>();
         cylinders = GetDrawable<CylinderDrawable>();
@@ -198,7 +187,10 @@ public partial class Playground : RenderWindow
         switch (shape)
         {
             case BoxShape s:
-                cubes.Push(mat.Scale(s.Size.X, s.Size.Y, s.Size.Z), color);
+                // Distant boxes and the voxel terrain use the simpler twelve-triangle mesh.
+                Vector3 center = new(mat.M14, mat.M24, mat.M34);
+                InstancedDrawable boxes = (center - Camera.Position).LengthSquared() < 36 * 36 ? beveledCubes : cubes;
+                boxes.Push(mat.Scale(s.Size.X, s.Size.Y, s.Size.Z), color);
                 break;
             case SphereShape s:
                 spheres.Push(mat.Scale(s.Radius * 2, s.Radius * 2, s.Radius * 2), color);
@@ -253,7 +245,8 @@ public partial class Playground : RenderWindow
 
                 Vector3? bodyColor = (body.Tag as RigidBodyTag)?.Color;
                 var color = bodyColor ?? ColorGenerator.GetColor(shape.GetHashCode());
-                if (!bodyColor.HasValue && !shape.RigidBody.Data.IsActive) color += new Vector3(0.2f, 0.2f, 0.2f);
+                if (!bodyColor.HasValue && !shape.RigidBody.Data.IsActive)
+                    color = color * 0.85f + new Vector3(0.15f, 0.15f, 0.15f);
 
                 if (shape is TransformedShape ts)
                 {

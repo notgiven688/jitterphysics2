@@ -22,15 +22,29 @@ public class Camera
     public bool IgnoreMouseInput { get; set; }
     public bool IgnoreKeyboardInput { get; set; }
 
-    public virtual void Update(Keyboard keyboard, Mouse mouse, float aspect) { }
+    public virtual void Update(Keyboard keyboard, Mouse mouse, float aspect, float elapsed) { }
+
+    // Preserve the horizontal framing in portrait windows.
+    public float VerticalFieldOfView(float aspect) =>
+        2 * MathF.Atan(MathF.Tan(FieldOfView / 2) / Math.Max(0.25f, Math.Min(1, aspect)));
+
+    public void UpdateMatrices(float aspect)
+    {
+        Direction = new Vector3(
+            -(float)(Math.Sin(Theta) * Math.Sin(Phi)),
+            (float)Math.Cos(Theta),
+            -(float)(Math.Sin(Theta) * Math.Cos(Phi)));
+        ViewMatrix = MatrixHelper.CreateLookAt(Position, Position + Direction, Vector3.UnitY);
+        ProjectionMatrix = MatrixHelper.CreatePerspectiveFieldOfView(VerticalFieldOfView(aspect), aspect, NearPlane, FarPlane);
+    }
 }
 
 public sealed class FreeCamera : Camera
 {
-    public float MoveSpeed { get; set; } = 0.4f;
+    public float MoveSpeed { get; set; } = 10f;
     public float MouseSensitivity { get; set; } = 0.006f;
 
-    public override void Update(Keyboard keyboard, Mouse mouse, float aspect)
+    public override void Update(Keyboard keyboard, Mouse mouse, float aspect, float elapsed)
     {
         if (!IgnoreMouseInput && mouse.IsButtonDown(Mouse.Button.Right))
         {
@@ -41,13 +55,6 @@ public sealed class FreeCamera : Camera
         // Keep the camera from flipping at the poles.
         if (Theta > Math.PI - 0.1) Theta = Math.PI - 0.1;
         if (Theta < 0.1) Theta = 0.1;
-
-        Direction = new Vector3
-        {
-            Z = -(float)(Math.Sin(Theta) * Math.Cos(Phi)),
-            X = -(float)(Math.Sin(Theta) * Math.Sin(Phi)),
-            Y = (float)Math.Cos(Theta)
-        };
 
         Vector3 right = Vector3.Normalize(Vector3.Cross(Vector3.UnitY, Direction));
         Vector3 movement = Vector3.Zero;
@@ -61,9 +68,9 @@ public sealed class FreeCamera : Camera
         }
 
         if (movement.LengthSquared() > 0.1f) movement = Vector3.Normalize(movement);
-        Position += MoveSpeed * movement;
+        bool fast = keyboard.IsKeyDown(Keyboard.Key.LeftShift) || keyboard.IsKeyDown(Keyboard.Key.RightShift);
+        Position += (fast ? 4 : 1) * MoveSpeed * elapsed * movement;
 
-        ViewMatrix = MatrixHelper.CreateLookAt(Position, Position + Direction, Vector3.UnitY);
-        ProjectionMatrix = MatrixHelper.CreatePerspectiveFieldOfView(FieldOfView, aspect, NearPlane, FarPlane);
+        UpdateMatrices(aspect);
     }
 }
