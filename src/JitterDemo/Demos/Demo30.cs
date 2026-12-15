@@ -108,7 +108,7 @@ public class Demo30 : IDemo
 
     public void DrawUpdate()
     {
-        HandleInput();
+        if (!pg.WantsCaptureKeyboard) HandleInput();
 
         Camera camera = RenderWindow.Instance.Camera;
         JVector origin = Conversion.ToJitterVector(camera.Position);

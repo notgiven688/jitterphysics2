@@ -83,7 +83,7 @@ public class Demo01 : IDemo
         world.SolverIterations = (2, 2);
     }
 
-    public void DrawUpdate()
+    public void BeforeStep()
     {
         for (int i = hinges.Count; i-- > 0;)
         {

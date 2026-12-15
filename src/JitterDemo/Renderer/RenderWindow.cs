@@ -61,6 +61,8 @@ public class RenderWindow : GLFWWindow
     public bool WantsCaptureMouse { get; protected set; }
     public bool WantsCaptureKeyboard { get; protected set; }
 
+    public bool IsSceneKeyDown(Keyboard.Key key) => !WantsCaptureKeyboard && Keyboard.IsKeyDown(key);
+
     public override void Load()
     {
         GuiRenderer = new GuiRenderer();

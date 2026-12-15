@@ -128,16 +128,19 @@ public class Demo06 : IDemo
 
             whr.Push(whm);
         }
+    }
 
+    public void BeforeStep()
+    {
         float steer, accelerate;
-        var kb = Keyboard.Instance;
+        var window = RenderWindow.Instance;
 
-        if (kb.IsKeyDown(Keyboard.Key.Up)) accelerate = 1f;
-        else if (kb.IsKeyDown(Keyboard.Key.Down)) accelerate = -1f;
+        if (window.IsSceneKeyDown(Keyboard.Key.Up)) accelerate = 1f;
+        else if (window.IsSceneKeyDown(Keyboard.Key.Down)) accelerate = -1f;
         else accelerate = 0f;
 
-        if (kb.IsKeyDown(Keyboard.Key.Left)) steer = 1;
-        else if (kb.IsKeyDown(Keyboard.Key.Right)) steer = -1;
+        if (window.IsSceneKeyDown(Keyboard.Key.Left)) steer = 1;
+        else if (window.IsSceneKeyDown(Keyboard.Key.Right)) steer = -1;
         else steer = 0f;
 
         defaultCar.SetInput(accelerate, steer);

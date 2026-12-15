@@ -53,7 +53,7 @@ public class Demo23 : IDemo
         }
     }
 
-    public void DrawUpdate()
+    public void BeforeStep()
     {
         rotatingBox.AngularVelocity = new JVector(0.14f, 0.02f, 0.03f);
     }

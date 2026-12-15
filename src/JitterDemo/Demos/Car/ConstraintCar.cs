@@ -120,14 +120,14 @@ public class ConstraintCar
     public void UpdateControls()
     {
         float accelerate;
-        var kb = RenderWindow.Instance.Keyboard;
+        var window = RenderWindow.Instance;
 
-        if (kb.IsKeyDown(Keyboard.Key.Up)) accelerate = 1.0f;
-        else if (kb.IsKeyDown(Keyboard.Key.Down)) accelerate = -1.0f;
+        if (window.IsSceneKeyDown(Keyboard.Key.Up)) accelerate = 1.0f;
+        else if (window.IsSceneKeyDown(Keyboard.Key.Down)) accelerate = -1.0f;
         else accelerate = 0.0f;
 
-        if (kb.IsKeyDown(Keyboard.Key.Left)) steer += 0.1f;
-        else if (kb.IsKeyDown(Keyboard.Key.Right)) steer -= 0.1f;
+        if (window.IsSceneKeyDown(Keyboard.Key.Left)) steer += 0.1f;
+        else if (window.IsSceneKeyDown(Keyboard.Key.Right)) steer -= 0.1f;
         else steer *= 0.9f;
 
         steer = Math.Clamp(steer, -1.0f, 1.0f);

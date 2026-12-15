@@ -237,7 +237,7 @@ public sealed class Demo31 : IDemo
     {
         Keyboard keyboard = Keyboard.Instance;
 
-        if (keyboard.KeyPressBegin(Keyboard.Key.B))
+        if (!RenderWindow.Instance.WantsCaptureKeyboard && keyboard.KeyPressBegin(Keyboard.Key.B))
         {
             QueueNearestBreakableToCamera();
         }

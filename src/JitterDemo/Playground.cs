@@ -169,17 +169,19 @@ public partial class Playground : RenderWindow
 
     public void ShootPrimitive()
     {
-        const float primitiveVelocity = 20f;
+        JVector origin = Conversion.ToJitterVector(Camera.Position);
+        JVector direction = Conversion.ToJitterVector(Camera.Direction);
 
-        var pos = Camera.Position;
-        var dir = Camera.Direction;
+        // Keep the cube clear of the camera without passing through a nearby body.
+        float distance = 3;
+        if (World.DynamicTree.SweepCastBox(new JVector(0.5f), JQuaternion.Identity, origin, direction, distance,
+                null, null, out _, out _, out _, out _, out float hit))
+            distance = MathF.Max(0, hit - 0.01f);
 
-        var sb = World.CreateRigidBody();
-        sb.Position = Conversion.ToJitterVector(pos);
-        sb.Velocity = Conversion.ToJitterVector(dir * primitiveVelocity);
-
-        var ss = new BoxShape(1);
-        sb.AddShape(ss);
+        var cube = World.CreateRigidBody();
+        cube.Position = origin + direction * distance;
+        cube.Velocity = direction * 32;
+        cube.AddShape(new BoxShape(1));
     }
 
     private void DrawShape(Shape shape, in Matrix4 mat, in Vector3 color)
@@ -289,6 +291,7 @@ public partial class Playground : RenderWindow
 
         // The step runs after the draw calls are sent, so the GPU renders the frame meanwhile.
         GLDevice.Flush();
+        currentDemo?.BeforeStep();
         world.Step(PhysicsTimestep, multiThread);
     }
 }

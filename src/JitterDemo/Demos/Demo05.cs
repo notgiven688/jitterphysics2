@@ -54,17 +54,20 @@ public class Demo05 : IDemo
     public void DrawUpdate()
     {
         tm.Push(Conversion.FromJitter(level), new Vector3(0.45f, 0.52f, 0.63f));
+    }
 
-        Keyboard kb = Keyboard.Instance;
+    public void BeforeStep()
+    {
+        var window = RenderWindow.Instance;
 
-        if (kb.IsKeyDown(Keyboard.Key.Left)) player.SetAngularInput(-1.0f);
-        else if (kb.IsKeyDown(Keyboard.Key.Right)) player.SetAngularInput(1.0f);
+        if (window.IsSceneKeyDown(Keyboard.Key.Left)) player.SetAngularInput(-1.0f);
+        else if (window.IsSceneKeyDown(Keyboard.Key.Right)) player.SetAngularInput(1.0f);
         else player.SetAngularInput(0.0f);
 
-        if (kb.IsKeyDown(Keyboard.Key.Up)) player.SetLinearInput(-JVector.UnitZ);
-        else if (kb.IsKeyDown(Keyboard.Key.Down)) player.SetLinearInput(JVector.UnitZ);
+        if (window.IsSceneKeyDown(Keyboard.Key.Up)) player.SetLinearInput(-JVector.UnitZ);
+        else if (window.IsSceneKeyDown(Keyboard.Key.Down)) player.SetLinearInput(JVector.UnitZ);
         else player.SetLinearInput(JVector.Zero);
 
-        if (kb.IsKeyDown(Keyboard.Key.LeftControl)) player.Jump();
+        if (window.IsSceneKeyDown(Keyboard.Key.LeftControl)) player.Jump();
     }
 }
