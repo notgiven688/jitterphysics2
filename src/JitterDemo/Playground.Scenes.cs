@@ -14,6 +14,7 @@ public partial class Playground
     // small mechanism never leaves the camera stranded outside the action.
     private readonly Scene[] scenes =
     [
+        new(new SpiralStack(), "Rigid bodies", new(8.7f, 12, 17.4f), new(0, 3.85f, 0)),
         new(new Demo00(), "Collision", new(20, 17, 29), new(2, 12, -10)),
         new(new Demo01(), "Vehicles", new(1, 13, 9), new(1, 6, -20)),
         new(new Demo02(), "Stacking", new(36, 34, 69), new(0, 18, 0)),
