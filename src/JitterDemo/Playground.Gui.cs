@@ -55,15 +55,14 @@ public partial class Playground
     private void ConfigureGuiTheme()
     {
         static string Asset(string filename) => Path.Combine(AppContext.BaseDirectory, "assets", filename);
-        static UiFont LoadFont(string filename) => UiFont.Merge(
-            UiFont.Source(TrueTypeFont.FromFile(Asset(filename))),
-            UiFont.Source(Icon.Font, offsetY: 2f));
 
         logoIcon = GuiRenderer.CreateTexture(Image.LoadImage(Asset("logo.tga")));
         wordmark = GuiRenderer.CreateTexture(Image.LoadImage(Asset("wordmark.tga")));
         CreateShadeTexture();
-        regular = LoadFont("OpenSans-Regular.ttf");
-        bold = LoadFont("OpenSans-Bold.ttf");
+
+        var icons = UiFont.Source(Icon.Font, offsetY: 2f);
+        regular = UiFont.Merge(UiFont.Source(UiFonts.DefaultSans), icons);
+        bold = UiFont.Merge(UiFont.Source(UiFonts.DefaultSansBold), icons);
         Gui.FontStack = regular;
         Gui.DefaultFontSize = 19;
         Gui.RootPadding = 0;
