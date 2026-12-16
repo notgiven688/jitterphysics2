@@ -154,7 +154,7 @@ public partial class Playground
         });
     }
 
-    private void Section(Ui ui, string icon, string title, string? detail = null)
+    private void Section(Ui ui, string icon, string title)
     {
         ui.Canvas(ui.AvailableWidth, 32, c =>
         {
@@ -162,7 +162,6 @@ public partial class Playground
             ui.FontStack = bold;
             c.DrawText(title, 30, 5, 21, Ink);
             ui.FontStack = regular;
-            if (detail != null) c.DrawText(detail, c.Width - c.MeasureText(detail, 16).X, 8, 16, Muted);
         });
     }
 

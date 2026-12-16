@@ -34,10 +34,11 @@ public partial class Playground
 
     private void DrawProfiler(Ui ui)
     {
-        Section(ui, Icon.QueryStats, "Step timings", World.SubstepCount == 1 ? "1 substep" : $"{World.SubstepCount} substeps");
+        Section(ui, Icon.QueryStats, "Step timings");
         DrawStepSummary(ui);
         DrawPhaseHistory(ui);
         ui.Slider("Steps per sample", ref samplingRate, 1, 10, ui.AvailableWidth);
+        TableRow(ui, "Substeps", World.SubstepCount.ToString());
         TableRow(ui, "Solver iterations", World.SolverIterations.solver.ToString());
         TableRow(ui, "Relaxation iterations", World.SolverIterations.relaxation.ToString());
         Divider(ui);
