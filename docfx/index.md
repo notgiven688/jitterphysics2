@@ -4,7 +4,7 @@ _disableBreadcrumb: true
 _disableContribution: true
 _disableNextArticle: true
 title: Jitter Physics 2
-description: Jitter2 is a 3D physics engine for .NET written in C#. See how to simulate rigid bodies, joints and cloth in the JitterDemo source code.
+description: Jitter2 is a 3D physics engine for .NET written in C#. Watch four JitterDemo scenes and build your first simulation.
 ---
 
 <link rel="stylesheet" href="home/home.css">
@@ -41,30 +41,12 @@ description: Jitter2 is a 3D physics engine for .NET written in C#. See how to s
       <span id="mannequins">A servo in each joint tries to pull the mannequin back into its resting pose.</span>
     </figcaption>
   </figure>
-  <section class="jp-scenes" aria-labelledby="jp-scenes-title">
-    <div class="jp-columns">
-      <h2 class="no-anchor" id="jp-scenes-title">JitterDemo</h2>
-      <span>Source on GitHub</span>
-    </div>
-    <ul>
-      <li>
-        <button type="button" disabled data-start="0" aria-describedby="stack"><span>0:00</span> Spiral Stack</button>
-        <a href="https://github.com/notgiven688/jitterphysics2/blob/main/src/JitterDemo/Demos/SpiralStack.cs">SpiralStack.cs</a>
-      </li>
-      <li>
-        <button type="button" disabled data-start="4.2" aria-describedby="cloth"><span>0:04</span> Cloth</button>
-        <a href="https://github.com/notgiven688/jitterphysics2/blob/main/src/JitterDemo/Demos/Demo17.cs">Demo17.cs</a>
-      </li>
-      <li>
-        <button type="button" disabled data-start="7.4" aria-describedby="rope"><span>0:07</span> Rope Twister</button>
-        <a href="https://github.com/notgiven688/jitterphysics2/blob/main/src/JitterDemo/Demos/Demo38.cs">Demo38.cs</a>
-      </li>
-      <li>
-        <button type="button" disabled data-start="12" aria-describedby="mannequins"><span>0:12</span> Wooden Mannequins</button>
-        <a href="https://github.com/notgiven688/jitterphysics2/blob/main/src/JitterDemo/Demos/Demo37.cs">Demo37.cs</a>
-      </li>
-    </ul>
-  </section>
+  <div class="jp-scenes" role="group" aria-label="Play a JitterDemo scene">
+    <button type="button" disabled data-start="0" aria-describedby="stack">Spiral Stack</button>
+    <button type="button" disabled data-start="4.2" aria-describedby="cloth">Cloth</button>
+    <button type="button" disabled data-start="7.4" aria-describedby="rope">Rope Twister</button>
+    <button type="button" disabled data-start="12" aria-describedby="mannequins">Wooden Mannequins</button>
+  </div>
 </div>
 
 <script type="module" src="home/home.js"></script>

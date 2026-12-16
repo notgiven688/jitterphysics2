@@ -22,4 +22,4 @@ The [dynamic tree](documentation/dynamictree.md) finds pairs of shapes that migh
 
 See [general concepts](documentation/general.md) for precision, determinism and math conventions. The [API reference](~/api/Jitter2.yml) lists public types and methods. The [changelog](changelog.md) tracks changes between releases.
 
-The [articles](articles/index.md) include interactive collision examples. The [JitterDemo clips](~/index.md) link to the C# source for each scene.
+The [articles](articles/index.md) include interactive collision examples. You can also [watch four JitterDemo scenes](~/index.md) or [browse the C# source](https://github.com/notgiven688/jitterphysics2/tree/main/src/JitterDemo/Demos).

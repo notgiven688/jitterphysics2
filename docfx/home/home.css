@@ -2,7 +2,7 @@ body[data-layout="landing"] > main {
   padding-block: 0;
 }
 
-/* Place the clips beside their source files, in reading order on narrow screens. */
+/* Keep scene selection next to the video, or directly below it on narrow screens. */
 #jp-landing {
   display: grid;
   grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
@@ -59,40 +59,16 @@ body[data-layout="landing"] > main {
 .jp-intro .jp-precision { margin-bottom: 20px; font-size: 14px; }
 .jp-links { display: flex; flex-wrap: wrap; gap: 6px 24px; font-size: 15px; }
 
-.jp-scenes { grid-area: scenes; }
-.jp-columns, .jp-scenes li {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-}
-.jp-columns { padding-bottom: 8px; font-size: 13px; }
-.jp-columns h2 { margin: 0; font-size: 18px; }
-.jp-scenes ul { list-style: none; margin: 0; padding: 0; }
-.jp-scenes li { margin: 0; border-top: 1px solid var(--jp-line); }
+.jp-scenes { grid-area: scenes; display: grid; }
 .jp-scenes button {
-  flex: 1;
-  display: flex;
-  align-items: baseline;
-  gap: 16px;
-  padding-block: 9px;
-  line-height: 1.55;
+  min-height: 44px;
+  border-top: 1px solid var(--jp-line);
   text-align: left;
   color: var(--jp-ink);
 }
 
-.jp-scenes button span,
-.jp-scenes li a,
-.jp-time {
-  font: 13px/1.5 var(--bs-font-monospace);
-}
-
-.jp-scenes button span { color: var(--jp-text); }
 .jp-scenes button[aria-current] { color: var(--jp-active); font-weight: 700; }
-.jp-scenes button[aria-current] span { color: inherit; }
 .jp-scenes button:enabled:hover { text-decoration: underline; text-underline-offset: .2em; }
-.jp-scenes li a { padding-block: 7px; }
-.jp-scenes a.external::after { content: none; }
 
 /* Use native playback until the chapter controls are ready. */
 .jp-player { grid-area: player; margin: 0; align-self: center; }
@@ -126,6 +102,7 @@ body[data-layout="landing"] > main {
   cursor: pointer;
 }
 .jp-controls input:focus-visible { outline-color: var(--jp-code); }
+.jp-time { font: 13px/1.5 var(--bs-font-monospace); }
 
 /* Size the caption to the longest note so playback never moves the chapter buttons. */
 .jp-player figcaption {
@@ -141,8 +118,6 @@ body[data-layout="landing"] > main {
   #jp-landing { grid-template-columns: minmax(0, 43fr) minmax(0, 57fr); gap: 22px 28px; }
   .jp-links, .jp-scenes button { font-size: 14px; }
   .jp-links { gap: 6px 16px; }
-  .jp-scenes button { gap: 10px; }
-  .jp-scenes li a, .jp-scenes button span { font-size: 12px; }
 }
 
 @media (max-width: 820px) {
@@ -160,10 +135,4 @@ body[data-layout="landing"] > main {
 @media (max-width: 420px) {
   .jp-command { padding-left: 10px; }
   .jp-command code { font-size: 13px; }
-  .jp-scenes button { gap: 6px; }
-  .jp-scenes button span { display: none; }
-}
-
-@media (pointer: coarse) {
-  .jp-scenes button, .jp-scenes li a { min-height: 44px; }
 }
