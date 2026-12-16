@@ -937,7 +937,7 @@
   "docs/articles/index.html": {
     "href": "docs/articles/index.html",
     "title": "Articles | Jitter2",
-    "summary": "Articles Explore Jitter2’s collision algorithms with interactive examples. Iterative Speculative Contact Discovery A sphere hits a panel and sets it spinning toward a second sphere. How can the solver catch both contacts in a single time step? Compare contact methods MPR and EPA for Penetration Depth When two shapes overlap deeply, MPR can miss the shortest way to separate them. See how EPA finds a closer boundary. Compare penetration depths"
+    "summary": "Articles Iterative Speculative Contact Discovery A sphere hits a panel and sets it spinning toward a second sphere. How can the solver catch both contacts in a single time step? Compare contact methods MPR and EPA for Penetration Depth When two shapes overlap deeply, MPR can miss the shortest way to separate them. See how EPA finds a closer boundary. Compare penetration depths"
   },
   "docs/articles/iterative-speculative-contact-discovery.html": {
     "href": "docs/articles/iterative-speculative-contact-discovery.html",
@@ -1007,7 +1007,7 @@
   "docs/introduction.html": {
     "href": "docs/introduction.html",
     "title": "Jitter2 documentation | Jitter2",
-    "summary": "Jitter2 documentation Start with your first simulation and time steps, then explore the engine's bodies, shapes, and constraints. Start with a tutorial Falling boxes — Set up a .NET project, add a render loop, and simulate your first falling boxes. Teapot stacking — Load convex hulls and build a tower of teapots. Two boxes and a hinge — Connect bodies with a joint and render the scene through Jitter's debug drawer. Understand the engine General concepts: collision detection, precision, determinism, and math conventions. World: create and step a simulation. Rigid bodies and shapes: define the objects in your world. Constraints: connect bodies and restrict their motion. Arbiters, dynamic tree, and collision filters: work with contacts and collision queries. Explore further API reference — Look up public types and methods. Articles — Explore the algorithms behind the engine. Changelog — Read about changes between releases. Watch four scenes from JitterDemo or try the interactive playground in your browser."
+    "summary": "Jitter2 documentation Drop a box for one second in a C# console program. Run it at 60 Hz and then at 100 Hz. The time step guide explains why you get two different heights. Tutorials Draw falling boxes with Raylib and add a floor for them to land on. Stack Utah teapots using a collision shape built from the model’s vertices. Connect two boxes with a hinge and use Jitter’s debug drawer to see where it attaches. Bodies and collisions A world advances the simulation. Attach shapes to a rigid body to give it a collision surface. Constraints restrict how bodies move relative to one another. In a soft body, springs connect the individual vertices. The dynamic tree finds pairs of shapes that might touch. Arbiters keep track of their contact points between steps. Collision filters let you skip pairs or adjust the contacts. Reference See general concepts for precision, determinism and math conventions. The API reference lists public types and methods. The changelog tracks changes between releases. The articles include interactive collision examples. The JitterDemo clips link to the C# source for each scene."
   },
   "docs/time-steps.html": {
     "href": "docs/time-steps.html",
@@ -1072,6 +1072,6 @@
   "index.html": {
     "href": "index.html",
     "title": "Jitter Physics 2 | Jitter2",
-    "summary": "A little code. A lot of motion. Jitter2 is a 3D physics engine for .NET. Simulate rigid bodies, joints and cloth in pure C#. Get started API reference .NET 8+ · No native dependencies · MIT Watch JitterDemo Spiral Stack 0:16 Spiral Stack Stack Cloth Rope Mannequins Install Jitter2 Run this in your .NET project. ›_ dotnet add package Jitter2"
+    "summary": "Jitter Physics 2 Jitter is a 3D physics engine for rigid and soft bodies. It’s written in C# and runs on .NET 8 or later without native dependencies. dotnet add package Jitter2 For double precision, use Jitter2.Double. Your first simulation API reference Watch JitterDemo 0:00 / 0:16 Each layer of five loose blocks turns 0.13 radians past a right angle. Four ball joints pin the corners. Every vertex of the cloth is a rigid body. The motors have a torque limit, so they can stall as the four ropes wind tight. A servo in each joint tries to pull the mannequin back into its resting pose. JitterDemo Source on GitHub 0:00 Spiral Stack SpiralStack.cs 0:04 Cloth Demo17.cs 0:07 Rope Twister Demo38.cs 0:12 Wooden Mannequins Demo37.cs"
   }
 }

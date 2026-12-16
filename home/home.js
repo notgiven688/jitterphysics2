@@ -1,27 +1,30 @@
 // The HTML player works on its own. Enhance it with scene selection when JS is available.
 const player = document.querySelector('.jp-player')
 const video = player.querySelector('video')
-const film = player.querySelector('.jp-film')
 const toggle = player.querySelector('.jp-toggle')
-const caption = player.querySelector('.jp-caption')
-const time = player.querySelector('.jp-time span')
-const progress = player.querySelector('.jp-progress')
-const scenes = [...player.querySelectorAll('[data-start]')]
-const status = player.querySelector('[aria-live]')
-let current = scenes[0]
+const controls = player.querySelector('.jp-controls')
+const caption = player.querySelector('figcaption')
+const time = player.querySelector('.jp-time')
+const seek = controls.querySelector('input')
+const scenes = [...document.querySelectorAll('.jp-scenes button')]
+let current
 let frame
+
+const format = seconds => '0:' + String(Math.floor(seconds)).padStart(2, '0')
 
 function updatePosition() {
   const elapsed = video.currentTime
   const scene = scenes.findLast(button => elapsed >= Number(button.dataset.start))
   if (scene && scene !== current) {
-    current.removeAttribute('aria-current')
+    current?.removeAttribute('aria-current')
     current = scene
     current.setAttribute('aria-current', 'true')
-    status.textContent = current.dataset.name
-    player.querySelector('.jp-scene').textContent = current.dataset.name
+    const noteId = current.getAttribute('aria-describedby')
+    for (const note of caption.children) note.setAttribute('aria-hidden', note.id !== noteId)
   }
-  progress.style.transform = `scaleX(${elapsed / video.duration || 0})`
+  seek.valueAsNumber = elapsed
+  const position = format(elapsed) + ' / ' + format(Number(seek.max))
+  if (time.textContent !== position) time.textContent = position
 }
 
 function tick() {
@@ -32,15 +35,8 @@ function tick() {
 function updateControls() {
   const playing = !video.paused && !video.ended
   const action = playing ? 'Pause' : video.ended ? 'Replay' : video.currentTime ? 'Resume' : 'Play'
-  film.setAttribute('aria-label', action + ' JitterDemo')
   toggle.setAttribute('aria-label', action + ' JitterDemo')
   toggle.firstElementChild.className = playing ? 'bi bi-pause-fill' : video.ended ? 'bi bi-arrow-counterclockwise' : 'bi bi-play-fill'
-  caption.hidden = playing
-  if (video.duration) {
-    const format = seconds => '0:' + String(Math.floor(seconds)).padStart(2, '0')
-    const elapsed = video.currentTime && !video.ended ? format(video.currentTime) + ' / ' : ''
-    time.textContent = elapsed + format(video.duration)
-  }
   cancelAnimationFrame(frame)
   if (playing) tick()
   else updatePosition()
@@ -54,8 +50,9 @@ async function playFrom(seconds) {
   } catch (error) {
     if (error.name === 'AbortError') return
     // Let the browser handle unsupported formats or a blocked play request.
-    film.hidden = true
-    player.querySelector('figcaption').hidden = true
+    video.removeEventListener('click', togglePlayback)
+    controls.hidden = true
+    video.addEventListener('timeupdate', updatePosition)
     video.controls = true
   }
 }
@@ -66,9 +63,20 @@ function togglePlayback() {
 }
 
 for (const scene of scenes) {
+  scene.disabled = false
   scene.addEventListener('click', () => playFrom(Number(scene.dataset.start)))
 }
-film.addEventListener('click', togglePlayback)
+video.addEventListener('loadedmetadata', () => {
+  seek.max = video.duration
+  updatePosition()
+})
+seek.addEventListener('input', () => {
+  // The first interaction can be a seek while the poster is still showing.
+  video.preload = 'metadata'
+  video.currentTime = seek.valueAsNumber
+  updatePosition()
+})
+video.addEventListener('click', togglePlayback)
 toggle.addEventListener('click', togglePlayback)
 for (const event of ['playing', 'pause', 'seeked', 'ended']) {
   video.addEventListener(event, updateControls)
@@ -76,8 +84,9 @@ for (const event of ['playing', 'pause', 'seeked', 'ended']) {
 window.addEventListener('pagehide', () => video.pause())
 
 video.controls = false
-film.hidden = false
-player.querySelector('figcaption').hidden = false
+controls.hidden = false
+updatePosition()
+caption.hidden = false
 
 // Keep the one-line install command independent of DocFX's syntax highlighter.
 const command = document.querySelector('.jp-command code')

@@ -94,28 +94,19 @@
         <article data-uid="">
 <h1 id="jitter2-documentation">Jitter2 documentation</h1>
 
-<p>Start with <a href="first-simulation.html">your first simulation</a> and <a href="time-steps.html">time steps</a>, then explore the engine's bodies, shapes, and constraints.</p>
-<h2 id="start-with-a-tutorial">Start with a tutorial</h2>
+<p><a href="first-simulation.html">Drop a box</a> for one second in a C# console program. Run it at 60 Hz and then at 100 Hz. The <a href="time-steps.html">time step guide</a> explains why you get two different heights.</p>
+<h2 id="start-with-a-tutorial">Tutorials</h2>
 <ul>
-<li><strong><a href="tutorials/boxes/project-setup.html">Falling boxes</a></strong> — Set up a .NET project, add a render loop, and simulate your first falling boxes.</li>
-<li><strong><a href="tutorials/teapots/project-setup.html">Teapot stacking</a></strong> — Load convex hulls and build a tower of teapots.</li>
-<li><strong><a href="tutorials/hinge/project-setup.html">Two boxes and a hinge</a></strong> — Connect bodies with a joint and render the scene through Jitter's debug drawer.</li>
+<li><a href="tutorials/boxes/project-setup.html">Draw falling boxes with Raylib</a> and add a floor for them to land on.</li>
+<li><a href="tutorials/teapots/project-setup.html">Stack Utah teapots</a> using a collision shape built from the model’s vertices.</li>
+<li><a href="tutorials/hinge/project-setup.html">Connect two boxes with a hinge</a> and use Jitter’s debug drawer to see where it attaches.</li>
 </ul>
-<h2 id="understand-the-engine">Understand the engine</h2>
-<ul>
-<li><a href="documentation/general.html">General concepts</a>: collision detection, precision, determinism, and math conventions.</li>
-<li><a href="documentation/world.html">World</a>: create and step a simulation.</li>
-<li><a href="documentation/bodies.html">Rigid bodies</a> and <a href="documentation/shapes.html">shapes</a>: define the objects in your world.</li>
-<li><a href="documentation/constraints.html">Constraints</a>: connect bodies and restrict their motion.</li>
-<li><a href="documentation/arbiters.html">Arbiters</a>, <a href="documentation/dynamictree.html">dynamic tree</a>, and <a href="documentation/filters.html">collision filters</a>: work with contacts and collision queries.</li>
-</ul>
-<h2 id="explore-further">Explore further</h2>
-<ul>
-<li><a href="../api/Jitter2.html">API reference</a> — Look up public types and methods.</li>
-<li><a href="articles/index.html">Articles</a> — Explore the algorithms behind the engine.</li>
-<li><a href="changelog.html">Changelog</a> — Read about changes between releases.</li>
-</ul>
-<p>Watch <a href="../index.html">four scenes from JitterDemo</a> or try the <a href="../AppBundle/index.html">interactive playground</a> in your browser.</p>
+<h2 id="understand-the-engine">Bodies and collisions</h2>
+<p>A <a href="documentation/world.html">world</a> advances the simulation. Attach <a href="documentation/shapes.html">shapes</a> to a <a href="documentation/bodies.html">rigid body</a> to give it a collision surface. <a href="documentation/constraints.html">Constraints</a> restrict how bodies move relative to one another. In a <a href="documentation/softbodies.html">soft body</a>, springs connect the individual vertices.</p>
+<p>The <a href="documentation/dynamictree.html">dynamic tree</a> finds pairs of shapes that might touch. <a href="documentation/arbiters.html">Arbiters</a> keep track of their contact points between steps. <a href="documentation/filters.html">Collision filters</a> let you skip pairs or adjust the contacts.</p>
+<h2 id="explore-further">Reference</h2>
+<p>See <a href="documentation/general.html">general concepts</a> for precision, determinism and math conventions. The <a href="../api/Jitter2.html">API reference</a> lists public types and methods. The <a href="changelog.html">changelog</a> tracks changes between releases.</p>
+<p>The <a href="articles/index.html">articles</a> include interactive collision examples. The <a href="../index.html">JitterDemo clips</a> link to the C# source for each scene.</p>
 
 </article>
 
