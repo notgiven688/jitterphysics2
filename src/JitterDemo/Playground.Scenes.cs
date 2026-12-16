@@ -5,10 +5,7 @@ namespace JitterDemo;
 
 public partial class Playground
 {
-    private sealed record Scene(IDemo Demo, string Category, Vector3 Eye, Vector3 Target)
-    {
-        public string Heading { get; } = Category.ToUpperInvariant();
-    }
+    private sealed record Scene(IDemo Demo, string Category, Vector3 Eye, Vector3 Target);
 
     // Keep the starting view with the scene so switching from a large benchmark to a
     // small mechanism never leaves the camera stranded outside the action.

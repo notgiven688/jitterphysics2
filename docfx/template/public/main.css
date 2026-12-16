@@ -179,7 +179,7 @@ body[data-layout] > header { height: var(--jp-header); }
 #navbar #search-query, #toc .filter input {
   height: 36px;
   border: 1px solid var(--jp-line);
-  border-radius: 7px;
+  border-radius: 3px;
   background: var(--jp-surface);
   color: var(--jp-ink);
   font-size: 13px;
@@ -296,11 +296,11 @@ body[data-layout] > main.container-xxl .content > .actionbar {
 
 .affix h5, body[data-yaml-mime=""] .toc > div > ul > li.expander > a {
   padding-block: 5px 8px;
-  letter-spacing: .085em;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
-  text-transform: uppercase;
-  color: var(--jp-text);
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--jp-ink);
 }
 
 body[data-yaml-mime=""] .toc > div > ul > li.expander > ul { margin-left: 0; }
@@ -322,7 +322,7 @@ article { overflow-wrap: anywhere; }
 article :is(h1, h2, h3, h4) {
   font-weight: 700;
   line-height: 1.17;
-  letter-spacing: -.036em;
+  letter-spacing: -.018em;
 }
 
 article h1 { font-size: clamp(29px, 3.8vw, 40px); margin: 0 0 14px; }
@@ -333,7 +333,6 @@ article :is(p, ol, ul, dl, pre) { margin-bottom: 16px; }
 article :is(ol, ul) { padding-left: 1.4em; }
 article li + li { margin-top: .35em; }
 article li::marker { color: var(--jp-active); }
-article img { border-radius: 9px; }
 .doc-figure, .doc-demo { margin: 24px 0; }
 .doc-figure img, .doc-demo { display: block; width: 100%; }
 .doc-figure figcaption { margin-top: 10px; font-size: 14px; line-height: 1.6; }
@@ -377,7 +376,7 @@ article .article-list { list-style: none; padding: 0; margin: 30px 0 0; }
   align-self: center;
   width: 100%;
   background: var(--jp-navy);
-  border-radius: 9px;
+  border-radius: 3px;
 }
 
 @media (max-width: 680px) {
@@ -411,7 +410,7 @@ article pre {
   font: 13px/1.65 var(--bs-font-monospace);
   color: var(--jp-code);
   background: var(--jp-navy);
-  border-radius: 8px;
+  border-radius: 3px;
   overflow: hidden;
 }
 

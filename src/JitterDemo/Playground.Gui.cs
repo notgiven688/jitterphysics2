@@ -26,9 +26,6 @@ public partial class Playground
     private static readonly Color PlotBackground = new(255, 253, 249);
     private static readonly Color Trace = Accent;
 
-    // Text drawn directly over the simulation sits on the dark corner fades.
-    private static readonly Color OverlayInk = new(250, 250, 249);
-
     private UiFont regular = null!;
     private UiFont bold = null!;
     private readonly HashSet<UiKey> uiPressedKeys = new();
@@ -44,6 +41,7 @@ public partial class Playground
     private int InspectorWidth => !hideUi && InspectorVisible ? Math.Min(SidebarWidth, Math.Max(0, Width - 1)) : 0;
     protected override int ViewWidth => Math.Max(1, Width - InspectorWidth);
     protected override int ViewHeight => Math.Max(1, hideUi ? Height : Height - ToolbarHeight);
+    private int ShortcutHeight => !hideUi && ViewWidth >= 200 && ViewHeight >= 260 ? 34 : 0;
 
     private bool paused;
     private bool singleStep;
@@ -58,7 +56,6 @@ public partial class Playground
 
         logoIcon = GuiRenderer.CreateTexture(Image.LoadImage(Asset("logo.tga")));
         wordmark = GuiRenderer.CreateTexture(Image.LoadImage(Asset("wordmark.tga")));
-        CreateShadeTexture();
 
         var icons = UiFont.Source(Icon.Font, offsetY: 2f);
         regular = UiFont.Merge(UiFont.Source(UiFonts.DefaultSans), icons);
@@ -71,7 +68,7 @@ public partial class Playground
         {
             Accent = Accent, FocusBorder = Accent, SurfaceBg = Color.Transparent, PanelBg = Panel, PanelBorder = Line,
             TextPrimary = Ink, TextSecondary = Muted, TextMuted = Muted, WindowTitleText = AccentInk,
-            UseLcdText = false, Gap = 8, BorderRadius = 6, Separator = Line,
+            UseLcdText = false, Gap = 8, BorderRadius = 3, Separator = Line,
             ButtonBg = Bar, ButtonBgHover = Hover, ButtonBgPressed = Selection,
             ButtonBorder = Line, ButtonBorderHover = Accent, ButtonBorderPressed = Accent,
             PopupBg = Panel, PopupBorder = Line, PopupPadding = new EdgeInsets(14),
@@ -134,8 +131,10 @@ public partial class Playground
 
         if (!Mouse.IsButtonDown(Mouse.Button.Left)) pressedButton = null;
         WantsCaptureKeyboard = popupOpen || Gui.WantsCaptureKeyboard;
+        // A drag that started in the scene can continue across the shortcut strip.
+        bool overShortcuts = !grabbing && ShortcutHeight > 0 && mouse.Y >= Height - ShortcutHeight;
         WantsCaptureMouse = popupOpen || Gui.WantsCaptureMouse || pressedButton != null ||
-                            mouse.X >= ViewWidth || mouse.Y < Height - ViewHeight;
+                            mouse.X >= ViewWidth || mouse.Y < Height - ViewHeight || overShortcuts;
         if (!WantsCaptureMouse && (Mouse.ButtonPressBegin(Mouse.Button.Left) || grabbing)) Pick();
         if (!Mouse.IsButtonDown(Mouse.Button.Left)) ClearGrab();
     }

@@ -50,8 +50,7 @@ public partial class Playground
             float x = left;
             float y = screenY - cardHeight - 10;
             // Keep the attachment visible: a label above the viewport is simply hidden.
-            if (y < 0 || y + cardHeight > canvas.Height) continue;
-            if (y < 110 && left < 360) continue;
+            if (y < 0 || screenY > logicalHeight - ShortcutHeight) continue;
 
             canvas.DrawRect(x, y, cardWidth, cardHeight, Gui.Theme.PanelBg,
                 Gui.Theme.PanelBorder, strokeWidth: 1, radius: 6);

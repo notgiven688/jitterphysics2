@@ -34,7 +34,7 @@ public partial class Playground
 
     private void DrawProfiler(Ui ui)
     {
-        Section(ui, Icon.QueryStats, "Step timings");
+        Section(ui, "Step timings");
         DrawStepSummary(ui);
         DrawPhaseHistory(ui);
         ui.Slider("Steps per sample", ref samplingRate, 1, 10, ui.AvailableWidth);
@@ -42,7 +42,7 @@ public partial class Playground
         TableRow(ui, "Solver iterations", World.SolverIterations.solver.ToString());
         TableRow(ui, "Relaxation iterations", World.SolverIterations.relaxation.ToString());
         Divider(ui);
-        Section(ui, Icon.Memory, "Garbage collection");
+        Section(ui, "Garbage collection");
         for (int generation = 0; generation <= GC.MaxGeneration; generation++)
             TableRow(ui, $"Generation {generation}", GC.CollectionCount(generation).ToString("N0"));
         TableRow(ui, "Total pause", FormatTime(GC.GetTotalPauseDuration().TotalMilliseconds));
@@ -66,7 +66,7 @@ public partial class Playground
         TimingPhase? highlighted = null;
         ui.Canvas(ui.AvailableWidth, ViewHeight < 700 ? 108 : 128, c =>
         {
-            c.DrawRect(0, 0, c.Width, c.Height, PlotBackground, Line, 1, 6);
+            c.DrawRect(0, 0, c.Width, c.Height, PlotBackground, Line, 1, 2);
             if (visible == 0 || sampleCount == 0)
             {
                 string message = visible == 0 ? "Select a phase below" : "Waiting for a step";
@@ -82,7 +82,7 @@ public partial class Playground
             float interval = StepTimeLimit(peak) / 5;
             float limit = peak <= 0.01f ? 0.01f : MathF.Ceiling(peak / interval) * interval;
             const float top = 12;
-            float left = MathF.Max(56, MathF.Ceiling(c.MeasureText(FormatTime(limit), 14).X) + 14);
+            float left = PlotLeft(c, limit);
             float bottom = c.Height - 12, right = c.Width - 9;
             if (right <= left) return;
             DrawPlotGrid(c, left, right, top, bottom, limit);

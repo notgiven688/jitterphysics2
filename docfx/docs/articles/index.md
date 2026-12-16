@@ -3,12 +3,10 @@ _disableToc: true
 _disableBreadcrumb: true
 _disableNextArticle: true
 _disableContribution: true
-description: Explore how Jitter2 detects collisions and measures penetration depth with interactive examples.
+description: Interactive examples of contact prediction and penetration depth in Jitter2.
 ---
 
 # Articles
-
-Explore Jitter2’s collision algorithms with interactive examples.
 
 <ul class="article-list">
   <li>

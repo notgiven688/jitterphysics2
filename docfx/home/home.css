@@ -2,257 +2,168 @@ body[data-layout="landing"] > main {
   padding-block: 0;
 }
 
+/* Place the clips beside their source files, in reading order on narrow screens. */
 #jp-landing {
-  --gap: clamp(24px, 4vw, 52px);
-  --space: clamp(28px, 4.6vw, 58px);
-  padding-block: var(--space) 32px;
-}
-
-.jp-hero,
-.jp-install {
   display: grid;
-  grid-template-columns: minmax(0, .91fr) minmax(0, 1.09fr);
-  gap: var(--gap);
-  align-items: center;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+  grid-template-areas: "intro player" "scenes player";
+  align-items: start;
+  gap: 42px clamp(28px, 5vw, 72px);
+  padding-block: clamp(24px, 5vh, 60px);
 }
 
+.jp-intro { grid-area: intro; align-self: end; }
 .jp-intro h1 {
-  margin: 0 0 20px;
-  font-size: clamp(34px, 5.25vw, 60px);
-  line-height: 1.085;
-  letter-spacing: -.064em;
+  margin: 0 0 16px;
+  font-size: clamp(32px, 3.65vw, 46px);
+  line-height: 1.15;
+  letter-spacing: -.025em;
 }
-
-.jp-intro h1 span { color: var(--jp-active); }
 
 .jp-intro p {
-  max-width: 36ch;
   margin: 0;
-  font-size: clamp(15px, 1.76vw, 19px);
-  line-height: 1.58;
-  letter-spacing: -.015em;
+  font-size: clamp(15px, 1.4vw, 17px);
+  line-height: 1.6;
   text-wrap: pretty;
 }
 
-.jp-actions,
-.jp-meta {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-}
-
-.jp-actions {
-  gap: 10px clamp(16px, 2.4vw, 24px);
-  margin-top: 24px;
-}
-
-.jp-actions a {
-  display: inline-flex;
-  align-items: center;
-  gap: 15px;
-  min-height: 44px;
-  color: var(--jp-ink);
-  font-size: 14px;
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.jp-actions a:hover {
-  color: var(--jp-active);
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-.jp-actions .jp-start,
-.jp-player .jp-toggle {
-  border-radius: 7px;
-  background: var(--jp-orange);
-  color: #172337;
-}
-
-.jp-actions .jp-start { padding: 10px 17px; }
-.jp-start i { font-size: 17px; line-height: 1; }
-
-.jp-actions .jp-start:hover,
-.jp-player .jp-toggle:hover {
-  background: #ffa34d;
-  color: #172337;
-  text-decoration: none;
-}
-
-.jp-meta {
-  gap: 8px;
-  margin-top: 19px;
-  font-size: 12px;
-}
-
-.jp-install {
-  border-top: 1px solid var(--jp-line);
-  margin-top: var(--space);
-  padding-top: 26px;
-}
-
-.jp-install h2 { font-size: 19px; margin: 0 0 5px; }
-.jp-install p { font-size: 14px; margin: 0; }
 .jp-command {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 10px 9px 10px 17px;
-  background: var(--jp-navy);
-  color: var(--jp-code-orange);
-  border-radius: 8px;
-  font: 17px/1.65 var(--bs-font-monospace);
+  padding-left: 14px;
+  min-height: 46px;
+  margin: 21px 0 8px;
+  background: var(--jp-surface);
+  border-left: 3px solid var(--jp-orange);
 }
 
-.jp-command code { font-size: 13px; color: var(--jp-code); }
+.jp-command code { color: var(--jp-ink); font-size: 14px; }
+
+.jp-command button,
+.jp-player button,
+.jp-scenes button {
+  padding: 0;
+  background: none;
+  border: 0;
+  color: inherit;
+}
+
 .jp-command button {
   margin-left: auto;
-  width: 34px;
-  height: 34px;
-  flex: none;
-  border: none;
-  border-radius: 5px;
-  background: transparent;
-  color: #cad5e6;
-  font-size: 16px;
+  width: 44px;
+  height: 44px;
+  color: var(--jp-text);
 }
 
-.jp-command button:hover { color: var(--jp-code-orange); background: #8aa2c73f; }
-.jp-command button:focus-visible { outline-color: var(--jp-code-orange); }
+.jp-command button:hover { color: var(--jp-active); }
+.jp-intro .jp-precision { margin-bottom: 20px; font-size: 14px; }
+.jp-links { display: flex; flex-wrap: wrap; gap: 6px 24px; font-size: 15px; }
 
-/* Preserve the native controls until the chapter buttons are ready. */
-.jp-player {
-  margin: 0;
-  overflow: hidden;
+.jp-scenes { grid-area: scenes; }
+.jp-columns, .jp-scenes li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.jp-columns { padding-bottom: 8px; font-size: 13px; }
+.jp-columns h2 { margin: 0; font-size: 18px; }
+.jp-scenes ul { list-style: none; margin: 0; padding: 0; }
+.jp-scenes li { margin: 0; border-top: 1px solid var(--jp-line); }
+.jp-scenes button {
+  flex: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  padding-block: 9px;
+  line-height: 1.55;
+  text-align: left;
+  color: var(--jp-ink);
+}
+
+.jp-scenes button span,
+.jp-scenes li a,
+.jp-time {
+  font: 13px/1.5 var(--bs-font-monospace);
+}
+
+.jp-scenes button span { color: var(--jp-text); }
+.jp-scenes button[aria-current] { color: var(--jp-active); font-weight: 700; }
+.jp-scenes button[aria-current] span { color: inherit; }
+.jp-scenes button:enabled:hover { text-decoration: underline; text-underline-offset: .2em; }
+.jp-scenes li a { padding-block: 7px; }
+.jp-scenes a.external::after { content: none; }
+
+/* Use native playback until the chapter controls are ready. */
+.jp-player { grid-area: player; margin: 0; align-self: center; }
+.jp-player video { display: block; width: 100%; height: auto; aspect-ratio: 27 / 20; background: var(--jp-navy); }
+.jp-player video:not([controls]) { cursor: pointer; }
+.jp-player button:focus-visible { outline: 2px solid var(--jp-code); outline-offset: -3px; }
+
+.jp-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-right: 14px;
   background: var(--jp-navy);
   color: var(--jp-code);
-  border-radius: 10px;
 }
 
-.jp-screen { position: relative; }
-
-.jp-screen video {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 27 / 20;
+.jp-controls .jp-toggle {
+  width: 44px;
+  height: 44px;
+  font-size: 22px;
+  color: var(--jp-orange);
 }
 
-.jp-player button {
-  background: none;
-  color: inherit;
-  border: 0;
-  padding: 0;
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1.2;
+.jp-controls .jp-toggle:hover { color: var(--jp-code); }
+.jp-controls input {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  color-scheme: dark;
+  accent-color: var(--jp-orange);
+  cursor: pointer;
 }
+.jp-controls input:focus-visible { outline-color: var(--jp-code); }
 
-.jp-player button:focus-visible {
-  outline: 2px solid var(--jp-code);
-  outline-offset: -2px;
+/* Size the caption to the longest note so playback never moves the chapter buttons. */
+.jp-player figcaption {
+  display: grid;
+  font-size: 14px;
+  line-height: 1.5;
+  margin-top: 10px;
 }
+.jp-player figcaption span { grid-area: 1 / 1; }
+.jp-player figcaption [aria-hidden="true"] { visibility: hidden; }
 
-.jp-film {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-}
-
-.jp-caption,
-.jp-time {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-}
-
-.jp-caption {
-  position: absolute;
-  inset: 0 0 auto;
-  justify-content: space-between;
-  padding: 12px 16px 21px;
-  background: linear-gradient(#0b152ac4, transparent);
-  text-align: left;
-}
-
-.jp-time {
-  font: 12px var(--bs-font-monospace);
-  white-space: nowrap;
-}
-
-.jp-time i { font-size: 14px; }
-
-.jp-progress {
-  position: absolute;
-  inset: auto 0 0;
-  height: 3px;
-  transform-origin: left;
-  transform: scaleX(0);
-  background: var(--jp-orange);
-}
-
-.jp-player figcaption,
-.jp-scenes {
-  display: flex;
-  align-items: center;
-}
-
-.jp-player figcaption { gap: 9px; padding: 7px 10px; }
-.jp-player .jp-toggle { min-width: 44px; font-size: 20px; }
-.jp-player figcaption button { min-height: 36px; border-radius: 6px; }
-.jp-scenes { flex: 1; gap: 4px; }
-
-.jp-scenes button {
-  flex: 1 0 auto;
-  padding: 0 5px;
-  color: #d5deeb;
-}
-
-.jp-scenes button[aria-current] {
-  background: #839bc326;
-  color: var(--jp-code-orange);
-}
-
-.jp-scenes button:not([aria-current]):hover {
-  color: var(--jp-code);
-  text-decoration: underline;
-  text-underline-offset: 4px;
+@media (max-width: 1000px) {
+  #jp-landing { grid-template-columns: minmax(0, 43fr) minmax(0, 57fr); gap: 22px 28px; }
+  .jp-links, .jp-scenes button { font-size: 14px; }
+  .jp-links { gap: 6px 16px; }
+  .jp-scenes button { gap: 10px; }
+  .jp-scenes li a, .jp-scenes button span { font-size: 12px; }
 }
 
 @media (max-width: 820px) {
-  #jp-landing { --gap: 23px; }
-  .jp-intro h1 { font-size: clamp(32px, 5.1vw, 43px); }
-  .jp-meta { font-size: 11px; gap: 5px; }
-  .jp-player figcaption { padding: 6px 8px; gap: 5px; }
-  .jp-scenes { gap: 2px; }
-  .jp-scenes button { padding: 0 4px; font-size: 12px; }
-}
-
-/* Keep the install command in view on short laptop screens. */
-@media (min-width: 711px) and (max-height: 780px) {
-  #jp-landing { --space: 24px; padding-bottom: 20px; }
-  .jp-install { padding-top: 16px; }
-}
-
-@media (max-width: 710px) {
-  .jp-hero, .jp-install { grid-template-columns: 1fr; }
-  .jp-intro h1 { font-size: clamp(36px, 8.1vw, 48px); margin-bottom: 12px; }
-  .jp-intro p { max-width: 48ch; }
-  .jp-actions { margin-top: 16px; }
-  .jp-meta { margin-top: 14px; }
-  .jp-install { gap: 12px; }
+  #jp-landing {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "intro" "player" "scenes";
+    max-width: 640px;
+    margin-inline: auto;
+  }
+  .jp-intro h1 { margin-bottom: 10px; }
+  .jp-command { margin: 14px 0 10px; }
+  .jp-intro .jp-precision { margin-bottom: 10px; }
 }
 
 @media (max-width: 420px) {
-  .jp-command { padding: 8px 5px 8px 10px; gap: 5px; }
-  .jp-command > span:first-child { display: none; }
-  .jp-command code { font-size: 12px; }
-  .jp-player figcaption { padding: 4px; gap: 3px; }
-  .jp-scenes button { padding: 0 2px; font-size: 11.5px; }
-  .jp-caption { font-size: 12px; padding: 10px 12px 14px; }
+  .jp-command { padding-left: 10px; }
+  .jp-command code { font-size: 13px; }
+  .jp-scenes button { gap: 6px; }
+  .jp-scenes button span { display: none; }
 }
 
 @media (pointer: coarse) {
-  .jp-player figcaption button, .jp-command button { min-height: 44px; min-width: 44px; }
+  .jp-scenes button, .jp-scenes li a { min-height: 44px; }
 }

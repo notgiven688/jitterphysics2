@@ -4,7 +4,6 @@ using Jitter2;
 using Jitter2.Collision;
 using Vellum;
 using Vellum.Rendering;
-using Icon = Vellum.MaterialSymbols;
 
 namespace JitterDemo;
 
@@ -154,15 +153,11 @@ public partial class Playground
         });
     }
 
-    private void Section(Ui ui, string icon, string title)
+    private void Section(Ui ui, string title)
     {
-        ui.Canvas(ui.AvailableWidth, 32, c =>
-        {
-            CenterText(c, icon, 11, 18, 26, Accent);
-            ui.FontStack = bold;
-            c.DrawText(title, 30, 5, 21, Ink);
-            ui.FontStack = regular;
-        });
+        ui.FontStack = bold;
+        ui.Label(title, size: 21);
+        ui.FontStack = regular;
     }
 
     private void Divider(Ui ui)
@@ -175,15 +170,15 @@ public partial class Playground
     private void DrawWorldPanel(Ui ui)
     {
         IDemo demo = CurrentScene.Demo;
-        if (demo.ControlsIcon is string icon) Section(ui, icon, "Scene controls");
+        if (demo.ControlsIcon is string icon) Section(ui, $"{icon}  Scene controls");
         demo.DrawGui(ui);
         if (demo.ControlsIcon != null) Divider(ui);
 
-        Section(ui, Icon.QueryStats, "Performance");
+        Section(ui, "Performance");
         DrawStepSummary(ui);
         ui.Canvas(ui.AvailableWidth, 84, c =>
         {
-            c.DrawRect(0, 0, c.Width, c.Height, PlotBackground, Line, 1, 6);
+            c.DrawRect(0, 0, c.Width, c.Height, PlotBackground, Line, 1, 2);
             if (sampleCount == 0)
                 CenterText(c, "Waiting for a step", c.Width / 2, c.Height / 2, 17, Muted);
             else
@@ -191,20 +186,22 @@ public partial class Playground
         });
         Divider(ui);
 
-        Section(ui, Icon.DeployedCode, "Objects");
         float rowHeight = ViewHeight < 700 ? 25 : 28;
-        ui.Canvas(ui.AvailableWidth, 19 + 6 * rowHeight, c =>
+        ui.Canvas(ui.AvailableWidth, 30 + 6 * rowHeight, c =>
         {
             void Cell(string value, float end, float y, Color color, float size = 18)
             {
                 c.DrawText(value, end - c.MeasureText(value, size).X, y, size, color);
             }
 
-            Cell("TOTAL", c.Width - 75, 0, Muted, 15);
-            Cell("ACTIVE", c.Width, 0, Muted, 15);
+            ui.FontStack = bold;
+            c.DrawText("Objects", 0, 0, 21, Ink);
+            ui.FontStack = regular;
+            Cell("Total", c.Width - 75, 3, Muted, 17);
+            Cell("Active", c.Width, 3, Muted, 17);
             void Counts(int row, string label, int total, int active)
             {
-                float y = 24 + row * rowHeight;
+                float y = 32 + row * rowHeight;
                 c.DrawText(label, 0, y, 18, Muted);
                 Cell(total.ToString("N0"), c.Width - 75, y, Ink);
                 Cell(active.ToString("N0"), c.Width, y, active > 0 ? Live : Muted);
@@ -219,7 +216,7 @@ public partial class Playground
             Counts(5, "Proxies", World.DynamicTree.Proxies.Count, World.DynamicTree.Proxies.ActiveCount);
         });
         Divider(ui);
-        Section(ui, Icon.Tune, "Simulation");
+        Section(ui, "Simulation");
         ui.ItemSpacing(ViewHeight < 700 ? 8 : 12);
         bool deactivation = World.AllowDeactivation;
         if (Toggle(ui, "Allow deactivation", ref deactivation, "Put resting bodies to sleep until something wakes them."))
@@ -275,8 +272,10 @@ public partial class Playground
         return unit;
     }
 
-    private static void DrawPlotGrid(UiCanvas c, float left, float right, float top, float bottom,
-        float? limit = null)
+    private static float PlotLeft(UiCanvas c, float limit) =>
+        MathF.Max(56, MathF.Ceiling(c.MeasureText(FormatTime(limit), 14).X) + 14);
+
+    private static void DrawPlotGrid(UiCanvas c, float left, float right, float top, float bottom, float limit)
     {
         for (int i = 0; i < 8; i++)
             c.FillRect(MathF.Round(left + (right - left) * i / 8), top, 1, bottom - top, Line.WithAlpha(75));
@@ -284,20 +283,20 @@ public partial class Playground
         {
             float y = top + (bottom - top) * i / 4;
             c.FillRect(left, y, right - left, 1, Line.WithAlpha(115));
-            if (limit == null || i % 2 != 0 || (i == 2 && limit < 0.02f)) continue;
-            string tick = FormatTime(limit.Value * (4 - i) / 4);
+            if (i % 2 != 0 || (i == 2 && limit < 0.02f)) continue;
+            string tick = FormatTime(limit * (4 - i) / 4);
             c.DrawText(tick, left - 7 - c.MeasureText(tick, 14).X, y - 7, 14, Muted);
         }
     }
 
     private void DrawStepHistory(Ui ui, UiCanvas c)
     {
-        const float top = 10, left = 9;
-        float bottom = c.Height - 10, right = c.Width - 9;
-        if (right <= left) return;
         float peak = physicsTime.Max();
         float limit = StepTimeLimit(peak);
-        DrawPlotGrid(c, left, right, top, bottom);
+        const float top = 12;
+        float left = PlotLeft(c, limit), bottom = c.Height - 12, right = c.Width - 9;
+        if (right <= left) return;
+        DrawPlotGrid(c, left, right, top, bottom, limit);
 
         // Right-align history and expand early samples until the plot fills.
         float dx = (right - left) / Math.Max(16, sampleCount);
@@ -324,13 +323,12 @@ public partial class Playground
             c.FillRect(dotX, top, 1, bottom - top, Muted);
             ui.Tooltip($"Step {FormatTime(physicsTime[SampleIndex(offset)])}    Peak {FormatTime(peak)}");
         }
-        c.FillRect(dotX - 6, dotY - 6, 12, 12, Trace.WithAlpha(45), 6);
         c.FillRect(dotX - 3, dotY - 3, 6, 6, Trace, 3);
     }
 
     private void DrawDebugPanel(Ui ui)
     {
-        Section(ui, Icon.Shapes, "Viewport");
+        Section(ui, "Viewport");
         ui.Checkbox("Island bounds", ref debugDrawIslands);
         ui.Checkbox("Shape bounds", ref debugDrawShapeBounds);
         ui.Checkbox("Contacts", ref debugDrawContacts);
@@ -339,7 +337,7 @@ public partial class Playground
         if (debugDrawConstraints)
             ui.Slider("Constraint size", ref debugDrawConstraintSize, 0.05f, 2f, ui.AvailableWidth);
         Divider(ui);
-        Section(ui, Icon.AccountTree, "Broadphase");
+        Section(ui, "Broadphase");
         DynamicTree tree = World.DynamicTree;
         TableRow(ui, "Pair set capacity", $"{tree.HashSetInfo.TotalSize:N0}");
         TableRow(ui, "Pair count", $"{tree.HashSetInfo.Count:N0}");

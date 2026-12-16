@@ -4,26 +4,22 @@ title: Jitter2 documentation
 
 # Jitter2 documentation
 
-Start with [your first simulation](first-simulation.md) and [time steps](time-steps.md), then explore the engine's bodies, shapes, and constraints.
+[Drop a box](first-simulation.md) for one second in a C# console program. Run it at 60 Hz and then at 100 Hz. The [time step guide](time-steps.md) explains why you get two different heights.
 
-## Start with a tutorial
+<h2 id="start-with-a-tutorial">Tutorials</h2>
 
-- **[Falling boxes](tutorials/boxes/project-setup.md)** — Set up a .NET project, add a render loop, and simulate your first falling boxes.
-- **[Teapot stacking](tutorials/teapots/project-setup.md)** — Load convex hulls and build a tower of teapots.
-- **[Two boxes and a hinge](tutorials/hinge/project-setup.md)** — Connect bodies with a joint and render the scene through Jitter's debug drawer.
+- [Draw falling boxes with Raylib](tutorials/boxes/project-setup.md) and add a floor for them to land on.
+- [Stack Utah teapots](tutorials/teapots/project-setup.md) using a collision shape built from the model’s vertices.
+- [Connect two boxes with a hinge](tutorials/hinge/project-setup.md) and use Jitter’s debug drawer to see where it attaches.
 
-## Understand the engine
+<h2 id="understand-the-engine">Bodies and collisions</h2>
 
-- [General concepts](documentation/general.md): collision detection, precision, determinism, and math conventions.
-- [World](documentation/world.md): create and step a simulation.
-- [Rigid bodies](documentation/bodies.md) and [shapes](documentation/shapes.md): define the objects in your world.
-- [Constraints](documentation/constraints.md): connect bodies and restrict their motion.
-- [Arbiters](documentation/arbiters.md), [dynamic tree](documentation/dynamictree.md), and [collision filters](documentation/filters.md): work with contacts and collision queries.
+A [world](documentation/world.md) advances the simulation. Attach [shapes](documentation/shapes.md) to a [rigid body](documentation/bodies.md) to give it a collision surface. [Constraints](documentation/constraints.md) restrict how bodies move relative to one another. In a [soft body](documentation/softbodies.md), springs connect the individual vertices.
 
-## Explore further
+The [dynamic tree](documentation/dynamictree.md) finds pairs of shapes that might touch. [Arbiters](documentation/arbiters.md) keep track of their contact points between steps. [Collision filters](documentation/filters.md) let you skip pairs or adjust the contacts.
 
-- [API reference](~/api/Jitter2.yml) — Look up public types and methods.
-- [Articles](articles/index.md) — Explore the algorithms behind the engine.
-- [Changelog](changelog.md) — Read about changes between releases.
+<h2 id="explore-further">Reference</h2>
 
-Watch [four scenes from JitterDemo](~/index.md).
+See [general concepts](documentation/general.md) for precision, determinism and math conventions. The [API reference](~/api/Jitter2.yml) lists public types and methods. The [changelog](changelog.md) tracks changes between releases.
+
+The [articles](articles/index.md) include interactive collision examples. The [JitterDemo clips](~/index.md) link to the C# source for each scene.
