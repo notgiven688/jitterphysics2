@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+    <meta http-equiv="Content-Security-Policy" content="font-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src 'self'">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ISCD rigid-body solver demo</title>
@@ -18,7 +19,18 @@
     .readout { display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 9px 13px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
     .readout strong { color: var(--text); font-weight: 650; }
     .event { flex: 1 1 100%; min-height: 1.4em; color: var(--green); font-weight: 650; }
-    @media (max-width:640px) { select { max-width: 100%; } }
+    #play { min-width: 68px; }
+    @media (max-width: 580px) {
+      .bar { gap: 7px; padding: 10px; }
+      .bar button { padding-inline: 6px; flex: 1 0 auto; }
+      .bar label { flex: 1 1 100%; min-width: 0; }
+      .bar select { min-width: 0; flex: 1; }
+      .event { min-height: 2.8em; }
+    }
+    @media (max-width: 340px) {
+      .bar { font-size: 14px; }
+      .event { min-height: 4.2em; }
+    }
   </style>
 </head>
 <body>
@@ -35,6 +47,7 @@
       <span class="event" id="event"></span>
     </div>
   </main>
+  <script src="demo.js"></script>
   <script>
   (() => {
     'use strict';
@@ -107,7 +120,18 @@
       if(world.time>2.8)reset()
     }
 
-    function color(name){const mode=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light',key=`${mode}:${name}`;if(colorCache.has(key))return colorCache.get(key);const probe=document.createElement('span');probe.style.color=`var(${name})`;probe.style.position='absolute';probe.style.visibility='hidden';document.body.appendChild(probe);const value=getComputedStyle(probe).color;probe.remove();colorCache.set(key,value);return value}
+    function color(name) {
+      if (colorCache.has(name)) return colorCache.get(name);
+      const probe = document.createElement('span');
+      probe.style.color = `var(${name})`;
+      probe.style.position = 'absolute';
+      probe.style.visibility = 'hidden';
+      document.body.appendChild(probe);
+      const value = getComputedStyle(probe).color;
+      probe.remove();
+      colorCache.set(name, value);
+      return value;
+    }
     function drawTrail(points,stroke){if(points.length<2)return;ctx.save();ctx.strokeStyle=stroke;ctx.globalAlpha=.3;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(points[0].x,points[0].y);for(let i=1;i<points.length;i++)ctx.lineTo(points[i].x,points[i].y);ctx.stroke();ctx.restore()}
     function drawSphere(s,predicted=false){ctx.save();ctx.beginPath();ctx.arc(s.position.x,s.position.y,s.radius,0,Math.PI*2);ctx.fillStyle=predicted?color('--bg'):color('--blue-fill');ctx.strokeStyle=predicted?color('--green'):color('--blue');ctx.lineWidth=predicted?2:3;ctx.setLineDash(predicted?[7,6]:[]);ctx.globalAlpha=predicted?.72:1;ctx.fill();ctx.stroke();ctx.restore()}
     function drawPanel(p,predicted=false){ctx.save();ctx.translate(p.position.x,p.position.y);ctx.rotate(p.angle);ctx.fillStyle=predicted?color('--bg'):color('--panel');ctx.strokeStyle=predicted?color('--green'):color('--panel-edge');ctx.lineWidth=predicted?2:3;ctx.setLineDash(predicted?[7,6]:[]);ctx.globalAlpha=predicted?.72:1;ctx.fillRect(-p.halfW,-p.halfH,p.halfW*2,p.halfH*2);ctx.strokeRect(-p.halfW,-p.halfH,p.halfW*2,p.halfH*2);ctx.restore()}
@@ -124,9 +148,15 @@
     }
 
     function setPlaying(value){playing=value;playButton.textContent=playing?'Pause':'Play';previousFrame=performance.now()}
-    playButton.addEventListener('click',()=>setPlaying(!playing));stepButton.addEventListener('click',()=>{setPlaying(false);physicsStep();draw()});resetButton.addEventListener('click',()=>{setPlaying(false);reset()});methodSelect.addEventListener('change',reset);matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{colorCache.clear();draw()});
+    playButton.addEventListener('click',()=>setPlaying(!playing));stepButton.addEventListener('click',()=>{setPlaying(false);physicsStep();draw()});resetButton.addEventListener('click',()=>{setPlaying(false);reset()});methodSelect.addEventListener('change',reset);
     function frame(now){const elapsed=Math.min(.1,(now-previousFrame)/1000);previousFrame=now;if(playing){accumulator+=elapsed*TIME_SCALE;let steps=0;while(accumulator>=DT&&steps<6){physicsStep();accumulator-=DT;steps++}draw()}requestAnimationFrame(frame)}
-    methodSelect.value='iscd';reset();requestAnimationFrame(frame);
+    methodSelect.value='iscd';
+    setupArticleDemo(() => {
+      colorCache.clear();
+      if (world) draw();
+    });
+    reset();
+    requestAnimationFrame(frame);
   })();
   </script>
 </body>

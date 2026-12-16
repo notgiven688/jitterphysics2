@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
+    <meta http-equiv="Content-Security-Policy" content="font-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src 'self'">
     <meta charset="utf-8">
       <title>Class NarrowPhase | Jitter2 </title>
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -164,12 +165,14 @@ if the supplied shapes can be read concurrently and are not modified during the 
 </h2>
 
 
-  <a id="Jitter2_Collision_NarrowPhase_Collision_" data-uid="Jitter2.Collision.NarrowPhase.Collision*" data-overload></a>
+  <a id="Jitter2_Collision_NarrowPhase_Collision_" data-uid="Jitter2.Collision.NarrowPhase.Collision*"></a>
 
-  <h3 id="Jitter2_Collision_NarrowPhase_Collision__2___0____1__Jitter2_LinearMath_JQuaternion__Jitter2_LinearMath_JQuaternion__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__System_Single__" data-uid="Jitter2.Collision.NarrowPhase.Collision``2(``0@,``1@,Jitter2.LinearMath.JQuaternion@,Jitter2.LinearMath.JQuaternion@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,System.Single@)">
-    <span dir="auto">Collision&lt;Ta, Tb&gt;(in Ta, in Tb, in JQuaternion, in JQuaternion, in JVector, in JVector, out JVector, out JVector, out JVector, out float)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/NarrowPhase.cs/#L674"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Collision_NarrowPhase_Collision__2___0____1__Jitter2_LinearMath_JQuaternion__Jitter2_LinearMath_JQuaternion__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__System_Single__" data-uid="Jitter2.Collision.NarrowPhase.Collision``2(``0@,``1@,Jitter2.LinearMath.JQuaternion@,Jitter2.LinearMath.JQuaternion@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,System.Single@)">Collision&lt;Ta, Tb&gt;(in Ta, in Tb, in JQuaternion, in JQuaternion, in JVector, in JVector, out JVector, out JVector, out JVector, out float)</h3>
+  <code>bool</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Calculates contact points and signed penetration for two convex shapes, including separated shapes.
 All output coordinates are in world space.</p>
@@ -243,13 +246,18 @@ points coincide.</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/NarrowPhase.cs/#L674"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_Collision_NarrowPhase_Collision_" data-uid="Jitter2.Collision.NarrowPhase.Collision*" data-overload></a>
 
-  <h3 id="Jitter2_Collision_NarrowPhase_Collision__2___0____1__Jitter2_LinearMath_JQuaternion__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__System_Single__" data-uid="Jitter2.Collision.NarrowPhase.Collision``2(``0@,``1@,Jitter2.LinearMath.JQuaternion@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,System.Single@)">
-    <span dir="auto">Collision&lt;Ta, Tb&gt;(in Ta, in Tb, in JQuaternion, in JVector, out JVector, out JVector, out JVector, out float)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/NarrowPhase.cs/#L632"><i class="bi bi-code-slash"></i></a>
-  </h3>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Collision_NarrowPhase_Collision__2___0____1__Jitter2_LinearMath_JQuaternion__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__System_Single__" data-uid="Jitter2.Collision.NarrowPhase.Collision``2(``0@,``1@,Jitter2.LinearMath.JQuaternion@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,System.Single@)">Collision&lt;Ta, Tb&gt;(in Ta, in Tb, in JQuaternion, in JVector, out JVector, out JVector, out JVector, out float)</h3>
+  <code>bool</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Calculates contact points and signed penetration for two convex shapes, including separated shapes.
 Shape A is at the origin with identity orientation; all coordinates use its local frame.</p>
@@ -317,13 +325,19 @@ points coincide.</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/NarrowPhase.cs/#L632"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_Collision_NarrowPhase_Distance_" data-uid="Jitter2.Collision.NarrowPhase.Distance*" data-overload></a>
 
-  <h3 id="Jitter2_Collision_NarrowPhase_Distance__2___0____1__Jitter2_LinearMath_JQuaternion__Jitter2_LinearMath_JQuaternion__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__System_Single__" data-uid="Jitter2.Collision.NarrowPhase.Distance``2(``0@,``1@,Jitter2.LinearMath.JQuaternion@,Jitter2.LinearMath.JQuaternion@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,System.Single@)">
-    <span dir="auto">Distance&lt;Ta, Tb&gt;(in Ta, in Tb, in JQuaternion, in JQuaternion, in JVector, in JVector, out JVector, out JVector, out JVector, out float)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/NarrowPhase.cs/#L780"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_Collision_NarrowPhase_Distance_" data-uid="Jitter2.Collision.NarrowPhase.Distance*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Collision_NarrowPhase_Distance__2___0____1__Jitter2_LinearMath_JQuaternion__Jitter2_LinearMath_JQuaternion__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__System_Single__" data-uid="Jitter2.Collision.NarrowPhase.Distance``2(``0@,``1@,Jitter2.LinearMath.JQuaternion@,Jitter2.LinearMath.JQuaternion@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,System.Single@)">Distance&lt;Ta, Tb&gt;(in Ta, in Tb, in JQuaternion, in JQuaternion, in JVector, in JVector, out JVector, out JVector, out JVector, out float)</h3>
+  <code>bool</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Calculates the distance and closest points between separated shapes in world space.</p>
 </div>
@@ -391,13 +405,18 @@ can be provided.</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/NarrowPhase.cs/#L780"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_Collision_NarrowPhase_Distance_" data-uid="Jitter2.Collision.NarrowPhase.Distance*" data-overload></a>
 
-  <h3 id="Jitter2_Collision_NarrowPhase_Distance__2___0____1__Jitter2_LinearMath_JQuaternion__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__System_Single__" data-uid="Jitter2.Collision.NarrowPhase.Distance``2(``0@,``1@,Jitter2.LinearMath.JQuaternion@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,System.Single@)">
-    <span dir="auto">Distance&lt;Ta, Tb&gt;(in Ta, in Tb, in JQuaternion, in JVector, out JVector, out JVector, out JVector, out float)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/NarrowPhase.cs/#L715"><i class="bi bi-code-slash"></i></a>
-  </h3>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Collision_NarrowPhase_Distance__2___0____1__Jitter2_LinearMath_JQuaternion__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__System_Single__" data-uid="Jitter2.Collision.NarrowPhase.Distance``2(``0@,``1@,Jitter2.LinearMath.JQuaternion@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,System.Single@)">Distance&lt;Ta, Tb&gt;(in Ta, in Tb, in JQuaternion, in JVector, out JVector, out JVector, out JVector, out float)</h3>
+  <code>bool</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Calculates the distance and closest points between separated shapes.
 Shape A is at the origin with identity orientation; all coordinates use its local frame.</p>
@@ -460,13 +479,19 @@ can be provided.</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/NarrowPhase.cs/#L715"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_Collision_NarrowPhase_MprEpa_" data-uid="Jitter2.Collision.NarrowPhase.MprEpa*" data-overload></a>
 
-  <h3 id="Jitter2_Collision_NarrowPhase_MprEpa__2___0____1__Jitter2_LinearMath_JQuaternion__Jitter2_LinearMath_JQuaternion__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__System_Single__System_Single_" data-uid="Jitter2.Collision.NarrowPhase.MprEpa``2(``0@,``1@,Jitter2.LinearMath.JQuaternion@,Jitter2.LinearMath.JQuaternion@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,System.Single@,System.Single)">
-    <span dir="auto">MprEpa&lt;Ta, Tb&gt;(in Ta, in Tb, in JQuaternion, in JQuaternion, in JVector, in JVector, out JVector, out JVector, out JVector, out float, float)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/NarrowPhase.cs/#L895"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_Collision_NarrowPhase_MprEpa_" data-uid="Jitter2.Collision.NarrowPhase.MprEpa*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Collision_NarrowPhase_MprEpa__2___0____1__Jitter2_LinearMath_JQuaternion__Jitter2_LinearMath_JQuaternion__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__System_Single__System_Single_" data-uid="Jitter2.Collision.NarrowPhase.MprEpa``2(``0@,``1@,Jitter2.LinearMath.JQuaternion@,Jitter2.LinearMath.JQuaternion@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,System.Single@,System.Single)">MprEpa&lt;Ta, Tb&gt;(in Ta, in Tb, in JQuaternion, in JQuaternion, in JVector, in JVector, out JVector, out JVector, out JVector, out float, float)</h3>
+  <code>bool</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Tests overlap and returns contact points, a normal, and estimated penetration in world space.
 Uses MPR, with EPA refinement for penetrations exceeding <code class="paramref">epaThreshold</code>.</p>
@@ -538,13 +563,18 @@ Remains defined when the points coincide.</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/NarrowPhase.cs/#L895"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_Collision_NarrowPhase_MprEpa_" data-uid="Jitter2.Collision.NarrowPhase.MprEpa*" data-overload></a>
 
-  <h3 id="Jitter2_Collision_NarrowPhase_MprEpa__2___0____1__Jitter2_LinearMath_JQuaternion__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__System_Single__System_Single_" data-uid="Jitter2.Collision.NarrowPhase.MprEpa``2(``0@,``1@,Jitter2.LinearMath.JQuaternion@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,System.Single@,System.Single)">
-    <span dir="auto">MprEpa&lt;Ta, Tb&gt;(in Ta, in Tb, in JQuaternion, in JVector, out JVector, out JVector, out JVector, out float, float)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/NarrowPhase.cs/#L941"><i class="bi bi-code-slash"></i></a>
-  </h3>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Collision_NarrowPhase_MprEpa__2___0____1__Jitter2_LinearMath_JQuaternion__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__System_Single__System_Single_" data-uid="Jitter2.Collision.NarrowPhase.MprEpa``2(``0@,``1@,Jitter2.LinearMath.JQuaternion@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,System.Single@,System.Single)">MprEpa&lt;Ta, Tb&gt;(in Ta, in Tb, in JQuaternion, in JVector, out JVector, out JVector, out JVector, out float, float)</h3>
+  <code>bool</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Tests overlap and returns contact points, a normal, and estimated penetration.
 Shape A is at the origin with identity orientation; all coordinates use its local frame.
@@ -611,13 +641,19 @@ Remains defined when the points coincide.</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/NarrowPhase.cs/#L941"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_Collision_NarrowPhase_Overlap_" data-uid="Jitter2.Collision.NarrowPhase.Overlap*" data-overload></a>
 
-  <h3 id="Jitter2_Collision_NarrowPhase_Overlap__2___0____1__Jitter2_LinearMath_JQuaternion__Jitter2_LinearMath_JQuaternion__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__" data-uid="Jitter2.Collision.NarrowPhase.Overlap``2(``0@,``1@,Jitter2.LinearMath.JQuaternion@,Jitter2.LinearMath.JQuaternion@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@)">
-    <span dir="auto">Overlap&lt;Ta, Tb&gt;(in Ta, in Tb, in JQuaternion, in JQuaternion, in JVector, in JVector)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/NarrowPhase.cs/#L855"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_Collision_NarrowPhase_Overlap_" data-uid="Jitter2.Collision.NarrowPhase.Overlap*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Collision_NarrowPhase_Overlap__2___0____1__Jitter2_LinearMath_JQuaternion__Jitter2_LinearMath_JQuaternion__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__" data-uid="Jitter2.Collision.NarrowPhase.Overlap``2(``0@,``1@,Jitter2.LinearMath.JQuaternion@,Jitter2.LinearMath.JQuaternion@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@)">Overlap&lt;Ta, Tb&gt;(in Ta, in Tb, in JQuaternion, in JQuaternion, in JVector, in JVector)</h3>
+  <code>bool</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Performs an overlap test.</p>
 </div>
@@ -672,13 +708,18 @@ Remains defined when the points coincide.</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/NarrowPhase.cs/#L855"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_Collision_NarrowPhase_Overlap_" data-uid="Jitter2.Collision.NarrowPhase.Overlap*" data-overload></a>
 
-  <h3 id="Jitter2_Collision_NarrowPhase_Overlap__2___0____1__Jitter2_LinearMath_JQuaternion__Jitter2_LinearMath_JVector__" data-uid="Jitter2.Collision.NarrowPhase.Overlap``2(``0@,``1@,Jitter2.LinearMath.JQuaternion@,Jitter2.LinearMath.JVector@)">
-    <span dir="auto">Overlap&lt;Ta, Tb&gt;(in Ta, in Tb, in JQuaternion, in JVector)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/NarrowPhase.cs/#L814"><i class="bi bi-code-slash"></i></a>
-  </h3>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Collision_NarrowPhase_Overlap__2___0____1__Jitter2_LinearMath_JQuaternion__Jitter2_LinearMath_JVector__" data-uid="Jitter2.Collision.NarrowPhase.Overlap``2(``0@,``1@,Jitter2.LinearMath.JQuaternion@,Jitter2.LinearMath.JVector@)">Overlap&lt;Ta, Tb&gt;(in Ta, in Tb, in JQuaternion, in JVector)</h3>
+  <code>bool</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Tests whether two convex shapes overlap. Shape A is at the origin with identity orientation.</p>
 </div>
@@ -727,13 +768,19 @@ Remains defined when the points coincide.</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/NarrowPhase.cs/#L814"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_Collision_NarrowPhase_PointTest_" data-uid="Jitter2.Collision.NarrowPhase.PointTest*" data-overload></a>
 
-  <h3 id="Jitter2_Collision_NarrowPhase_PointTest__1___0__Jitter2_LinearMath_JMatrix__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__" data-uid="Jitter2.Collision.NarrowPhase.PointTest``1(``0@,Jitter2.LinearMath.JMatrix@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@)">
-    <span dir="auto">PointTest&lt;Ta&gt;(in Ta, in JMatrix, in JVector, in JVector)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/NarrowPhase.cs/#L489"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_Collision_NarrowPhase_PointTest_" data-uid="Jitter2.Collision.NarrowPhase.PointTest*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Collision_NarrowPhase_PointTest__1___0__Jitter2_LinearMath_JMatrix__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__" data-uid="Jitter2.Collision.NarrowPhase.PointTest``1(``0@,Jitter2.LinearMath.JMatrix@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@)">PointTest&lt;Ta&gt;(in Ta, in JMatrix, in JVector, in JVector)</h3>
+  <code>bool</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Check if a point is inside a shape.</p>
 </div>
@@ -780,13 +827,18 @@ Remains defined when the points coincide.</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/NarrowPhase.cs/#L489"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_Collision_NarrowPhase_PointTest_" data-uid="Jitter2.Collision.NarrowPhase.PointTest*" data-overload></a>
 
-  <h3 id="Jitter2_Collision_NarrowPhase_PointTest__1___0__Jitter2_LinearMath_JVector__" data-uid="Jitter2.Collision.NarrowPhase.PointTest``1(``0@,Jitter2.LinearMath.JVector@)">
-    <span dir="auto">PointTest&lt;Ta&gt;(in Ta, in JVector)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/NarrowPhase.cs/#L438"><i class="bi bi-code-slash"></i></a>
-  </h3>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Collision_NarrowPhase_PointTest__1___0__Jitter2_LinearMath_JVector__" data-uid="Jitter2.Collision.NarrowPhase.PointTest``1(``0@,Jitter2.LinearMath.JVector@)">PointTest&lt;Ta&gt;(in Ta, in JVector)</h3>
+  <code>bool</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Check if a point is inside a shape.</p>
 </div>
@@ -827,13 +879,19 @@ Remains defined when the points coincide.</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/NarrowPhase.cs/#L438"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_Collision_NarrowPhase_RayCast_" data-uid="Jitter2.Collision.NarrowPhase.RayCast*" data-overload></a>
 
-  <h3 id="Jitter2_Collision_NarrowPhase_RayCast__1___0__Jitter2_LinearMath_JQuaternion__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__System_Single__Jitter2_LinearMath_JVector__" data-uid="Jitter2.Collision.NarrowPhase.RayCast``1(``0@,Jitter2.LinearMath.JQuaternion@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,System.Single@,Jitter2.LinearMath.JVector@)">
-    <span dir="auto">RayCast&lt;Ta&gt;(in Ta, in JQuaternion, in JVector, in JVector, in JVector, out float, out JVector)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/NarrowPhase.cs/#L512"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_Collision_NarrowPhase_RayCast_" data-uid="Jitter2.Collision.NarrowPhase.RayCast*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Collision_NarrowPhase_RayCast__1___0__Jitter2_LinearMath_JQuaternion__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__System_Single__Jitter2_LinearMath_JVector__" data-uid="Jitter2.Collision.NarrowPhase.RayCast``1(``0@,Jitter2.LinearMath.JQuaternion@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,System.Single@,Jitter2.LinearMath.JVector@)">RayCast&lt;Ta&gt;(in Ta, in JQuaternion, in JVector, in JVector, in JVector, out float, out JVector)</h3>
+  <code>bool</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Performs a ray cast against a shape.</p>
 </div>
@@ -891,13 +949,18 @@ the ray origin is inside the shape.</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/NarrowPhase.cs/#L512"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_Collision_NarrowPhase_RayCast_" data-uid="Jitter2.Collision.NarrowPhase.RayCast*" data-overload></a>
 
-  <h3 id="Jitter2_Collision_NarrowPhase_RayCast__1___0__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__System_Single__Jitter2_LinearMath_JVector__" data-uid="Jitter2.Collision.NarrowPhase.RayCast``1(``0@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,System.Single@,Jitter2.LinearMath.JVector@)">
-    <span dir="auto">RayCast&lt;Ta&gt;(in Ta, in JVector, in JVector, out float, out JVector)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/NarrowPhase.cs/#L542"><i class="bi bi-code-slash"></i></a>
-  </h3>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Collision_NarrowPhase_RayCast__1___0__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__System_Single__Jitter2_LinearMath_JVector__" data-uid="Jitter2.Collision.NarrowPhase.RayCast``1(``0@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,System.Single@,Jitter2.LinearMath.JVector@)">RayCast&lt;Ta&gt;(in Ta, in JVector, in JVector, out float, out JVector)</h3>
+  <code>bool</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Performs a ray cast against a shape.</p>
 </div>
@@ -949,13 +1012,19 @@ the ray origin is inside the shape.</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/NarrowPhase.cs/#L542"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_Collision_NarrowPhase_Sweep_" data-uid="Jitter2.Collision.NarrowPhase.Sweep*" data-overload></a>
 
-  <h3 id="Jitter2_Collision_NarrowPhase_Sweep__2___0____1__Jitter2_LinearMath_JQuaternion__Jitter2_LinearMath_JQuaternion__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__System_Single__" data-uid="Jitter2.Collision.NarrowPhase.Sweep``2(``0@,``1@,Jitter2.LinearMath.JQuaternion@,Jitter2.LinearMath.JQuaternion@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,System.Single@)">
-    <span dir="auto">Sweep&lt;Ta, Tb&gt;(in Ta, in Tb, in JQuaternion, in JQuaternion, in JVector, in JVector, in JVector, in JVector, out JVector, out JVector, out JVector, out float)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/NarrowPhase.Sweep.cs/#L285"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_Collision_NarrowPhase_Sweep_" data-uid="Jitter2.Collision.NarrowPhase.Sweep*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Collision_NarrowPhase_Sweep__2___0____1__Jitter2_LinearMath_JQuaternion__Jitter2_LinearMath_JQuaternion__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__System_Single__" data-uid="Jitter2.Collision.NarrowPhase.Sweep``2(``0@,``1@,Jitter2.LinearMath.JQuaternion@,Jitter2.LinearMath.JQuaternion@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,System.Single@)">Sweep&lt;Ta, Tb&gt;(in Ta, in Tb, in JQuaternion, in JQuaternion, in JVector, in JVector, in JVector, in JVector, out JVector, out JVector, out JVector, out float)</h3>
+  <code>bool</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Calculates the time of impact and the collision points in world space for two shapes with linear velocities
 <code class="paramref">sweepA</code> and <code class="paramref">sweepB</code>.</p>
@@ -1029,13 +1098,18 @@ the ray origin is inside the shape.</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/NarrowPhase.Sweep.cs/#L285"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_Collision_NarrowPhase_Sweep_" data-uid="Jitter2.Collision.NarrowPhase.Sweep*" data-overload></a>
 
-  <h3 id="Jitter2_Collision_NarrowPhase_Sweep__2___0____1__Jitter2_LinearMath_JQuaternion__Jitter2_LinearMath_JQuaternion__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__System_Single__System_Single__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__System_Single__" data-uid="Jitter2.Collision.NarrowPhase.Sweep``2(``0@,``1@,Jitter2.LinearMath.JQuaternion@,Jitter2.LinearMath.JQuaternion@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,System.Single@,System.Single@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,System.Single@)">
-    <span dir="auto">Sweep&lt;Ta, Tb&gt;(in Ta, in Tb, in JQuaternion, in JQuaternion, in JVector, in JVector, in JVector, in JVector, in JVector, in JVector, in float, in float, out JVector, out JVector, out JVector, out float)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/NarrowPhase.Sweep.cs/#L51"><i class="bi bi-code-slash"></i></a>
-  </h3>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Collision_NarrowPhase_Sweep__2___0____1__Jitter2_LinearMath_JQuaternion__Jitter2_LinearMath_JQuaternion__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__System_Single__System_Single__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__System_Single__" data-uid="Jitter2.Collision.NarrowPhase.Sweep``2(``0@,``1@,Jitter2.LinearMath.JQuaternion@,Jitter2.LinearMath.JQuaternion@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,System.Single@,System.Single@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,System.Single@)">Sweep&lt;Ta, Tb&gt;(in Ta, in Tb, in JQuaternion, in JQuaternion, in JVector, in JVector, in JVector, in JVector, in JVector, in JVector, in float, in float, out JVector, out JVector, out JVector, out float)</h3>
+  <code>bool</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Calculates the time of impact for two translating and rotating convex shapes.</p>
 </div>
@@ -1124,13 +1198,18 @@ An unbounded search may fail to finish, especially when both shapes rotate witho
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/NarrowPhase.Sweep.cs/#L51"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_Collision_NarrowPhase_Sweep_" data-uid="Jitter2.Collision.NarrowPhase.Sweep*" data-overload></a>
 
-  <h3 id="Jitter2_Collision_NarrowPhase_Sweep__2___0____1__Jitter2_LinearMath_JQuaternion__Jitter2_LinearMath_JQuaternion__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__System_Single__System_Single__System_Single_Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__System_Single__" data-uid="Jitter2.Collision.NarrowPhase.Sweep``2(``0@,``1@,Jitter2.LinearMath.JQuaternion@,Jitter2.LinearMath.JQuaternion@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,System.Single@,System.Single@,System.Single,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,System.Single@)">
-    <span dir="auto">Sweep&lt;Ta, Tb&gt;(in Ta, in Tb, in JQuaternion, in JQuaternion, in JVector, in JVector, in JVector, in JVector, in JVector, in JVector, in float, in float, float, out JVector, out JVector, out JVector, out float)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/NarrowPhase.Sweep.cs/#L90"><i class="bi bi-code-slash"></i></a>
-  </h3>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Collision_NarrowPhase_Sweep__2___0____1__Jitter2_LinearMath_JQuaternion__Jitter2_LinearMath_JQuaternion__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__System_Single__System_Single__System_Single_Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__System_Single__" data-uid="Jitter2.Collision.NarrowPhase.Sweep``2(``0@,``1@,Jitter2.LinearMath.JQuaternion@,Jitter2.LinearMath.JQuaternion@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,System.Single@,System.Single@,System.Single,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,System.Single@)">Sweep&lt;Ta, Tb&gt;(in Ta, in Tb, in JQuaternion, in JQuaternion, in JVector, in JVector, in JVector, in JVector, in JVector, in JVector, in float, in float, float, out JVector, out JVector, out JVector, out float)</h3>
+  <code>NarrowPhase.SweepStatus</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Searches for the first impact of two translating and rotating convex shapes between zero and
 <code class="paramref">maximumTime</code> seconds, including both endpoints.</p>
@@ -1224,13 +1303,18 @@ A hit is reported within a distance tolerance of 0.0001. Iteration exhaustion is
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/NarrowPhase.Sweep.cs/#L90"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_Collision_NarrowPhase_Sweep_" data-uid="Jitter2.Collision.NarrowPhase.Sweep*" data-overload></a>
 
-  <h3 id="Jitter2_Collision_NarrowPhase_Sweep__2___0____1__Jitter2_LinearMath_JQuaternion__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__System_Single__" data-uid="Jitter2.Collision.NarrowPhase.Sweep``2(``0@,``1@,Jitter2.LinearMath.JQuaternion@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,System.Single@)">
-    <span dir="auto">Sweep&lt;Ta, Tb&gt;(in Ta, in Tb, in JQuaternion, in JVector, in JVector, out JVector, out JVector, out JVector, out float)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/NarrowPhase.Sweep.cs/#L340"><i class="bi bi-code-slash"></i></a>
-  </h3>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Collision_NarrowPhase_Sweep__2___0____1__Jitter2_LinearMath_JQuaternion__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__System_Single__" data-uid="Jitter2.Collision.NarrowPhase.Sweep``2(``0@,``1@,Jitter2.LinearMath.JQuaternion@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,System.Single@)">Sweep&lt;Ta, Tb&gt;(in Ta, in Tb, in JQuaternion, in JVector, in JVector, out JVector, out JVector, out JVector, out float)</h3>
+  <code>bool</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Performs a sweep test where shape A is fixed at the origin with identity orientation and zero velocity.</p>
 </div>
@@ -1294,6 +1378,10 @@ A hit is reported within a distance tolerance of 0.0001. Iteration exhaustion is
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/NarrowPhase.Sweep.cs/#L340"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
+
 
 
 </article>
@@ -1315,7 +1403,7 @@ A hit is reported within a distance tolerance of 0.0001. Iteration exhaustion is
     <footer class="border-top text-secondary">
       <div class="container-xxl">
         <div class="flex-fill">
-          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+          <nav aria-label="Project links"><a href="https://github.com/notgiven688/jitterphysics2">GitHub</a><a href="https://www.nuget.org/packages/Jitter2">NuGet</a><a href="https://github.com/notgiven688/breakwater">Breakwater demo</a><a href="https://github.com/notgiven688/jitterphysics2/blob/main/LICENSE">MIT License</a></nav>
         </div>
       </div>
     </footer>

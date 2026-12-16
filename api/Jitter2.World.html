@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
+    <meta http-equiv="Content-Security-Policy" content="font-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src 'self'">
     <meta charset="utf-8">
       <title>Class World | Jitter2 </title>
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -168,12 +169,14 @@ and wait for each other, even when they belong to different worlds.</p>
 </h2>
 
 
-  <a id="Jitter2_World__ctor_" data-uid="Jitter2.World.#ctor*" data-overload></a>
+  <a id="Jitter2_World__ctor_" data-uid="Jitter2.World.#ctor*"></a>
 
-  <h3 id="Jitter2_World__ctor" data-uid="Jitter2.World.#ctor">
-    <span dir="auto">World()</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L453"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_World__ctor" data-uid="Jitter2.World.#ctor">World()</h3>
+  
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Creates an instance of the World class.</p>
 </div>
@@ -194,17 +197,23 @@ and wait for each other, even when they belong to different worlds.</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L453"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
+
 
   <h2 class="section" id="properties">Properties
 </h2>
 
 
-  <a id="Jitter2_World_AllowDeactivation_" data-uid="Jitter2.World.AllowDeactivation*" data-overload></a>
+  <a id="Jitter2_World_AllowDeactivation_" data-uid="Jitter2.World.AllowDeactivation*"></a>
 
-  <h3 id="Jitter2_World_AllowDeactivation" data-uid="Jitter2.World.AllowDeactivation">
-    <span dir="auto">AllowDeactivation</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L340"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_World_AllowDeactivation" data-uid="Jitter2.World.AllowDeactivation">AllowDeactivation</h3>
+  <code>bool</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Whether dynamic and kinematic bodies can go to sleep when they stop moving. Default is true.
 Static bodies still become inactive when this is false.
@@ -232,13 +241,19 @@ Setting this to false does not wake bodies that are already asleep.</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L340"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_World_BroadPhaseFilter_" data-uid="Jitter2.World.BroadPhaseFilter*" data-overload></a>
 
-  <h3 id="Jitter2_World_BroadPhaseFilter" data-uid="Jitter2.World.BroadPhaseFilter">
-    <span dir="auto">BroadPhaseFilter</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.Detect.cs/#L80"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_World_BroadPhaseFilter_" data-uid="Jitter2.World.BroadPhaseFilter*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_World_BroadPhaseFilter" data-uid="Jitter2.World.BroadPhaseFilter">BroadPhaseFilter</h3>
+  <code>IBroadPhaseFilter</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>A filter that can reject shape pairs before testing them for collisions. Default is null.</p>
 </div>
@@ -268,13 +283,19 @@ calls can run concurrently, so the filter must be thread-safe.</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.Detect.cs/#L80"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_World_CcdIterations_" data-uid="Jitter2.World.CcdIterations*" data-overload></a>
 
-  <h3 id="Jitter2_World_CcdIterations" data-uid="Jitter2.World.CcdIterations">
-    <span dir="auto">CcdIterations</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.Ccd.cs/#L61"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_World_CcdIterations_" data-uid="Jitter2.World.CcdIterations*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_World_CcdIterations" data-uid="Jitter2.World.CcdIterations">CcdIterations</h3>
+  <code>int</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Number of continuous collision detection (CCD) passes per step. Default is 4.</p>
 </div>
@@ -311,13 +332,19 @@ cost. No finite number guarantees that every collision is found. Applies to bodi
   </dl>
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.Ccd.cs/#L61"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_World_CcdRelaxationFactor_" data-uid="Jitter2.World.CcdRelaxationFactor*" data-overload></a>
 
-  <h3 id="Jitter2_World_CcdRelaxationFactor" data-uid="Jitter2.World.CcdRelaxationFactor">
-    <span dir="auto">CcdRelaxationFactor</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.Detect.cs/#L107"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_World_CcdRelaxationFactor_" data-uid="Jitter2.World.CcdRelaxationFactor*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_World_CcdRelaxationFactor" data-uid="Jitter2.World.CcdRelaxationFactor">CcdRelaxationFactor</h3>
+  <code>float</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Fraction of the predicted gap that CCD contacts allow to close during one step. Default is 0.9.</p>
 </div>
@@ -347,13 +374,19 @@ public float CcdRelaxationFactor { get; set; }</code></pre>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.Detect.cs/#L107"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_World_CcdVelocityThreshold_" data-uid="Jitter2.World.CcdVelocityThreshold*" data-overload></a>
 
-  <h3 id="Jitter2_World_CcdVelocityThreshold" data-uid="Jitter2.World.CcdVelocityThreshold">
-    <span dir="auto">CcdVelocityThreshold</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.Detect.cs/#L122"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_World_CcdVelocityThreshold_" data-uid="Jitter2.World.CcdVelocityThreshold*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_World_CcdVelocityThreshold" data-uid="Jitter2.World.CcdVelocityThreshold">CcdVelocityThreshold</h3>
+  <code>float</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Minimum relative surface speed for continuous collision detection, in world units per second.
 Nearly stationary pairs below this threshold are skipped. Default is 0.1.</p>
@@ -384,13 +417,19 @@ slow-moving pairs.</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.Detect.cs/#L122"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_World_ContactSettings_" data-uid="Jitter2.World.ContactSettings*" data-overload></a>
 
-  <h3 id="Jitter2_World_ContactSettings" data-uid="Jitter2.World.ContactSettings">
-    <span dir="auto">ContactSettings</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L353"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_World_ContactSettings_" data-uid="Jitter2.World.ContactSettings*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_World_ContactSettings" data-uid="Jitter2.World.ContactSettings">ContactSettings</h3>
+  <code>ContactSettings</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Solver settings shared by all contacts of this world, such as the penetration correction and the
 restitution threshold. Modify the fields in place; every contact reads them when it is prepared.</p>
@@ -427,13 +466,19 @@ restitution threshold. Modify the fields in place; every contact reads them when
   </dl>
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L353"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_World_DebugTimings_" data-uid="Jitter2.World.DebugTimings*" data-overload></a>
 
-  <h3 id="Jitter2_World_DebugTimings" data-uid="Jitter2.World.DebugTimings">
-    <span dir="auto">DebugTimings</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.Step.cs/#L97"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_World_DebugTimings_" data-uid="Jitter2.World.DebugTimings*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_World_DebugTimings" data-uid="Jitter2.World.DebugTimings">DebugTimings</h3>
+  <code>ReadOnlySpan&lt;double&gt;</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Contains timings for the stages of the last call to <a class="xref" href="Jitter2.World.html#Jitter2_World_Step_System_Single_System_Boolean_">Step(float, bool)</a>.
 Values are in milliseconds. Index using <code>(int)Timings.XYZ</code>.</p>
@@ -460,13 +505,19 @@ Values are in milliseconds. Index using <code>(int)Timings.XYZ</code>.</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.Step.cs/#L97"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_World_DynamicTree_" data-uid="Jitter2.World.DynamicTree*" data-overload></a>
 
-  <h3 id="Jitter2_World_DynamicTree" data-uid="Jitter2.World.DynamicTree">
-    <span dir="auto">DynamicTree</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L328"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_World_DynamicTree_" data-uid="Jitter2.World.DynamicTree*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_World_DynamicTree" data-uid="Jitter2.World.DynamicTree">DynamicTree</h3>
+  <code>DynamicTree</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>The broad phase of this world. It holds a proxy for every shape attached to a body, and can also
 hold proxies added by the application. Update a shape's proxy after changing its geometry.</p>
@@ -493,13 +544,19 @@ hold proxies added by the application. Update a shape's proxy after changing its
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L328"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_World_EnableAuxiliaryContactPoints_" data-uid="Jitter2.World.EnableAuxiliaryContactPoints*" data-overload></a>
 
-  <h3 id="Jitter2_World_EnableAuxiliaryContactPoints" data-uid="Jitter2.World.EnableAuxiliaryContactPoints">
-    <span dir="auto">EnableAuxiliaryContactPoints</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.Detect.cs/#L92"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_World_EnableAuxiliaryContactPoints_" data-uid="Jitter2.World.EnableAuxiliaryContactPoints*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_World_EnableAuxiliaryContactPoints" data-uid="Jitter2.World.EnableAuxiliaryContactPoints">EnableAuxiliaryContactPoints</h3>
+  <code>bool</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Builds a full contact manifold for each touching pair instead of registering only the single
 deepest point. Default is true.</p>
@@ -532,13 +589,19 @@ sphere, capsule or cylinder rolling on that point alone slows down. See <a class
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.Detect.cs/#L92"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_World_Gravity_" data-uid="Jitter2.World.Gravity*" data-overload></a>
 
-  <h3 id="Jitter2_World_Gravity" data-uid="Jitter2.World.Gravity">
-    <span dir="auto">Gravity</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L427"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_World_Gravity_" data-uid="Jitter2.World.Gravity*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_World_Gravity" data-uid="Jitter2.World.Gravity">Gravity</h3>
+  <code>JVector</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Default gravity, see also <a class="xref" href="Jitter2.Dynamics.RigidBody.html#Jitter2_Dynamics_RigidBody_AffectedByGravity">AffectedByGravity</a>.
 Default value: (0, -9.81, 0).</p>
@@ -565,13 +628,19 @@ Default value: (0, -9.81, 0).</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L427"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_World_IsDisposed_" data-uid="Jitter2.World.IsDisposed*" data-overload></a>
 
-  <h3 id="Jitter2_World_IsDisposed" data-uid="Jitter2.World.IsDisposed">
-    <span dir="auto">IsDisposed</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L987"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_World_IsDisposed_" data-uid="Jitter2.World.IsDisposed*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_World_IsDisposed" data-uid="Jitter2.World.IsDisposed">IsDisposed</h3>
+  <code>bool</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Gets a value indicating whether this world has been disposed.</p>
 </div>
@@ -597,13 +666,19 @@ Default value: (0, -9.81, 0).</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L987"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_World_Islands_" data-uid="Jitter2.World.Islands*" data-overload></a>
 
-  <h3 id="Jitter2_World_Islands" data-uid="Jitter2.World.Islands">
-    <span dir="auto">Islands</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L317"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_World_Islands_" data-uid="Jitter2.World.Islands*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_World_Islands" data-uid="Jitter2.World.Islands">Islands</h3>
+  <code>ReadOnlyPartitionedSet&lt;Island&gt;</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>All collision islands in this world.</p>
 </div>
@@ -629,13 +704,19 @@ Default value: (0, -9.81, 0).</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L317"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_World_NarrowPhaseFilter_" data-uid="Jitter2.World.NarrowPhaseFilter*" data-overload></a>
 
-  <h3 id="Jitter2_World_NarrowPhaseFilter" data-uid="Jitter2.World.NarrowPhaseFilter">
-    <span dir="auto">NarrowPhaseFilter</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.Detect.cs/#L71"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_World_NarrowPhaseFilter_" data-uid="Jitter2.World.NarrowPhaseFilter*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_World_NarrowPhaseFilter" data-uid="Jitter2.World.NarrowPhaseFilter">NarrowPhaseFilter</h3>
+  <code>INarrowPhaseFilter</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>A filter that can reject collisions or adjust contact points and normals.
 Defaults to <a class="xref" href="Jitter2.Collision.TriangleEdgeCollisionFilter.html">TriangleEdgeCollisionFilter</a>.</p>
@@ -666,13 +747,19 @@ concurrently, so the filter must be thread-safe.</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.Detect.cs/#L71"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_World_NullBody_" data-uid="Jitter2.World.NullBody*" data-overload></a>
 
-  <h3 id="Jitter2_World_NullBody" data-uid="Jitter2.World.NullBody">
-    <span dir="auto">NullBody</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L333"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_World_NullBody_" data-uid="Jitter2.World.NullBody*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_World_NullBody" data-uid="Jitter2.World.NullBody">NullBody</h3>
+  <code>RigidBody</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>A static body to use as one endpoint when attaching a constraint to the world.</p>
 </div>
@@ -698,13 +785,19 @@ concurrently, so the filter must be thread-safe.</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L333"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_World_PersistentContactManifold_" data-uid="Jitter2.World.PersistentContactManifold*" data-overload></a>
 
-  <h3 id="Jitter2_World_PersistentContactManifold" data-uid="Jitter2.World.PersistentContactManifold">
-    <span dir="auto">PersistentContactManifold</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.Detect.cs/#L99"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_World_PersistentContactManifold_" data-uid="Jitter2.World.PersistentContactManifold*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_World_PersistentContactManifold" data-uid="Jitter2.World.PersistentContactManifold">PersistentContactManifold</h3>
+  <code>bool</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Reuses contact points and impulses from previous steps to improve resting stability.
 Default is true. When false, contacts are discarded at the end of each step,
@@ -732,13 +825,19 @@ which can require more solver iterations to achieve the same stability.</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.Detect.cs/#L99"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_World_RawData_" data-uid="Jitter2.World.RawData*" data-overload></a>
 
-  <h3 id="Jitter2_World_RawData" data-uid="Jitter2.World.RawData">
-    <span dir="auto">RawData</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L246"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_World_RawData_" data-uid="Jitter2.World.RawData*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_World_RawData" data-uid="Jitter2.World.RawData">RawData</h3>
+  <code>World.SpanData</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Provides direct access to the world's unmanaged simulation data. Prefer the properties on
 <a class="xref" href="Jitter2.Dynamics.RigidBody.html">RigidBody</a>, <a class="xref" href="Jitter2.Dynamics.Constraints.Constraint.html">Constraint</a>, and <a class="xref" href="Jitter2.Dynamics.Arbiter.html">Arbiter</a> for normal use.</p>
@@ -775,13 +874,19 @@ See <a class="xref" href="Jitter2.World.SpanData.html">World.SpanData</a> for li
   </dl>
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L246"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_World_RigidBodies_" data-uid="Jitter2.World.RigidBodies*" data-overload></a>
 
-  <h3 id="Jitter2_World_RigidBodies" data-uid="Jitter2.World.RigidBodies">
-    <span dir="auto">RigidBodies</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L322"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_World_RigidBodies_" data-uid="Jitter2.World.RigidBodies*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_World_RigidBodies" data-uid="Jitter2.World.RigidBodies">RigidBodies</h3>
+  <code>ReadOnlyPartitionedSet&lt;RigidBody&gt;</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>All rigid bodies in this world.</p>
 </div>
@@ -807,13 +912,19 @@ See <a class="xref" href="Jitter2.World.SpanData.html">World.SpanData</a> for li
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L322"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_World_SolveMode_" data-uid="Jitter2.World.SolveMode*" data-overload></a>
 
-  <h3 id="Jitter2_World_SolveMode" data-uid="Jitter2.World.SolveMode">
-    <span dir="auto">SolveMode</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/SolveMode.cs/#L51"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_World_SolveMode_" data-uid="Jitter2.World.SolveMode*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_World_SolveMode" data-uid="Jitter2.World.SolveMode">SolveMode</h3>
+  <code>SolveMode</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Gets or sets how the solver groups the contacts that it solves at the same time. The
 default is <a class="xref" href="Jitter2.SolveMode.html#Jitter2_SolveMode_Regular">Regular</a>. The mode may be changed between steps.</p>
@@ -847,13 +958,19 @@ value is assigned.</p>
   </dl>
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/SolveMode.cs/#L51"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_World_SolverIterations_" data-uid="Jitter2.World.SolverIterations*" data-overload></a>
 
-  <h3 id="Jitter2_World_SolverIterations" data-uid="Jitter2.World.SolverIterations">
-    <span dir="auto">SolverIterations</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L376"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_World_SolverIterations_" data-uid="Jitter2.World.SolverIterations*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_World_SolverIterations" data-uid="Jitter2.World.SolverIterations">SolverIterations</h3>
+  <code>(int solver, int relaxation)</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Gets or sets the number of iterations per substep for the constraint solver and velocity relaxation.</p>
 </div>
@@ -891,13 +1008,19 @@ Default value: (solver: 6, relaxation: 4).</p>
   </dl>
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L376"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_World_SubstepCount_" data-uid="Jitter2.World.SubstepCount*" data-overload></a>
 
-  <h3 id="Jitter2_World_SubstepCount" data-uid="Jitter2.World.SubstepCount">
-    <span dir="auto">SubstepCount</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L408"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_World_SubstepCount_" data-uid="Jitter2.World.SubstepCount*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_World_SubstepCount" data-uid="Jitter2.World.SubstepCount">SubstepCount</h3>
+  <code>int</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>The number of substeps for each call to <a class="xref" href="Jitter2.World.html#Jitter2_World_Step_System_Single_System_Boolean_">Step(float, bool)</a>.
 Sub-stepping is deactivated when set to one.
@@ -931,13 +1054,19 @@ Default value: 1.</p>
   </dl>
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L408"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_World_ThreadModel_" data-uid="Jitter2.World.ThreadModel*" data-overload></a>
 
-  <h3 id="Jitter2_World_ThreadModel" data-uid="Jitter2.World.ThreadModel">
-    <span dir="auto">ThreadModel</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L297"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_World_ThreadModel_" data-uid="Jitter2.World.ThreadModel*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_World_ThreadModel" data-uid="Jitter2.World.ThreadModel">ThreadModel</h3>
+  <code>World.ThreadModelType</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Gets or sets the threading model used between calls to <a class="xref" href="Jitter2.World.html#Jitter2_World_Step_System_Single_System_Boolean_">Step(float, bool)</a>.</p>
 </div>
@@ -970,17 +1099,23 @@ value is assigned.</p>
   </dl>
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L297"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
+
 
   <h2 class="section" id="methods">Methods
 </h2>
 
 
-  <a id="Jitter2_World_Clear_" data-uid="Jitter2.World.Clear*" data-overload></a>
+  <a id="Jitter2_World_Clear_" data-uid="Jitter2.World.Clear*"></a>
 
-  <h3 id="Jitter2_World_Clear" data-uid="Jitter2.World.Clear">
-    <span dir="auto">Clear()</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L493"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_World_Clear" data-uid="Jitter2.World.Clear">Clear()</h3>
+  <code>void</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Removes all entities from the simulation world. Also clears all proxies from the dynamic tree,
 including any user-added proxies not owned by the world.</p>
@@ -1002,13 +1137,19 @@ including any user-added proxies not owned by the world.</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L493"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_World_CreateConstraint_" data-uid="Jitter2.World.CreateConstraint*" data-overload></a>
 
-  <h3 id="Jitter2_World_CreateConstraint__1_Jitter2_Dynamics_RigidBody_Jitter2_Dynamics_RigidBody_" data-uid="Jitter2.World.CreateConstraint``1(Jitter2.Dynamics.RigidBody,Jitter2.Dynamics.RigidBody)">
-    <span dir="auto">CreateConstraint&lt;T&gt;(RigidBody, RigidBody)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L879"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_World_CreateConstraint_" data-uid="Jitter2.World.CreateConstraint*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_World_CreateConstraint__1_Jitter2_Dynamics_RigidBody_Jitter2_Dynamics_RigidBody_" data-uid="Jitter2.World.CreateConstraint``1(Jitter2.Dynamics.RigidBody,Jitter2.Dynamics.RigidBody)">CreateConstraint&lt;T&gt;(RigidBody, RigidBody)</h3>
+  <code>T</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Constructs a constraint of the specified type. After creation, initialize the constraint
 by calling its <code>Initialize</code> method.</p>
@@ -1072,13 +1213,19 @@ by calling its <code>Initialize</code> method.</p>
   </dl>
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L879"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_World_CreateRigidBody_" data-uid="Jitter2.World.CreateRigidBody*" data-overload></a>
 
-  <h3 id="Jitter2_World_CreateRigidBody" data-uid="Jitter2.World.CreateRigidBody">
-    <span dir="auto">CreateRigidBody()</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L967"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_World_CreateRigidBody_" data-uid="Jitter2.World.CreateRigidBody*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_World_CreateRigidBody" data-uid="Jitter2.World.CreateRigidBody">CreateRigidBody()</h3>
+  <code>RigidBody</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Creates and adds a new rigid body to the simulation world.</p>
 </div>
@@ -1111,13 +1258,19 @@ by calling its <code>Initialize</code> method.</p>
   </dl>
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L967"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_World_DefaultDynamicTreeFilter_" data-uid="Jitter2.World.DefaultDynamicTreeFilter*" data-overload></a>
 
-  <h3 id="Jitter2_World_DefaultDynamicTreeFilter_Jitter2_Collision_IDynamicTreeProxy_Jitter2_Collision_IDynamicTreeProxy_" data-uid="Jitter2.World.DefaultDynamicTreeFilter(Jitter2.Collision.IDynamicTreeProxy,Jitter2.Collision.IDynamicTreeProxy)">
-    <span dir="auto">DefaultDynamicTreeFilter(IDynamicTreeProxy, IDynamicTreeProxy)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L479"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_World_DefaultDynamicTreeFilter_" data-uid="Jitter2.World.DefaultDynamicTreeFilter*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_World_DefaultDynamicTreeFilter_Jitter2_Collision_IDynamicTreeProxy_Jitter2_Collision_IDynamicTreeProxy_" data-uid="Jitter2.World.DefaultDynamicTreeFilter(Jitter2.Collision.IDynamicTreeProxy,Jitter2.Collision.IDynamicTreeProxy)">DefaultDynamicTreeFilter(IDynamicTreeProxy, IDynamicTreeProxy)</h3>
+  <code>bool</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Default filter function for the DynamicTree. Rejects two <a class="xref" href="Jitter2.Collision.Shapes.RigidBodyShape.html">RigidBodyShape</a> proxies
 attached to the same body; accepts other proxy pairs.</p>
@@ -1151,13 +1304,19 @@ attached to the same body; accepts other proxy pairs.</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L479"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_World_Dispose_" data-uid="Jitter2.World.Dispose*" data-overload></a>
 
-  <h3 id="Jitter2_World_Dispose" data-uid="Jitter2.World.Dispose">
-    <span dir="auto">Dispose()</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L1001"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_World_Dispose_" data-uid="Jitter2.World.Dispose*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_World_Dispose" data-uid="Jitter2.World.Dispose">Dispose()</h3>
+  <code>void</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Releases all unmanaged memory buffers used by this simulation world.</p>
 </div>
@@ -1182,13 +1341,19 @@ become invalid. Calling <a class="xref" href="Jitter2.World.html#Jitter2_World_D
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L1001"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_World_ForceSleepIsland_" data-uid="Jitter2.World.ForceSleepIsland*" data-overload></a>
 
-  <h3 id="Jitter2_World_ForceSleepIsland_Jitter2_Collision_Island_" data-uid="Jitter2.World.ForceSleepIsland(Jitter2.Collision.Island)">
-    <span dir="auto">ForceSleepIsland(Island)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L841"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_World_ForceSleepIsland_" data-uid="Jitter2.World.ForceSleepIsland*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_World_ForceSleepIsland_Jitter2_Collision_Island_" data-uid="Jitter2.World.ForceSleepIsland(Jitter2.Collision.Island)">ForceSleepIsland(Island)</h3>
+  <code>void</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Immediately puts a group of connected bodies to sleep.</p>
 </div>
@@ -1228,13 +1393,19 @@ forces and torques on the island's dynamic and kinematic bodies.</p>
   </dl>
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L841"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_World_GetArbiter_" data-uid="Jitter2.World.GetArbiter*" data-overload></a>
 
-  <h3 id="Jitter2_World_GetArbiter_System_UInt64_System_UInt64_Jitter2_Dynamics_Arbiter__" data-uid="Jitter2.World.GetArbiter(System.UInt64,System.UInt64,Jitter2.Dynamics.Arbiter@)">
-    <span dir="auto">GetArbiter(ulong, ulong, out Arbiter)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.Detect.cs/#L337"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_World_GetArbiter_" data-uid="Jitter2.World.GetArbiter*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_World_GetArbiter_System_UInt64_System_UInt64_Jitter2_Dynamics_Arbiter__" data-uid="Jitter2.World.GetArbiter(System.UInt64,System.UInt64,Jitter2.Dynamics.Arbiter@)">GetArbiter(ulong, ulong, out Arbiter)</h3>
+  <code>bool</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Gets an existing <a class="xref" href="Jitter2.Dynamics.Arbiter.html">Arbiter</a> instance for the given pair of IDs.</p>
 </div>
@@ -1282,13 +1453,19 @@ stepping or modifying the world, including removing arbiters, bodies, or shapes.
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.Detect.cs/#L337"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_World_GetOrCreateArbiter_" data-uid="Jitter2.World.GetOrCreateArbiter*" data-overload></a>
 
-  <h3 id="Jitter2_World_GetOrCreateArbiter_System_UInt64_System_UInt64_Jitter2_Dynamics_RigidBody_Jitter2_Dynamics_RigidBody_Jitter2_Dynamics_Arbiter__" data-uid="Jitter2.World.GetOrCreateArbiter(System.UInt64,System.UInt64,Jitter2.Dynamics.RigidBody,Jitter2.Dynamics.RigidBody,Jitter2.Dynamics.Arbiter@)">
-    <span dir="auto">GetOrCreateArbiter(ulong, ulong, RigidBody, RigidBody, out Arbiter)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.Detect.cs/#L368"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_World_GetOrCreateArbiter_" data-uid="Jitter2.World.GetOrCreateArbiter*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_World_GetOrCreateArbiter_System_UInt64_System_UInt64_Jitter2_Dynamics_RigidBody_Jitter2_Dynamics_RigidBody_Jitter2_Dynamics_Arbiter__" data-uid="Jitter2.World.GetOrCreateArbiter(System.UInt64,System.UInt64,Jitter2.Dynamics.RigidBody,Jitter2.Dynamics.RigidBody,Jitter2.Dynamics.Arbiter@)">GetOrCreateArbiter(ulong, ulong, RigidBody, RigidBody, out Arbiter)</h3>
+  <code>void</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Gets an existing <a class="xref" href="Jitter2.Dynamics.Arbiter.html">Arbiter</a> instance for the given pair of IDs,
 or creates a new one if none exists.</p>
@@ -1338,13 +1515,19 @@ or changing simulation objects. Do not overlap them with <a class="xref" href="J
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.Detect.cs/#L368"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_World_RegisterContact_" data-uid="Jitter2.World.RegisterContact*" data-overload></a>
 
-  <h3 id="Jitter2_World_RegisterContact_Jitter2_Dynamics_Arbiter_Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_Dynamics_ContactData_SolveMode_" data-uid="Jitter2.World.RegisterContact(Jitter2.Dynamics.Arbiter,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.Dynamics.ContactData.SolveMode)">
-    <span dir="auto">RegisterContact(Arbiter, in JVector, in JVector, in JVector, SolveMode)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.Detect.cs/#L213"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_World_RegisterContact_" data-uid="Jitter2.World.RegisterContact*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_World_RegisterContact_Jitter2_Dynamics_Arbiter_Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_Dynamics_ContactData_SolveMode_" data-uid="Jitter2.World.RegisterContact(Jitter2.Dynamics.Arbiter,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.Dynamics.ContactData.SolveMode)">RegisterContact(Arbiter, in JVector, in JVector, in JVector, SolveMode)</h3>
+  <code>void</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Registers a single contact point into an existing <a class="xref" href="Jitter2.Dynamics.Arbiter.html">Arbiter</a>.</p>
 </div>
@@ -1395,13 +1578,18 @@ Do not pass an arbiter after it has been removed from the world; removed arbiter
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.Detect.cs/#L213"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_World_RegisterContact_" data-uid="Jitter2.World.RegisterContact*" data-overload></a>
 
-  <h3 id="Jitter2_World_RegisterContact_System_UInt64_System_UInt64_Jitter2_Dynamics_RigidBody_Jitter2_Dynamics_RigidBody_Jitter2_LinearMath_JVector__Jitter2_Collision_CollisionManifold__Jitter2_Dynamics_ContactData_SolveMode_" data-uid="Jitter2.World.RegisterContact(System.UInt64,System.UInt64,Jitter2.Dynamics.RigidBody,Jitter2.Dynamics.RigidBody,Jitter2.LinearMath.JVector@,Jitter2.Collision.CollisionManifold@,Jitter2.Dynamics.ContactData.SolveMode)">
-    <span dir="auto">RegisterContact(ulong, ulong, RigidBody, RigidBody, in JVector, ref CollisionManifold, SolveMode)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.Detect.cs/#L256"><i class="bi bi-code-slash"></i></a>
-  </h3>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_World_RegisterContact_System_UInt64_System_UInt64_Jitter2_Dynamics_RigidBody_Jitter2_Dynamics_RigidBody_Jitter2_LinearMath_JVector__Jitter2_Collision_CollisionManifold__Jitter2_Dynamics_ContactData_SolveMode_" data-uid="Jitter2.World.RegisterContact(System.UInt64,System.UInt64,Jitter2.Dynamics.RigidBody,Jitter2.Dynamics.RigidBody,Jitter2.LinearMath.JVector@,Jitter2.Collision.CollisionManifold@,Jitter2.Dynamics.ContactData.SolveMode)">RegisterContact(ulong, ulong, RigidBody, RigidBody, in JVector, ref CollisionManifold, SolveMode)</h3>
+  <code>void</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Registers one or more contact points between two rigid bodies using a <a class="xref" href="Jitter2.Collision.CollisionManifold.html">CollisionManifold</a>,
 creating an <a class="xref" href="Jitter2.Dynamics.Arbiter.html">Arbiter</a> if one does not already exist.</p>
@@ -1456,13 +1644,18 @@ or changing simulation objects. Do not overlap them with <a class="xref" href="J
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.Detect.cs/#L256"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_World_RegisterContact_" data-uid="Jitter2.World.RegisterContact*" data-overload></a>
 
-  <h3 id="Jitter2_World_RegisterContact_System_UInt64_System_UInt64_Jitter2_Dynamics_RigidBody_Jitter2_Dynamics_RigidBody_Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_Dynamics_ContactData_SolveMode_" data-uid="Jitter2.World.RegisterContact(System.UInt64,System.UInt64,Jitter2.Dynamics.RigidBody,Jitter2.Dynamics.RigidBody,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.Dynamics.ContactData.SolveMode)">
-    <span dir="auto">RegisterContact(ulong, ulong, RigidBody, RigidBody, in JVector, in JVector, in JVector, SolveMode)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.Detect.cs/#L312"><i class="bi bi-code-slash"></i></a>
-  </h3>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_World_RegisterContact_System_UInt64_System_UInt64_Jitter2_Dynamics_RigidBody_Jitter2_Dynamics_RigidBody_Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_Dynamics_ContactData_SolveMode_" data-uid="Jitter2.World.RegisterContact(System.UInt64,System.UInt64,Jitter2.Dynamics.RigidBody,Jitter2.Dynamics.RigidBody,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@,Jitter2.Dynamics.ContactData.SolveMode)">RegisterContact(ulong, ulong, RigidBody, RigidBody, in JVector, in JVector, in JVector, SolveMode)</h3>
+  <code>void</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Registers a contact point between two rigid bodies, creating an <a class="xref" href="Jitter2.Dynamics.Arbiter.html">Arbiter</a> if one does not already exist.</p>
 </div>
@@ -1519,13 +1712,19 @@ or changing simulation objects. Do not overlap them with <a class="xref" href="J
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.Detect.cs/#L312"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_World_Remove_" data-uid="Jitter2.World.Remove*" data-overload></a>
 
-  <h3 id="Jitter2_World_Remove_Jitter2_Dynamics_Arbiter_" data-uid="Jitter2.World.Remove(Jitter2.Dynamics.Arbiter)">
-    <span dir="auto">Remove(Arbiter)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L676"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_World_Remove_" data-uid="Jitter2.World.Remove*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_World_Remove_Jitter2_Dynamics_Arbiter_" data-uid="Jitter2.World.Remove(Jitter2.Dynamics.Arbiter)">Remove(Arbiter)</h3>
+  <code>void</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Removes a particular arbiter from the world.</p>
 </div>
@@ -1564,13 +1763,18 @@ or changing simulation objects. Do not overlap them with <a class="xref" href="J
   </dl>
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L676"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_World_Remove_" data-uid="Jitter2.World.Remove*" data-overload></a>
 
-  <h3 id="Jitter2_World_Remove_Jitter2_Dynamics_Constraints_Constraint_" data-uid="Jitter2.World.Remove(Jitter2.Dynamics.Constraints.Constraint)">
-    <span dir="auto">Remove(Constraint)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L637"><i class="bi bi-code-slash"></i></a>
-  </h3>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_World_Remove_Jitter2_Dynamics_Constraints_Constraint_" data-uid="Jitter2.World.Remove(Jitter2.Dynamics.Constraints.Constraint)">Remove(Constraint)</h3>
+  <code>void</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Removes a specific constraint from the world. For temporary deactivation of constraints, consider using the
 <a class="xref" href="Jitter2.Dynamics.Constraints.Constraint.html#Jitter2_Dynamics_Constraints_Constraint_IsEnabled">IsEnabled</a> property.</p>
@@ -1613,13 +1817,18 @@ or changing simulation objects. Do not overlap them with <a class="xref" href="J
   </dl>
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L637"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_World_Remove_" data-uid="Jitter2.World.Remove*" data-overload></a>
 
-  <h3 id="Jitter2_World_Remove_Jitter2_Dynamics_RigidBody_" data-uid="Jitter2.World.Remove(Jitter2.Dynamics.RigidBody)">
-    <span dir="auto">Remove(RigidBody)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L572"><i class="bi bi-code-slash"></i></a>
-  </h3>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_World_Remove_Jitter2_Dynamics_RigidBody_" data-uid="Jitter2.World.Remove(Jitter2.Dynamics.RigidBody)">Remove(RigidBody)</h3>
+  <code>void</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Removes the specified body from the world. This operation also automatically discards any associated contacts
 and constraints.</p>
@@ -1662,13 +1871,19 @@ and constraints.</p>
   </dl>
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L572"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_World_RequestId_" data-uid="Jitter2.World.RequestId*" data-overload></a>
 
-  <h3 id="Jitter2_World_RequestId" data-uid="Jitter2.World.RequestId">
-    <span dir="auto">RequestId()</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L272"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_World_RequestId_" data-uid="Jitter2.World.RequestId*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_World_RequestId" data-uid="Jitter2.World.RequestId">RequestId()</h3>
+  <code>ulong</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Generates a unique ID.</p>
 </div>
@@ -1695,13 +1910,18 @@ and constraints.</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L272"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_World_RequestId_" data-uid="Jitter2.World.RequestId*" data-overload></a>
 
-  <h3 id="Jitter2_World_RequestId_System_Int32_" data-uid="Jitter2.World.RequestId(System.Int32)">
-    <span dir="auto">RequestId(int)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L284"><i class="bi bi-code-slash"></i></a>
-  </h3>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_World_RequestId_System_Int32_" data-uid="Jitter2.World.RequestId(System.Int32)">RequestId(int)</h3>
+  <code>(ulong min, ulong max)</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Generates a range of unique IDs.</p>
 </div>
@@ -1741,13 +1961,19 @@ bound is exclusive.</p>
   </dl>
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L284"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_World_Stabilize_" data-uid="Jitter2.World.Stabilize*" data-overload></a>
 
-  <h3 id="Jitter2_World_Stabilize_System_Single_System_Int32_System_Int32_System_Boolean_" data-uid="Jitter2.World.Stabilize(System.Single,System.Int32,System.Int32,System.Boolean)">
-    <span dir="auto">Stabilize(float, int, int, bool)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.Step.cs/#L266"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_World_Stabilize_" data-uid="Jitter2.World.Stabilize*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_World_Stabilize_System_Single_System_Int32_System_Int32_System_Boolean_" data-uid="Jitter2.World.Stabilize(System.Single,System.Int32,System.Int32,System.Boolean)">Stabilize(float, int, int, bool)</h3>
+  <code>void</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Adjusts velocities to satisfy existing contacts and constraints without moving the bodies.</p>
 </div>
@@ -1796,13 +2022,19 @@ is less than 1, or <code class="paramref">relaxationIterations</code> is negativ
   </dl>
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.Step.cs/#L266"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_World_Step_" data-uid="Jitter2.World.Step*" data-overload></a>
 
-  <h3 id="Jitter2_World_Step_System_Single_System_Boolean_" data-uid="Jitter2.World.Step(System.Single,System.Boolean)">
-    <span dir="auto">Step(float, bool)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.Step.cs/#L113"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_World_Step_" data-uid="Jitter2.World.Step*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_World_Step_System_Single_System_Boolean_" data-uid="Jitter2.World.Step(System.Single,System.Boolean)">Step(float, bool)</h3>
+  <code>void</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Performs a single simulation step.</p>
 </div>
@@ -1846,13 +2078,19 @@ on worker threads when <code class="paramref">multiThread</code> is true.</p>
   </dl>
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.Step.cs/#L113"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_World_Trim_" data-uid="Jitter2.World.Trim*" data-overload></a>
 
-  <h3 id="Jitter2_World_Trim" data-uid="Jitter2.World.Trim">
-    <span dir="auto">Trim()</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L523"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_World_Trim_" data-uid="Jitter2.World.Trim*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_World_Trim" data-uid="Jitter2.World.Trim">Trim()</h3>
+  <code>void</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Reduces excess capacity in internal world storage.</p>
 </div>
@@ -1886,16 +2124,22 @@ through <a class="xref" href="Jitter2.World.html#Jitter2_World_DynamicTree">Dyna
   </dl>
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L523"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
+
 
   <h2 class="section" id="events">Events
 </h2>
 
 
 
-  <h3 id="Jitter2_World_ConstraintRemoved" data-uid="Jitter2.World.ConstraintRemoved">
-    <span dir="auto">ConstraintRemoved</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L235"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_World_ConstraintRemoved" data-uid="Jitter2.World.ConstraintRemoved">ConstraintRemoved</h3>
+  <code>Action&lt;Constraint&gt;</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Raised after a constraint has been permanently removed from the world.</p>
 </div>
@@ -1929,12 +2173,18 @@ The constraint is invalid when the callback runs, but its <a class="xref" href="
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L235"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
 
-  <h3 id="Jitter2_World_IslandActivated" data-uid="Jitter2.World.IslandActivated">
-    <span dir="auto">IslandActivated</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L210"><i class="bi bi-code-slash"></i></a>
-  </h3>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_World_IslandActivated" data-uid="Jitter2.World.IslandActivated">IslandActivated</h3>
+  <code>Action&lt;Island&gt;</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Raised when a group of connected bodies wakes up.</p>
 </div>
@@ -1967,12 +2217,18 @@ in this callback.</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L210"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
 
-  <h3 id="Jitter2_World_IslandDeactivated" data-uid="Jitter2.World.IslandDeactivated">
-    <span dir="auto">IslandDeactivated</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L222"><i class="bi bi-code-slash"></i></a>
-  </h3>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_World_IslandDeactivated" data-uid="Jitter2.World.IslandDeactivated">IslandDeactivated</h3>
+  <code>Action&lt;Island&gt;</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Raised when a group of connected bodies goes to sleep.</p>
 </div>
@@ -2005,12 +2261,18 @@ in this callback.</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L222"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
 
-  <h3 id="Jitter2_World_PostStep" data-uid="Jitter2.World.PostStep">
-    <span dir="auto">PostStep</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L174"><i class="bi bi-code-slash"></i></a>
-  </h3>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_World_PostStep" data-uid="Jitter2.World.PostStep">PostStep</h3>
+  <code>World.WorldStep</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Raised at the end of a simulation step, after all substeps, collision handling,
 and integration have completed.</p>
@@ -2042,12 +2304,18 @@ to <a class="xref" href="Jitter2.World.html#Jitter2_World_Step_System_Single_Sys
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L174"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
 
-  <h3 id="Jitter2_World_PostSubStep" data-uid="Jitter2.World.PostSubStep">
-    <span dir="auto">PostSubStep</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L198"><i class="bi bi-code-slash"></i></a>
-  </h3>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_World_PostSubStep" data-uid="Jitter2.World.PostSubStep">PostSubStep</h3>
+  <code>World.WorldStep</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Raised at the end of each substep during a simulation step.</p>
 </div>
@@ -2080,12 +2348,18 @@ next substep on.</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L198"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
 
-  <h3 id="Jitter2_World_PreStep" data-uid="Jitter2.World.PreStep">
-    <span dir="auto">PreStep</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L163"><i class="bi bi-code-slash"></i></a>
-  </h3>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_World_PreStep" data-uid="Jitter2.World.PreStep">PreStep</h3>
+  <code>World.WorldStep</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Raised at the beginning of a simulation step, before any collision detection,
 constraint solving, or integration is performed.</p>
@@ -2117,12 +2391,18 @@ It runs once per call to <a class="xref" href="Jitter2.World.html#Jitter2_World_
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L163"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
 
-  <h3 id="Jitter2_World_PreSubStep" data-uid="Jitter2.World.PreSubStep">
-    <span dir="auto">PreSubStep</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L186"><i class="bi bi-code-slash"></i></a>
-  </h3>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_World_PreSubStep" data-uid="Jitter2.World.PreSubStep">PreSubStep</h3>
+  <code>World.WorldStep</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Raised at the beginning of each substep during a simulation step.</p>
 </div>
@@ -2155,6 +2435,10 @@ substep on.</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L186"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
+
 
 
 </article>
@@ -2176,7 +2460,7 @@ substep on.</p>
     <footer class="border-top text-secondary">
       <div class="container-xxl">
         <div class="flex-fill">
-          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+          <nav aria-label="Project links"><a href="https://github.com/notgiven688/jitterphysics2">GitHub</a><a href="https://www.nuget.org/packages/Jitter2">NuGet</a><a href="https://github.com/notgiven688/breakwater">Breakwater demo</a><a href="https://github.com/notgiven688/jitterphysics2/blob/main/LICENSE">MIT License</a></nav>
         </div>
       </div>
     </footer>

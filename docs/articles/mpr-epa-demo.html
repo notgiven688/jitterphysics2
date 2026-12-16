@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+    <meta http-equiv="Content-Security-Policy" content="font-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src 'self'">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Interactive example: MPR and EPA</title>
@@ -55,6 +56,7 @@
       <span id="epa"></span>
     </div>
   </main>
+  <script src="demo.js"></script>
   <script>
   (() => {
     'use strict';
@@ -66,7 +68,6 @@
     const status = document.getElementById('status');
     const mprText = document.getElementById('mpr');
     const epaText = document.getElementById('epa');
-    const theme = matchMedia('(prefers-color-scheme: dark)');
     const width = 760, height = 420, center = { x: 380, y: 210 };
     const minkowskiCenter = { x: 380, y: 130 }, minkowskiScale = 0.6;
     const halfWidth = 260, halfHeight = 28, radius = 20;
@@ -171,7 +172,7 @@
     }
 
     function colors() {
-      return theme.matches
+      return document.documentElement.style.colorScheme === 'dark'
         ? { background: '#17202b', text: '#e5edf5', muted: '#aab8c7', bar: '#526070', barEdge: '#a5b1bf', circle: '#243c59', circleEdge: '#78aef0', green: '#65c9aa', red: '#ef9078', line: '#344252', portal: '#eab564', portalFill: 'rgba(234,181,100,0.20)' }
         : { background: '#f3f6fa', text: '#25364b', muted: '#596c82', bar: '#d9e0e8', barEdge: '#718298', circle: '#e0edff', circleEdge: '#2a64a9', green: '#21745e', red: '#a34631', line: '#d4dee9', portal: '#a86613', portalFill: 'rgba(168,102,19,0.18)' };
     }
@@ -361,8 +362,7 @@
       circle = point(clamp(circle.x + movement.x, -300, 300), clamp(circle.y + movement.y, -120, 120));
       draw(); event.preventDefault();
     });
-    theme.addEventListener('change', draw);
-    draw();
+    setupArticleDemo(draw);
   })();
   </script>
 </body>

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
+    <meta http-equiv="Content-Security-Policy" content="font-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src 'self'">
     <meta charset="utf-8">
       <title>Struct ConvexPolytope | Jitter2 </title>
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -158,12 +159,14 @@ and 2^200, inclusive. Seeds and expansions outside this range are rejected.</p>
 </h2>
 
 
-  <a id="Jitter2_Collision_ConvexPolytope_HullTriangles_" data-uid="Jitter2.Collision.ConvexPolytope.HullTriangles*" data-overload></a>
+  <a id="Jitter2_Collision_ConvexPolytope_HullTriangles_" data-uid="Jitter2.Collision.ConvexPolytope.HullTriangles*"></a>
 
-  <h3 id="Jitter2_Collision_ConvexPolytope_HullTriangles" data-uid="Jitter2.Collision.ConvexPolytope.HullTriangles">
-    <span dir="auto">HullTriangles</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/ConvexPolytope.cs/#L111"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Collision_ConvexPolytope_HullTriangles" data-uid="Jitter2.Collision.ConvexPolytope.HullTriangles">HullTriangles</h3>
+  <code>Span&lt;ConvexPolytope.Triangle&gt;</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Gets a view of the current faces in the polytope's reusable storage.</p>
 </div>
@@ -192,13 +195,19 @@ and 2^200, inclusive. Seeds and expansions outside this range are rejected.</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/ConvexPolytope.cs/#L111"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_Collision_ConvexPolytope_OriginEnclosed_" data-uid="Jitter2.Collision.ConvexPolytope.OriginEnclosed*" data-overload></a>
 
-  <h3 id="Jitter2_Collision_ConvexPolytope_OriginEnclosed" data-uid="Jitter2.Collision.ConvexPolytope.OriginEnclosed">
-    <span dir="auto">OriginEnclosed</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/ConvexPolytope.cs/#L116"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_Collision_ConvexPolytope_OriginEnclosed_" data-uid="Jitter2.Collision.ConvexPolytope.OriginEnclosed*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Collision_ConvexPolytope_OriginEnclosed" data-uid="Jitter2.Collision.ConvexPolytope.OriginEnclosed">OriginEnclosed</h3>
+  <code>bool</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Indicates whether the origin is enclosed. Updated by <a class="xref" href="Jitter2.Collision.ConvexPolytope.html#Jitter2_Collision_ConvexPolytope_GetClosestTriangle">GetClosestTriangle()</a>.</p>
 </div>
@@ -224,17 +233,23 @@ and 2^200, inclusive. Seeds and expansions outside this range are rejected.</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/ConvexPolytope.cs/#L116"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
+
 
   <h2 class="section" id="methods">Methods
 </h2>
 
 
-  <a id="Jitter2_Collision_ConvexPolytope_AddVertex_" data-uid="Jitter2.Collision.ConvexPolytope.AddVertex*" data-overload></a>
+  <a id="Jitter2_Collision_ConvexPolytope_AddVertex_" data-uid="Jitter2.Collision.ConvexPolytope.AddVertex*"></a>
 
-  <h3 id="Jitter2_Collision_ConvexPolytope_AddVertex_Jitter2_Collision_MinkowskiDifference_Vertex__" data-uid="Jitter2.Collision.ConvexPolytope.AddVertex(Jitter2.Collision.MinkowskiDifference.Vertex@)">
-    <span dir="auto">AddVertex(in Vertex)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/ConvexPolytope.cs/#L216"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Collision_ConvexPolytope_AddVertex_Jitter2_Collision_MinkowskiDifference_Vertex__" data-uid="Jitter2.Collision.ConvexPolytope.AddVertex(Jitter2.Collision.MinkowskiDifference.Vertex@)">AddVertex(in Vertex)</h3>
+  <code>bool</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Adds a vertex. Use <a class="xref" href="Jitter2.Collision.ConvexPolytope.html#Jitter2_Collision_ConvexPolytope_AddVertexDetailed_Jitter2_Collision_MinkowskiDifference_Vertex__">AddVertexDetailed(in Vertex)</a> to distinguish a clean stop from a failure.</p>
 </div>
@@ -269,13 +284,19 @@ any other failure requires reinitialization before the hull can be used again.</
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/ConvexPolytope.cs/#L216"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_Collision_ConvexPolytope_AddVertexDetailed_" data-uid="Jitter2.Collision.ConvexPolytope.AddVertexDetailed*" data-overload></a>
 
-  <h3 id="Jitter2_Collision_ConvexPolytope_AddVertexDetailed_Jitter2_Collision_MinkowskiDifference_Vertex__" data-uid="Jitter2.Collision.ConvexPolytope.AddVertexDetailed(Jitter2.Collision.MinkowskiDifference.Vertex@)">
-    <span dir="auto">AddVertexDetailed(in Vertex)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/ConvexPolytope.cs/#L222"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_Collision_ConvexPolytope_AddVertexDetailed_" data-uid="Jitter2.Collision.ConvexPolytope.AddVertexDetailed*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Collision_ConvexPolytope_AddVertexDetailed_Jitter2_Collision_MinkowskiDifference_Vertex__" data-uid="Jitter2.Collision.ConvexPolytope.AddVertexDetailed(Jitter2.Collision.MinkowskiDifference.Vertex@)">AddVertexDetailed(in Vertex)</h3>
+  <code>ConvexPolytope.AddVertexResult</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Expands the hull in place. NoHorizon is a clean lack of expansion and leaves
 the active hull unchanged. Any other failure requires reinitialization.</p>
@@ -307,13 +328,19 @@ the active hull unchanged. Any other failure requires reinitialization.</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/ConvexPolytope.cs/#L222"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_Collision_ConvexPolytope_CalculatePoints_" data-uid="Jitter2.Collision.ConvexPolytope.CalculatePoints*" data-overload></a>
 
-  <h3 id="Jitter2_Collision_ConvexPolytope_CalculatePoints_Jitter2_Collision_ConvexPolytope_Triangle__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__" data-uid="Jitter2.Collision.ConvexPolytope.CalculatePoints(Jitter2.Collision.ConvexPolytope.Triangle@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@)">
-    <span dir="auto">CalculatePoints(in Triangle, out JVector, out JVector)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/ConvexPolytope.cs/#L193"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_Collision_ConvexPolytope_CalculatePoints_" data-uid="Jitter2.Collision.ConvexPolytope.CalculatePoints*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Collision_ConvexPolytope_CalculatePoints_Jitter2_Collision_ConvexPolytope_Triangle__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__" data-uid="Jitter2.Collision.ConvexPolytope.CalculatePoints(Jitter2.Collision.ConvexPolytope.Triangle@,Jitter2.LinearMath.JVector@,Jitter2.LinearMath.JVector@)">CalculatePoints(in Triangle, out JVector, out JVector)</h3>
+  <code>void</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Calculates shape contact points from a triangle still belonging to the current hull.</p>
 </div>
@@ -343,13 +370,19 @@ the active hull unchanged. Any other failure requires reinitialization.</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/ConvexPolytope.cs/#L193"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_Collision_ConvexPolytope_GetClosestTriangle_" data-uid="Jitter2.Collision.ConvexPolytope.GetClosestTriangle*" data-overload></a>
 
-  <h3 id="Jitter2_Collision_ConvexPolytope_GetClosestTriangle" data-uid="Jitter2.Collision.ConvexPolytope.GetClosestTriangle">
-    <span dir="auto">GetClosestTriangle()</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/ConvexPolytope.cs/#L171"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_Collision_ConvexPolytope_GetClosestTriangle_" data-uid="Jitter2.Collision.ConvexPolytope.GetClosestTriangle*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Collision_ConvexPolytope_GetClosestTriangle" data-uid="Jitter2.Collision.ConvexPolytope.GetClosestTriangle">GetClosestTriangle()</h3>
+  <code>ConvexPolytope.Triangle</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Finds the closest triangle using double-precision distances and updates origin enclosure.</p>
 </div>
@@ -375,13 +408,19 @@ the active hull unchanged. Any other failure requires reinitialization.</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/ConvexPolytope.cs/#L171"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_Collision_ConvexPolytope_GetVertex_" data-uid="Jitter2.Collision.ConvexPolytope.GetVertex*" data-overload></a>
 
-  <h3 id="Jitter2_Collision_ConvexPolytope_GetVertex_System_Int32_" data-uid="Jitter2.Collision.ConvexPolytope.GetVertex(System.Int32)">
-    <span dir="auto">GetVertex(int)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/ConvexPolytope.cs/#L121"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_Collision_ConvexPolytope_GetVertex_" data-uid="Jitter2.Collision.ConvexPolytope.GetVertex*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Collision_ConvexPolytope_GetVertex_System_Int32_" data-uid="Jitter2.Collision.ConvexPolytope.GetVertex(System.Int32)">GetVertex(int)</h3>
+  <code>MinkowskiDifference.Vertex</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Returns a reference to a vertex slot allocated by <a class="xref" href="Jitter2.Collision.ConvexPolytope.html#Jitter2_Collision_ConvexPolytope_InitHeap">InitHeap()</a>.</p>
 </div>
@@ -416,13 +455,19 @@ the active hull unchanged. Any other failure requires reinitialization.</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/ConvexPolytope.cs/#L121"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_Collision_ConvexPolytope_InitHeap_" data-uid="Jitter2.Collision.ConvexPolytope.InitHeap*" data-overload></a>
 
-  <h3 id="Jitter2_Collision_ConvexPolytope_InitHeap" data-uid="Jitter2.Collision.ConvexPolytope.InitHeap">
-    <span dir="auto">InitHeap()</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/ConvexPolytope.cs/#L128"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_Collision_ConvexPolytope_InitHeap_" data-uid="Jitter2.Collision.ConvexPolytope.InitHeap*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Collision_ConvexPolytope_InitHeap" data-uid="Jitter2.Collision.ConvexPolytope.InitHeap">InitHeap()</h3>
+  <code>void</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Allocates reusable managed buffers once. Call before setting vertices or initializing the hull.</p>
 </div>
@@ -443,13 +488,19 @@ the active hull unchanged. Any other failure requires reinitialization.</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/ConvexPolytope.cs/#L128"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_Collision_ConvexPolytope_InitTetrahedron_" data-uid="Jitter2.Collision.ConvexPolytope.InitTetrahedron*" data-overload></a>
 
-  <h3 id="Jitter2_Collision_ConvexPolytope_InitTetrahedron" data-uid="Jitter2.Collision.ConvexPolytope.InitTetrahedron">
-    <span dir="auto">InitTetrahedron()</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/ConvexPolytope.cs/#L137"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_Collision_ConvexPolytope_InitTetrahedron_" data-uid="Jitter2.Collision.ConvexPolytope.InitTetrahedron*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Collision_ConvexPolytope_InitTetrahedron" data-uid="Jitter2.Collision.ConvexPolytope.InitTetrahedron">InitTetrahedron()</h3>
+  <code>bool</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Initializes from the first four vertices. False indicates an invalid or unsupported seed.</p>
 </div>
@@ -475,13 +526,18 @@ the active hull unchanged. Any other failure requires reinitialization.</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/ConvexPolytope.cs/#L137"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_Collision_ConvexPolytope_InitTetrahedron_" data-uid="Jitter2.Collision.ConvexPolytope.InitTetrahedron*" data-overload></a>
 
-  <h3 id="Jitter2_Collision_ConvexPolytope_InitTetrahedron_Jitter2_LinearMath_JVector__" data-uid="Jitter2.Collision.ConvexPolytope.InitTetrahedron(Jitter2.LinearMath.JVector@)">
-    <span dir="auto">InitTetrahedron(in JVector)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/ConvexPolytope.cs/#L160"><i class="bi bi-code-slash"></i></a>
-  </h3>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Collision_ConvexPolytope_InitTetrahedron_Jitter2_LinearMath_JVector__" data-uid="Jitter2.Collision.ConvexPolytope.InitTetrahedron(Jitter2.LinearMath.JVector@)">InitTetrahedron(in JVector)</h3>
+  <code>bool</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Initializes a small tetrahedron centered at the specified point.</p>
 </div>
@@ -513,6 +569,10 @@ the active hull unchanged. Any other failure requires reinitialization.</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/ConvexPolytope.cs/#L160"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
+
 
 
 </article>
@@ -534,7 +594,7 @@ the active hull unchanged. Any other failure requires reinitialization.</p>
     <footer class="border-top text-secondary">
       <div class="container-xxl">
         <div class="flex-fill">
-          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+          <nav aria-label="Project links"><a href="https://github.com/notgiven688/jitterphysics2">GitHub</a><a href="https://www.nuget.org/packages/Jitter2">NuGet</a><a href="https://github.com/notgiven688/breakwater">Breakwater demo</a><a href="https://github.com/notgiven688/jitterphysics2/blob/main/LICENSE">MIT License</a></nav>
         </div>
       </div>
     </footer>

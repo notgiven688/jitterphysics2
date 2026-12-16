@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
+    <meta http-equiv="Content-Security-Policy" content="font-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src 'self'">
     <meta charset="utf-8">
       <title>Class ReaderWriterLock | Jitter2 </title>
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -166,12 +167,14 @@ the lock again while holding it or switch directly between a read lock and a wri
 </h2>
 
 
-  <a id="Jitter2_Parallelization_ReaderWriterLock_EnterReadLock_" data-uid="Jitter2.Parallelization.ReaderWriterLock.EnterReadLock*" data-overload></a>
+  <a id="Jitter2_Parallelization_ReaderWriterLock_EnterReadLock_" data-uid="Jitter2.Parallelization.ReaderWriterLock.EnterReadLock*"></a>
 
-  <h3 id="Jitter2_Parallelization_ReaderWriterLock_EnterReadLock" data-uid="Jitter2.Parallelization.ReaderWriterLock.EnterReadLock">
-    <span dir="auto">EnterReadLock()</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Parallelization/ReaderWriterLock.cs/#L93"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Parallelization_ReaderWriterLock_EnterReadLock" data-uid="Jitter2.Parallelization.ReaderWriterLock.EnterReadLock">EnterReadLock()</h3>
+  <code>void</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Acquires the read lock.</p>
 </div>
@@ -197,13 +200,19 @@ Release it with <a class="xref" href="Jitter2.Parallelization.ReaderWriterLock.h
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Parallelization/ReaderWriterLock.cs/#L93"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_Parallelization_ReaderWriterLock_EnterWriteLock_" data-uid="Jitter2.Parallelization.ReaderWriterLock.EnterWriteLock*" data-overload></a>
 
-  <h3 id="Jitter2_Parallelization_ReaderWriterLock_EnterWriteLock" data-uid="Jitter2.Parallelization.ReaderWriterLock.EnterWriteLock">
-    <span dir="auto">EnterWriteLock()</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Parallelization/ReaderWriterLock.cs/#L124"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_Parallelization_ReaderWriterLock_EnterWriteLock_" data-uid="Jitter2.Parallelization.ReaderWriterLock.EnterWriteLock*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Parallelization_ReaderWriterLock_EnterWriteLock" data-uid="Jitter2.Parallelization.ReaderWriterLock.EnterWriteLock">EnterWriteLock()</h3>
+  <code>void</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Acquires the write lock with exclusive access.</p>
 </div>
@@ -228,13 +237,19 @@ Release it with <a class="xref" href="Jitter2.Parallelization.ReaderWriterLock.h
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Parallelization/ReaderWriterLock.cs/#L124"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_Parallelization_ReaderWriterLock_ExitReadLock_" data-uid="Jitter2.Parallelization.ReaderWriterLock.ExitReadLock*" data-overload></a>
 
-  <h3 id="Jitter2_Parallelization_ReaderWriterLock_ExitReadLock" data-uid="Jitter2.Parallelization.ReaderWriterLock.ExitReadLock">
-    <span dir="auto">ExitReadLock()</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Parallelization/ReaderWriterLock.cs/#L164"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_Parallelization_ReaderWriterLock_ExitReadLock_" data-uid="Jitter2.Parallelization.ReaderWriterLock.ExitReadLock*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Parallelization_ReaderWriterLock_ExitReadLock" data-uid="Jitter2.Parallelization.ReaderWriterLock.ExitReadLock">ExitReadLock()</h3>
+  <code>void</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Releases a read lock previously acquired by the current thread.</p>
 </div>
@@ -259,13 +274,19 @@ Release it with <a class="xref" href="Jitter2.Parallelization.ReaderWriterLock.h
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Parallelization/ReaderWriterLock.cs/#L164"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_Parallelization_ReaderWriterLock_ExitWriteLock_" data-uid="Jitter2.Parallelization.ReaderWriterLock.ExitWriteLock*" data-overload></a>
 
-  <h3 id="Jitter2_Parallelization_ReaderWriterLock_ExitWriteLock" data-uid="Jitter2.Parallelization.ReaderWriterLock.ExitWriteLock">
-    <span dir="auto">ExitWriteLock()</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Parallelization/ReaderWriterLock.cs/#L177"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_Parallelization_ReaderWriterLock_ExitWriteLock_" data-uid="Jitter2.Parallelization.ReaderWriterLock.ExitWriteLock*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Parallelization_ReaderWriterLock_ExitWriteLock" data-uid="Jitter2.Parallelization.ReaderWriterLock.ExitWriteLock">ExitWriteLock()</h3>
+  <code>void</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Releases the write lock held by the current thread.</p>
 </div>
@@ -290,6 +311,10 @@ Release it with <a class="xref" href="Jitter2.Parallelization.ReaderWriterLock.h
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Parallelization/ReaderWriterLock.cs/#L177"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
+
 
 
 </article>
@@ -311,7 +336,7 @@ Release it with <a class="xref" href="Jitter2.Parallelization.ReaderWriterLock.h
     <footer class="border-top text-secondary">
       <div class="container-xxl">
         <div class="flex-fill">
-          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+          <nav aria-label="Project links"><a href="https://github.com/notgiven688/jitterphysics2">GitHub</a><a href="https://www.nuget.org/packages/Jitter2">NuGet</a><a href="https://github.com/notgiven688/breakwater">Breakwater demo</a><a href="https://github.com/notgiven688/jitterphysics2/blob/main/LICENSE">MIT License</a></nav>
         </div>
       </div>
     </footer>

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta http-equiv="Content-Security-Policy" content="font-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src 'self'">
+    <meta charset="utf-8">
+      <title>Articles | Jitter2 </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Articles | Jitter2 ">
+      
+      <meta name="description" content="Explore how Jitter2 detects collisions and measures penetration depth with interactive examples.">
+      <link rel="icon" href="../../favicon.ico">
+      <link rel="stylesheet" href="../../public/docfx.min.css">
+      <link rel="stylesheet" href="../../public/main.css">
+      <meta name="docfx:navrel" content="../../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../../">
+      
+      <meta name="docfx:disabletocfilter" content="true">
+      <meta name="docfx:docurl" content="https://github.com/notgiven688/jitterphysics2/blob/main/docfx/docs/articles/index.md/#L1">
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../../index.html">
+            <img id="logo" class="svg" src="../../logo.png" alt="">
+            
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+
+      <div class="content">
+        <div class="actionbar">
+
+        </div>
+
+        <article data-uid="">
+<h1 id="articles">Articles</h1>
+
+<p>Explore Jitter2’s collision algorithms with interactive examples.</p>
+<ul class="article-list">
+  <li>
+    <h2 class="no-anchor"><a href="iterative-speculative-contact-discovery.html">Iterative Speculative Contact Discovery</a></h2>
+    <p>A sphere hits a panel and sets it spinning toward a second sphere. How can the solver catch both contacts in a single time step?</p>
+    <a class="example-link" href="iterative-speculative-contact-discovery.html#demo"><i class="bi bi-play-circle" aria-hidden="true"></i> Compare contact methods</a>
+    <svg viewbox="0 0 180 120" aria-hidden="true" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M37 33H91m-8-7 8 7-8 7" stroke="#ffab5d"></path>
+      <g fill="#274b78" stroke="#9fcaff">
+        <circle cx="26" cy="33" r="13"></circle>
+        <circle cx="74" cy="90" r="13"></circle>
+      </g>
+      <rect x="107" y="12" width="10" height="96" rx="2" fill="#65758d" stroke="#c7d2e3"></rect>
+      <rect x="107" y="12" width="10" height="96" rx="2" transform="rotate(26 112 60)" stroke="#ffab5d" stroke-dasharray="4 5"></rect>
+      <circle cx="112" cy="60" r="4" fill="white"></circle>
+    </svg>
+  </li>
+  <li>
+    <h2 class="no-anchor"><a href="mpr-and-epa.html">MPR and EPA for Penetration Depth</a></h2>
+    <p>When two shapes overlap deeply, MPR can miss the shortest way to separate them. See how EPA finds a closer boundary.</p>
+    <a class="example-link" href="mpr-and-epa.html#demo"><i class="bi bi-play-circle" aria-hidden="true"></i> Compare penetration depths</a>
+    <svg viewbox="0 0 180 120" aria-hidden="true" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="17" y="56" width="101" height="32" rx="2" fill="#65758d" stroke="#c7d2e3"></rect>
+      <circle cx="99" cy="63" r="22" fill="#274b78" fill-opacity=".85" stroke="#9fcaff"></circle>
+      <path d="M99 63h59" stroke="#ffab5d" stroke-dasharray="5 5"></path>
+      <path d="m151 56 7 7-7 7" stroke="#ffab5d"></path>
+      <path d="M99 63V18m-7 7 7-7 7 7" stroke="#74dbb0"></path>
+      <circle cx="99" cy="63" r="3" fill="white"></circle>
+    </svg>
+  </li>
+</ul>
+
+</article>
+
+
+
+      </div>
+
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <nav aria-label="Project links"><a href="https://github.com/notgiven688/jitterphysics2">GitHub</a><a href="https://www.nuget.org/packages/Jitter2">NuGet</a><a href="https://github.com/notgiven688/breakwater">Breakwater demo</a><a href="https://github.com/notgiven688/jitterphysics2/blob/main/LICENSE">MIT License</a></nav>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

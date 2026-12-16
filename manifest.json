@@ -2863,11 +2863,21 @@
       "type": "Toc",
       "source_relative_path": "api/toc.yml",
       "output": {
-        ".html": {
-          "relative_path": "api/toc.html"
-        },
         ".json": {
           "relative_path": "api/toc.json"
+        },
+        ".html": {
+          "relative_path": "api/toc.html"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
+      "source_relative_path": "docs/articles/demo.js",
+      "output": {
+        "resource": {
+          "relative_path": "docs/articles/demo.js"
         }
       },
       "version": ""
@@ -2943,6 +2953,16 @@
       "version": ""
     },
     {
+      "type": "Conceptual",
+      "source_relative_path": "docs/articles/index.md",
+      "output": {
+        ".html": {
+          "relative_path": "docs/articles/index.html"
+        }
+      },
+      "version": ""
+    },
+    {
       "type": "Resource",
       "source_relative_path": "docs/articles/iscd-demo.html",
       "output": {
@@ -2986,11 +3006,11 @@
       "type": "Toc",
       "source_relative_path": "docs/articles/toc.yml",
       "output": {
-        ".html": {
-          "relative_path": "docs/articles/toc.html"
-        },
         ".json": {
           "relative_path": "docs/articles/toc.json"
+        },
+        ".html": {
+          "relative_path": "docs/articles/toc.html"
         }
       },
       "version": ""
@@ -3067,6 +3087,26 @@
     },
     {
       "type": "Resource",
+      "source_relative_path": "docs/documentation/images/cloth.webp",
+      "output": {
+        "resource": {
+          "relative_path": "docs/documentation/images/cloth.webp"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
+      "source_relative_path": "docs/documentation/images/convex-decomposition.webp",
+      "output": {
+        "resource": {
+          "relative_path": "docs/documentation/images/convex-decomposition.webp"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
       "source_relative_path": "docs/documentation/images/dynamictree.svg",
       "output": {
         "resource": {
@@ -3106,6 +3146,16 @@
       "version": ""
     },
     {
+      "type": "Conceptual",
+      "source_relative_path": "docs/first-simulation.md",
+      "output": {
+        ".html": {
+          "relative_path": "docs/first-simulation.html"
+        }
+      },
+      "version": ""
+    },
+    {
       "type": "Resource",
       "source_relative_path": "docs/images/playground.svg",
       "output": {
@@ -3126,14 +3176,24 @@
       "version": ""
     },
     {
+      "type": "Conceptual",
+      "source_relative_path": "docs/time-steps.md",
+      "output": {
+        ".html": {
+          "relative_path": "docs/time-steps.html"
+        }
+      },
+      "version": ""
+    },
+    {
       "type": "Toc",
       "source_relative_path": "docs/toc.yml",
       "output": {
-        ".html": {
-          "relative_path": "docs/toc.html"
-        },
         ".json": {
           "relative_path": "docs/toc.json"
+        },
+        ".html": {
+          "relative_path": "docs/toc.html"
         }
       },
       "version": ""
@@ -3339,6 +3399,46 @@
       "version": ""
     },
     {
+      "type": "Resource",
+      "source_relative_path": "home/home.css",
+      "output": {
+        "resource": {
+          "relative_path": "home/home.css"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
+      "source_relative_path": "home/home.js",
+      "output": {
+        "resource": {
+          "relative_path": "home/home.js"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
+      "source_relative_path": "home/jitter-demo.mp4",
+      "output": {
+        "resource": {
+          "relative_path": "home/jitter-demo.mp4"
+        }
+      },
+      "version": ""
+    },
+    {
+      "type": "Resource",
+      "source_relative_path": "home/spiral-stack.webp",
+      "output": {
+        "resource": {
+          "relative_path": "home/spiral-stack.webp"
+        }
+      },
+      "version": ""
+    },
+    {
       "type": "Conceptual",
       "source_relative_path": "index.md",
       "output": {
@@ -3362,11 +3462,11 @@
       "type": "Toc",
       "source_relative_path": "toc.yml",
       "output": {
-        ".html": {
-          "relative_path": "toc.html"
-        },
         ".json": {
           "relative_path": "toc.json"
+        },
+        ".html": {
+          "relative_path": "toc.html"
         }
       },
       "version": ""

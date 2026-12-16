@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
+    <meta http-equiv="Content-Security-Policy" content="font-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src 'self'">
     <meta charset="utf-8">
       <title>Iterative Speculative Contact Discovery (ISCD) | Jitter2 </title>
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -15,7 +16,7 @@
       
       <meta name="docfx:rel" content="../../">
       
-      
+      <meta name="docfx:disabletocfilter" content="true">
       <meta name="docfx:docurl" content="https://github.com/notgiven688/jitterphysics2/blob/main/docfx/docs/articles/iterative-speculative-contact-discovery.md/#L1">
       <meta name="loc:inThisArticle" content="In this article">
       <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
@@ -95,12 +96,12 @@
 
 <p>Speculative contacts help prevent <strong>tunneling</strong>, where a moving object passes through an obstacle between simulation steps. They do this by creating a contact before two shapes touch. But the resulting impulse can change the motion and cause a collision that the original query did not predict. An off-center impulse, for example, can make a body rotate into another collision during the same timestep.</p>
 <p>The method explored here repeats collision detection after such an impulse. This article uses the name <strong>Iterative Speculative Contact Discovery (ISCD)</strong> for that approach: detect a speculative contact, apply its impulse, then detect again using the updated velocities.</p>
-<p>The discussion assumes a standard impulse-based rigid-body solver. An interactive example appears below.</p>
+<p>The discussion assumes a standard impulse-based rigid-body solver. An <a href="#interactive-example">interactive example</a> appears below.</p>
 <h2 id="predicting-a-collision">Predicting a collision</h2>
 <p>Consider a sphere whose surface is 10 units away from a thin wall. During the next timestep, its velocity would carry it 20 units. The sphere starts on one side of the wall and ends on the other, so discrete overlap tests at the start and end of the step find nothing. The sphere tunnels through the wall.</p>
 <p>Continuous collision detection (CCD) finds the crossing by <strong>sweeping</strong> the sphere along its predicted path. The sweep reports where the surfaces would first touch. It does not move the sphere and it does not change its velocity; it only detects the future collision.</p>
 <p>A <strong>speculative contact</strong> turns that prediction into a constraint for the impulse solver. Unlike a regular contact, its two contact points are still separated. The constraint allows the sphere to close the 10-unit gap during this timestep, but not to travel through the wall. The solver applies an impulse that removes the excess closing velocity.</p>
-<figure class="ccd-figure">
+<figure class="doc-figure">
   <img src="images/speculative-contact.svg" width="680" height="380" alt="Two predictions from the same starting position. At the original speed, a sphere passes through a thin wall. After a speculative contact reduces its speed, the predicted sphere ends at the wall. The contact is represented by one point on the sphere and one on the wall at the sweep origin.">
   <figcaption>Both rows start at the same position. The dashed circle shows the predicted position at the end of the step. After the speculative impulse, the prediction ends at the wall instead of passing through it. Bounce is omitted.</figcaption>
 </figure>
@@ -116,7 +117,7 @@ v_p = v + \omega \times r,
 \]</div>
 <p>where <span class="math">\(v\)</span> is its linear velocity, <span class="math">\(\omega\)</span> its angular velocity, and <span class="math">\(r\)</span> points from the center of mass to the point. The impulse at A changes both <span class="math">\(v\)</span> and <span class="math">\(\omega\)</span>, so it also changes the velocity at B.</p>
 <p>The new motion is shown below. A now reaches the wall as intended, but B rotates into it. The first sweep could not find this second collision because the box was not rotating until the solver responded at A.</p>
-<figure class="ccd-figure">
+<figure class="doc-figure">
   <img src="images/box-speculative-contact.svg" width="680" height="640" alt="A slightly tilted box approaches the same wall as the sphere. The first sweep finds corner A, represented by one point on the box and one on the wall. A speculative push at A slows the box and starts it turning. In the new prediction A remains at the wall, but the box rotates into the obstacle.">
   <figcaption>The solid box is the starting pose in both rows. The lower dashed box is the end-of-step prediction after the impulse at A. The overlap at B is highlighted in red, but no contact has been created there yet.</figcaption>
 </figure>
@@ -136,7 +137,7 @@ v_p = v + \omega \times r,
 <p><strong>detect A → solve {A} → detect B → solve {A, B} → detect again → solve all known contacts…</strong></p>
 </blockquote>
 <p>Every discovery pass detects contacts using the updated velocities, then solves every contact discovered so far. Even if detection finds no new contact, the accumulated contacts are solved again. The contact at A therefore remains active when B is added, and the response at B can correct the impulse at A. Because that response may change the predicted motion again, discovery continues for a fixed number of passes.</p>
-<figure class="ccd-figure">
+<figure class="doc-figure">
   <img src="images/iterative-speculative-contact-discovery.svg" width="680" height="650" alt="Three-stage diagram of iterative speculative contact discovery. The first sweep predicts contact A, represented by one point on the box and one on the wall. A local response changes the box's velocity. A second sweep predicts the paired points of contact B while A remains registered.">
   <figcaption>Detect A, respond at A, then detect B. In the final panel, both contacts are known. The dashed box is the prediction that revealed B, not the final pose after both contacts have been solved.</figcaption>
 </figure>
@@ -153,7 +154,7 @@ v_p = v + \omega \times r,
 <li><strong>3. ISCD - four passes:</strong> after responding to the first contact, another sweep finds the contact between the panel and the lower sphere. The main solver then resolves both contacts during the same timestep.</li>
 </ul>
 <p>Use <strong>Pause</strong> and <strong>Step 1/30 s</strong> to inspect individual timesteps. The dashed outlines show the end-of-step poses predicted from the current velocities.</p>
-<iframe class="ccd-demo" src="iscd-demo.html" width="760" height="610" loading="lazy" title="Interactive demonstration of iterative speculative contact discovery"></iframe>
+<iframe id="demo" class="doc-demo" src="iscd-demo.html" width="760" height="610" loading="lazy" title="Interactive demonstration of iterative speculative contact discovery"></iframe>
 <h2 id="what-still-needs-care">What still needs care</h2>
 <p>Every additional pass costs another set of sweeps. Discovery can begin with selected fast-moving bodies, but it must also follow bodies whose velocities change through discovered contacts. The panel in the demo begins at rest, for example, but has to be swept after the first sphere makes it rotate.</p>
 <p>Earlier contacts remain active as new ones are added. Their contact points and normals stay fixed during discovery so the solver can keep using the impulses it has already applied. Additional sweeps can still reveal distinct contact points between the same pair of shapes.</p>
@@ -161,13 +162,6 @@ v_p = v + \omega \times r,
 <p>Predicted contacts do not apply restitution.</p>
 <p>ISCD is implemented in <a href="../documentation/bodies.html#continuous-collision-detection">Jitter's continuous collision detection</a>.</p>
 <p><em>Disclosure: This article was written with the help of AI. The ISCD idea itself came from the author, not the AI; no claim is made that similar methods have not appeared elsewhere.</em></p>
-<style>
-.ccd-figure { margin: 1.5rem 0; }
-.ccd-figure img { display: block; width: 100%; height: auto; border-radius: 0.75rem; }
-.ccd-figure figcaption { margin-top: 0.75rem; font-size: 0.9rem; line-height: 1.6; color: var(--bs-secondary-color); }
-.ccd-demo { display: block; width: 100%; max-width: 760px; border: 0; margin: 1.5rem 0 0; }
-.ccd-demo + h2 { margin-top: 1rem; }
-</style>
 
 </article>
 
@@ -179,9 +173,6 @@ v_p = v + \omega \times r,
 
       </div>
 
-      <div class="affix">
-        <nav id="affix"></nav>
-      </div>
     </main>
 
     <div class="container-xxl search-results" id="search-results"></div>
@@ -189,7 +180,7 @@ v_p = v + \omega \times r,
     <footer class="border-top text-secondary">
       <div class="container-xxl">
         <div class="flex-fill">
-          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+          <nav aria-label="Project links"><a href="https://github.com/notgiven688/jitterphysics2">GitHub</a><a href="https://www.nuget.org/packages/Jitter2">NuGet</a><a href="https://github.com/notgiven688/breakwater">Breakwater demo</a><a href="https://github.com/notgiven688/jitterphysics2/blob/main/LICENSE">MIT License</a></nav>
         </div>
       </div>
     </footer>

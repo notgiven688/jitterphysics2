@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
+    <meta http-equiv="Content-Security-Policy" content="font-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src 'self'">
     <meta charset="utf-8">
       <title>Shapes | Jitter2 </title>
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -15,7 +16,7 @@
       
       <meta name="docfx:rel" content="../../">
       
-      
+      <meta name="docfx:disabletocfilter" content="true">
       <meta name="docfx:docurl" content="https://github.com/notgiven688/jitterphysics2/blob/main/docfx/docs/documentation/shapes.md/#L1">
       <meta name="loc:inThisArticle" content="In this article">
       <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
@@ -101,6 +102,10 @@
 A concave shape can be represented by combining multiple convex shapes on a single rigid body.
 Third-party libraries for 'convex decomposition' can be used to generate convex hulls from arbitrary meshes.</p>
 </div>
+<figure class="doc-figure">
+  <img src="images/convex-decomposition.webp" width="640" height="474" alt="Falling teapots with distinct blue, orange and white pieces around the spouts, handles and bodies.">
+  <figcaption>Each teapot in JitterDemo is a single rigid body. The colors mark its individual convex hulls.</figcaption>
+</figure>
 <h2 id="changing-an-attached-shape">Changing an attached shape</h2>
 <p>After changing an attached shape's dimensions or local transform, update its collision bounds, cached contacts, and, if needed, the body's mass properties. Do this between calls to <code>world.Step</code>:</p>
 <pre><code class="lang-cs">box.Size = new JVector(2, 1, 1);
@@ -244,7 +249,7 @@ public override bool LocalRayCast(in JVector origin, in JVector direction, out J
     <footer class="border-top text-secondary">
       <div class="container-xxl">
         <div class="flex-fill">
-          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+          <nav aria-label="Project links"><a href="https://github.com/notgiven688/jitterphysics2">GitHub</a><a href="https://www.nuget.org/packages/Jitter2">NuGet</a><a href="https://github.com/notgiven688/breakwater">Breakwater demo</a><a href="https://github.com/notgiven688/jitterphysics2/blob/main/LICENSE">MIT License</a></nav>
         </div>
       </div>
     </footer>

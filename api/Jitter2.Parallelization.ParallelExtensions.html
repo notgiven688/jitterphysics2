@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
+    <meta http-equiv="Content-Security-Policy" content="font-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src 'self'">
     <meta charset="utf-8">
       <title>Class ParallelExtensions | Jitter2 </title>
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -165,12 +166,14 @@ Do not queue batches concurrently or change a collection while its batches are b
 </h2>
 
 
-  <a id="Jitter2_Parallelization_ParallelExtensions_ParallelForBatch_" data-uid="Jitter2.Parallelization.ParallelExtensions.ParallelForBatch*" data-overload></a>
+  <a id="Jitter2_Parallelization_ParallelExtensions_ParallelForBatch_" data-uid="Jitter2.Parallelization.ParallelExtensions.ParallelForBatch*"></a>
 
-  <h3 id="Jitter2_Parallelization_ParallelExtensions_ParallelForBatch_System_Array_System_Int32_System_Action_Jitter2_Parallelization_Parallel_Batch__System_Boolean_" data-uid="Jitter2.Parallelization.ParallelExtensions.ParallelForBatch(System.Array,System.Int32,System.Action{Jitter2.Parallelization.Parallel.Batch},System.Boolean)">
-    <span dir="auto">ParallelForBatch(Array, int, Action&lt;Batch&gt;, bool)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Parallelization/ParallelExtensions.cs/#L32"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Parallelization_ParallelExtensions_ParallelForBatch_System_Array_System_Int32_System_Action_Jitter2_Parallelization_Parallel_Batch__System_Boolean_" data-uid="Jitter2.Parallelization.ParallelExtensions.ParallelForBatch(System.Array,System.Int32,System.Action{Jitter2.Parallelization.Parallel.Batch},System.Boolean)">ParallelForBatch(Array, int, Action&lt;Batch&gt;, bool)</h3>
+  <code>int</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Processes array elements in parallel batches.</p>
 </div>
@@ -213,13 +216,18 @@ actual batches can be smaller or larger.</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Parallelization/ParallelExtensions.cs/#L32"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_Parallelization_ParallelExtensions_ParallelForBatch_" data-uid="Jitter2.Parallelization.ParallelExtensions.ParallelForBatch*" data-overload></a>
 
-  <h3 id="Jitter2_Parallelization_ParallelExtensions_ParallelForBatch__1_Jitter2_DataStructures_ReadOnlyPartitionedSet___0__System_Int32_System_Action_Jitter2_Parallelization_Parallel_Batch__System_Boolean_" data-uid="Jitter2.Parallelization.ParallelExtensions.ParallelForBatch``1(Jitter2.DataStructures.ReadOnlyPartitionedSet{``0},System.Int32,System.Action{Jitter2.Parallelization.Parallel.Batch},System.Boolean)">
-    <span dir="auto">ParallelForBatch&lt;T&gt;(ReadOnlyPartitionedSet&lt;T&gt;, int, Action&lt;Batch&gt;, bool)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Parallelization/ParallelExtensions.cs/#L74"><i class="bi bi-code-slash"></i></a>
-  </h3>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Parallelization_ParallelExtensions_ParallelForBatch__1_Jitter2_DataStructures_ReadOnlyPartitionedSet___0__System_Int32_System_Action_Jitter2_Parallelization_Parallel_Batch__System_Boolean_" data-uid="Jitter2.Parallelization.ParallelExtensions.ParallelForBatch``1(Jitter2.DataStructures.ReadOnlyPartitionedSet{``0},System.Int32,System.Action{Jitter2.Parallelization.Parallel.Batch},System.Boolean)">ParallelForBatch&lt;T&gt;(ReadOnlyPartitionedSet&lt;T&gt;, int, Action&lt;Batch&gt;, bool)</h3>
+  <code>int</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Processes active elements of a <a class="xref" href="Jitter2.DataStructures.ReadOnlyPartitionedSet-1.html">ReadOnlyPartitionedSet&lt;T&gt;</a> in parallel batches.</p>
 </div>
@@ -268,13 +276,18 @@ actual batches can be smaller or larger.</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Parallelization/ParallelExtensions.cs/#L74"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_Parallelization_ParallelExtensions_ParallelForBatch_" data-uid="Jitter2.Parallelization.ParallelExtensions.ParallelForBatch*" data-overload></a>
 
-  <h3 id="Jitter2_Parallelization_ParallelExtensions_ParallelForBatch__1_Jitter2_Unmanaged_PartitionedBuffer___0__System_Int32_System_Action_Jitter2_Parallelization_Parallel_Batch__System_Boolean_" data-uid="Jitter2.Parallelization.ParallelExtensions.ParallelForBatch``1(Jitter2.Unmanaged.PartitionedBuffer{``0},System.Int32,System.Action{Jitter2.Parallelization.Parallel.Batch},System.Boolean)">
-    <span dir="auto">ParallelForBatch&lt;T&gt;(PartitionedBuffer&lt;T&gt;, int, Action&lt;Batch&gt;, bool)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Parallelization/ParallelExtensions.cs/#L53"><i class="bi bi-code-slash"></i></a>
-  </h3>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Parallelization_ParallelExtensions_ParallelForBatch__1_Jitter2_Unmanaged_PartitionedBuffer___0__System_Int32_System_Action_Jitter2_Parallelization_Parallel_Batch__System_Boolean_" data-uid="Jitter2.Parallelization.ParallelExtensions.ParallelForBatch``1(Jitter2.Unmanaged.PartitionedBuffer{``0},System.Int32,System.Action{Jitter2.Parallelization.Parallel.Batch},System.Boolean)">ParallelForBatch&lt;T&gt;(PartitionedBuffer&lt;T&gt;, int, Action&lt;Batch&gt;, bool)</h3>
+  <code>int</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Processes active elements of a <a class="xref" href="Jitter2.Unmanaged.PartitionedBuffer-1.html">PartitionedBuffer&lt;T&gt;</a> in parallel batches.</p>
 </div>
@@ -323,6 +336,10 @@ actual batches can be smaller or larger.</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Parallelization/ParallelExtensions.cs/#L53"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
+
 
 
 </article>
@@ -344,7 +361,7 @@ actual batches can be smaller or larger.</p>
     <footer class="border-top text-secondary">
       <div class="container-xxl">
         <div class="flex-fill">
-          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+          <nav aria-label="Project links"><a href="https://github.com/notgiven688/jitterphysics2">GitHub</a><a href="https://www.nuget.org/packages/Jitter2">NuGet</a><a href="https://github.com/notgiven688/breakwater">Breakwater demo</a><a href="https://github.com/notgiven688/jitterphysics2/blob/main/LICENSE">MIT License</a></nav>
         </div>
       </div>
     </footer>

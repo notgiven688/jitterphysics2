@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
+    <meta http-equiv="Content-Security-Policy" content="font-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src 'self'">
     <meta charset="utf-8">
       <title>Struct DynamicTree.Node | Jitter2 </title>
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -151,10 +152,12 @@
 
 
 
-  <h3 id="Jitter2_Collision_DynamicTree_Node_ExpandedBox" data-uid="Jitter2.Collision.DynamicTree.Node.ExpandedBox">
-    <span dir="auto">ExpandedBox</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/DynamicTree/DynamicTree.cs/#L98"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Collision_DynamicTree_Node_ExpandedBox" data-uid="Jitter2.Collision.DynamicTree.Node.ExpandedBox">ExpandedBox</h3>
+  <code>TreeBox</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>The expanded bounding box of this node, used for broadphase culling.
 For leaf nodes, this is the proxy's bounding box expanded by velocity and a margin.
@@ -182,12 +185,18 @@ For internal nodes, this is the union of its children's boxes.</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/DynamicTree/DynamicTree.cs/#L98"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
 
-  <h3 id="Jitter2_Collision_DynamicTree_Node_ForceUpdate" data-uid="Jitter2.Collision.DynamicTree.Node.ForceUpdate">
-    <span dir="auto">ForceUpdate</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/DynamicTree/DynamicTree.cs/#L119"><i class="bi bi-code-slash"></i></a>
-  </h3>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Collision_DynamicTree_Node_ForceUpdate" data-uid="Jitter2.Collision.DynamicTree.Node.ForceUpdate">ForceUpdate</h3>
+  <code>bool</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>When set, forces the node to be updated in the next <a class="xref" href="Jitter2.Collision.DynamicTree.html#Jitter2_Collision_DynamicTree_Update_System_Boolean_System_Single_">Update(bool, float)</a> call,
 even if its bounding box hasn't changed.</p>
@@ -214,12 +223,18 @@ even if its bounding box hasn't changed.</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/DynamicTree/DynamicTree.cs/#L119"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
 
-  <h3 id="Jitter2_Collision_DynamicTree_Node_Height" data-uid="Jitter2.Collision.DynamicTree.Node.Height">
-    <span dir="auto">Height</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/DynamicTree/DynamicTree.cs/#L108"><i class="bi bi-code-slash"></i></a>
-  </h3>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Collision_DynamicTree_Node_Height" data-uid="Jitter2.Collision.DynamicTree.Node.Height">Height</h3>
+  <code>int</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Height of this subtree. Leaf nodes have a height of zero.</p>
 </div>
@@ -245,12 +260,18 @@ even if its bounding box hasn't changed.</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/DynamicTree/DynamicTree.cs/#L108"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
 
-  <h3 id="Jitter2_Collision_DynamicTree_Node_LeafCount" data-uid="Jitter2.Collision.DynamicTree.Node.LeafCount">
-    <span dir="auto">LeafCount</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/DynamicTree/DynamicTree.cs/#L103"><i class="bi bi-code-slash"></i></a>
-  </h3>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Collision_DynamicTree_Node_LeafCount" data-uid="Jitter2.Collision.DynamicTree.Node.LeafCount">LeafCount</h3>
+  <code>int</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Number of leaf nodes contained in this subtree. Leaf nodes have a count of one.</p>
 </div>
@@ -276,12 +297,18 @@ even if its bounding box hasn't changed.</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/DynamicTree/DynamicTree.cs/#L103"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
 
-  <h3 id="Jitter2_Collision_DynamicTree_Node_Left" data-uid="Jitter2.Collision.DynamicTree.Node.Left">
-    <span dir="auto">Left</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/DynamicTree/DynamicTree.cs/#L85"><i class="bi bi-code-slash"></i></a>
-  </h3>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Collision_DynamicTree_Node_Left" data-uid="Jitter2.Collision.DynamicTree.Node.Left">Left</h3>
+  <code>int</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Index of the left child node, or <a class="xref" href="Jitter2.Collision.DynamicTree.html#Jitter2_Collision_DynamicTree_NullNode">NullNode</a> if this is a leaf.</p>
 </div>
@@ -307,12 +334,18 @@ even if its bounding box hasn't changed.</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/DynamicTree/DynamicTree.cs/#L85"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
 
-  <h3 id="Jitter2_Collision_DynamicTree_Node_Parent" data-uid="Jitter2.Collision.DynamicTree.Node.Parent">
-    <span dir="auto">Parent</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/DynamicTree/DynamicTree.cs/#L91"><i class="bi bi-code-slash"></i></a>
-  </h3>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Collision_DynamicTree_Node_Parent" data-uid="Jitter2.Collision.DynamicTree.Node.Parent">Parent</h3>
+  <code>int</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Index of the parent node, or <a class="xref" href="Jitter2.Collision.DynamicTree.html#Jitter2_Collision_DynamicTree_NullNode">NullNode</a> if this is the root.</p>
 </div>
@@ -338,12 +371,18 @@ even if its bounding box hasn't changed.</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/DynamicTree/DynamicTree.cs/#L91"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
 
-  <h3 id="Jitter2_Collision_DynamicTree_Node_Proxy" data-uid="Jitter2.Collision.DynamicTree.Node.Proxy">
-    <span dir="auto">Proxy</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/DynamicTree/DynamicTree.cs/#L113"><i class="bi bi-code-slash"></i></a>
-  </h3>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Collision_DynamicTree_Node_Proxy" data-uid="Jitter2.Collision.DynamicTree.Node.Proxy">Proxy</h3>
+  <code>IDynamicTreeProxy</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>The proxy associated with this node, or <code>null</code> for internal nodes.</p>
 </div>
@@ -369,12 +408,18 @@ even if its bounding box hasn't changed.</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/DynamicTree/DynamicTree.cs/#L113"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
 
-  <h3 id="Jitter2_Collision_DynamicTree_Node_Right" data-uid="Jitter2.Collision.DynamicTree.Node.Right">
-    <span dir="auto">Right</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/DynamicTree/DynamicTree.cs/#L88"><i class="bi bi-code-slash"></i></a>
-  </h3>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Collision_DynamicTree_Node_Right" data-uid="Jitter2.Collision.DynamicTree.Node.Right">Right</h3>
+  <code>int</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Index of the right child node, or <a class="xref" href="Jitter2.Collision.DynamicTree.html#Jitter2_Collision_DynamicTree_NullNode">NullNode</a> if this is a leaf.</p>
 </div>
@@ -400,17 +445,23 @@ even if its bounding box hasn't changed.</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/DynamicTree/DynamicTree.cs/#L88"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
+
 
   <h2 class="section" id="properties">Properties
 </h2>
 
 
-  <a id="Jitter2_Collision_DynamicTree_Node_IsLeaf_" data-uid="Jitter2.Collision.DynamicTree.Node.IsLeaf*" data-overload></a>
+  <a id="Jitter2_Collision_DynamicTree_Node_IsLeaf_" data-uid="Jitter2.Collision.DynamicTree.Node.IsLeaf*"></a>
 
-  <h3 id="Jitter2_Collision_DynamicTree_Node_IsLeaf" data-uid="Jitter2.Collision.DynamicTree.Node.IsLeaf">
-    <span dir="auto">IsLeaf</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/DynamicTree/DynamicTree.cs/#L124"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Collision_DynamicTree_Node_IsLeaf" data-uid="Jitter2.Collision.DynamicTree.Node.IsLeaf">IsLeaf</h3>
+  <code>bool</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Returns <code>true</code> if this is a leaf node (has an associated proxy).</p>
 </div>
@@ -436,6 +487,10 @@ even if its bounding box hasn't changed.</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/DynamicTree/DynamicTree.cs/#L124"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
+
 
 
 </article>
@@ -457,7 +512,7 @@ even if its bounding box hasn't changed.</p>
     <footer class="border-top text-secondary">
       <div class="container-xxl">
         <div class="flex-fill">
-          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+          <nav aria-label="Project links"><a href="https://github.com/notgiven688/jitterphysics2">GitHub</a><a href="https://www.nuget.org/packages/Jitter2">NuGet</a><a href="https://github.com/notgiven688/breakwater">Breakwater demo</a><a href="https://github.com/notgiven688/jitterphysics2/blob/main/LICENSE">MIT License</a></nav>
         </div>
       </div>
     </footer>

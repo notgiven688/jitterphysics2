@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
+    <meta http-equiv="Content-Security-Policy" content="font-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src 'self'">
     <meta charset="utf-8">
       <title>Class PartitionedBuffer&lt;T&gt; | Jitter2 </title>
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -200,12 +201,14 @@ Dispose the buffer when it is no longer needed to release its unmanaged memory.
 </h2>
 
 
-  <a id="Jitter2_Unmanaged_PartitionedBuffer_1__ctor_" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.#ctor*" data-overload></a>
+  <a id="Jitter2_Unmanaged_PartitionedBuffer_1__ctor_" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.#ctor*"></a>
 
-  <h3 id="Jitter2_Unmanaged_PartitionedBuffer_1__ctor_System_Int32_System_Boolean_" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.#ctor(System.Int32,System.Boolean)">
-    <span dir="auto">PartitionedBuffer(int, bool)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Unmanaged/PartitionedBuffer.cs/#L180"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Unmanaged_PartitionedBuffer_1__ctor_System_Int32_System_Boolean_" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.#ctor(System.Int32,System.Boolean)">PartitionedBuffer(int, bool)</h3>
+  
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Initializes a new instance of the class.</p>
 </div>
@@ -244,16 +247,22 @@ Dispose the buffer when it is no longer needed to release its unmanaged memory.
   </dl>
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Unmanaged/PartitionedBuffer.cs/#L180"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
+
 
   <h2 class="section" id="fields">Fields
 </h2>
 
 
 
-  <h3 id="Jitter2_Unmanaged_PartitionedBuffer_1_ResizeLock" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.ResizeLock">
-    <span dir="auto">ResizeLock</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Unmanaged/PartitionedBuffer.cs/#L157"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Unmanaged_PartitionedBuffer_1_ResizeLock" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.ResizeLock">ResizeLock</h3>
+  <code>ReaderWriterLock</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Protects data access while an allocation may resize the buffer.</p>
 </div>
@@ -282,17 +291,23 @@ Dispose the buffer when it is no longer needed to release its unmanaged memory.
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Unmanaged/PartitionedBuffer.cs/#L157"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
+
 
   <h2 class="section" id="properties">Properties
 </h2>
 
 
-  <a id="Jitter2_Unmanaged_PartitionedBuffer_1_Active_" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.Active*" data-overload></a>
+  <a id="Jitter2_Unmanaged_PartitionedBuffer_1_Active_" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.Active*"></a>
 
-  <h3 id="Jitter2_Unmanaged_PartitionedBuffer_1_Active" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.Active">
-    <span dir="auto">Active</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Unmanaged/PartitionedBuffer.cs/#L300"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Unmanaged_PartitionedBuffer_1_Active" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.Active">Active</h3>
+  <code>Span&lt;T&gt;</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>A span for all elements marked as active.</p>
 </div>
@@ -321,13 +336,19 @@ Dispose the buffer when it is no longer needed to release its unmanaged memory.
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Unmanaged/PartitionedBuffer.cs/#L300"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_Unmanaged_PartitionedBuffer_1_Aligned64_" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.Aligned64*" data-overload></a>
 
-  <h3 id="Jitter2_Unmanaged_PartitionedBuffer_1_Aligned64" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.Aligned64">
-    <span dir="auto">Aligned64</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Unmanaged/PartitionedBuffer.cs/#L167"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_Unmanaged_PartitionedBuffer_1_Aligned64_" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.Aligned64*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Unmanaged_PartitionedBuffer_1_Aligned64" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.Aligned64">Aligned64</h3>
+  <code>bool</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Indicates whether the allocated memory is aligned to a 64-byte boundary.</p>
 </div>
@@ -353,13 +374,19 @@ Dispose the buffer when it is no longer needed to release its unmanaged memory.
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Unmanaged/PartitionedBuffer.cs/#L167"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_Unmanaged_PartitionedBuffer_1_Count_" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.Count*" data-overload></a>
 
-  <h3 id="Jitter2_Unmanaged_PartitionedBuffer_1_Count" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.Count">
-    <span dir="auto">Count</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Unmanaged/PartitionedBuffer.cs/#L162"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_Unmanaged_PartitionedBuffer_1_Count_" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.Count*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Unmanaged_PartitionedBuffer_1_Count" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.Count">Count</h3>
+  <code>int</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Gets the number of allocated elements in the buffer.</p>
 </div>
@@ -385,13 +412,19 @@ Dispose the buffer when it is no longer needed to release its unmanaged memory.
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Unmanaged/PartitionedBuffer.cs/#L162"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_Unmanaged_PartitionedBuffer_1_Elements_" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.Elements*" data-overload></a>
 
-  <h3 id="Jitter2_Unmanaged_PartitionedBuffer_1_Elements" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.Elements">
-    <span dir="auto">Elements</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Unmanaged/PartitionedBuffer.cs/#L316"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_Unmanaged_PartitionedBuffer_1_Elements_" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.Elements*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Unmanaged_PartitionedBuffer_1_Elements" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.Elements">Elements</h3>
+  <code>Span&lt;T&gt;</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>A span for all elements.</p>
 </div>
@@ -420,13 +453,19 @@ Dispose the buffer when it is no longer needed to release its unmanaged memory.
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Unmanaged/PartitionedBuffer.cs/#L316"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_Unmanaged_PartitionedBuffer_1_Inactive_" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.Inactive*" data-overload></a>
 
-  <h3 id="Jitter2_Unmanaged_PartitionedBuffer_1_Inactive" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.Inactive">
-    <span dir="auto">Inactive</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Unmanaged/PartitionedBuffer.cs/#L308"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_Unmanaged_PartitionedBuffer_1_Inactive_" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.Inactive*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Unmanaged_PartitionedBuffer_1_Inactive" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.Inactive">Inactive</h3>
+  <code>Span&lt;T&gt;</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>A span for all elements marked as inactive.</p>
 </div>
@@ -455,13 +494,19 @@ Dispose the buffer when it is no longer needed to release its unmanaged memory.
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Unmanaged/PartitionedBuffer.cs/#L308"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_Unmanaged_PartitionedBuffer_1_TotalBytesAllocated_" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.TotalBytesAllocated*" data-overload></a>
 
-  <h3 id="Jitter2_Unmanaged_PartitionedBuffer_1_TotalBytesAllocated" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.TotalBytesAllocated">
-    <span dir="auto">TotalBytesAllocated</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Unmanaged/PartitionedBuffer.cs/#L224"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_Unmanaged_PartitionedBuffer_1_TotalBytesAllocated_" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.TotalBytesAllocated*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Unmanaged_PartitionedBuffer_1_TotalBytesAllocated" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.TotalBytesAllocated">TotalBytesAllocated</h3>
+  <code>long</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Returns the total number of bytes of unmanaged memory owned by the buffer, including handle storage.</p>
 </div>
@@ -487,17 +532,23 @@ Dispose the buffer when it is no longer needed to release its unmanaged memory.
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Unmanaged/PartitionedBuffer.cs/#L224"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
+
 
   <h2 class="section" id="methods">Methods
 </h2>
 
 
-  <a id="Jitter2_Unmanaged_PartitionedBuffer_1_Allocate_" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.Allocate*" data-overload></a>
+  <a id="Jitter2_Unmanaged_PartitionedBuffer_1_Allocate_" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.Allocate*"></a>
 
-  <h3 id="Jitter2_Unmanaged_PartitionedBuffer_1_Allocate_System_Boolean_System_Boolean_" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.Allocate(System.Boolean,System.Boolean)">
-    <span dir="auto">Allocate(bool, bool)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Unmanaged/PartitionedBuffer.cs/#L409"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Unmanaged_PartitionedBuffer_1_Allocate_System_Boolean_System_Boolean_" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.Allocate(System.Boolean,System.Boolean)">Allocate(bool, bool)</h3>
+  <code>JHandle&lt;T&gt;</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Adds an element, growing the buffer if needed.</p>
 </div>
@@ -544,13 +595,19 @@ against resizing.</p>
   </dl>
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Unmanaged/PartitionedBuffer.cs/#L409"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_Unmanaged_PartitionedBuffer_1_Dispose_" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.Dispose*" data-overload></a>
 
-  <h3 id="Jitter2_Unmanaged_PartitionedBuffer_1_Dispose" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.Dispose">
-    <span dir="auto">Dispose()</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Unmanaged/PartitionedBuffer.cs/#L525"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_Unmanaged_PartitionedBuffer_1_Dispose_" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.Dispose*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Unmanaged_PartitionedBuffer_1_Dispose" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.Dispose">Dispose()</h3>
+  <code>void</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Releases the buffer's unmanaged memory and invalidates all handles, spans, and element references.</p>
 </div>
@@ -571,13 +628,19 @@ against resizing.</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Unmanaged/PartitionedBuffer.cs/#L525"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_Unmanaged_PartitionedBuffer_1_Finalize_" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.Finalize*" data-overload></a>
 
-  <h3 id="Jitter2_Unmanaged_PartitionedBuffer_1_Finalize" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.Finalize">
-    <span dir="auto">~PartitionedBuffer()</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Unmanaged/PartitionedBuffer.cs/#L522"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_Unmanaged_PartitionedBuffer_1_Finalize_" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.Finalize*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Unmanaged_PartitionedBuffer_1_Finalize" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.Finalize">~PartitionedBuffer()</h3>
+  <code>void</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"></div>
   <div class="markdown level1 conceptual"></div>
@@ -597,13 +660,19 @@ against resizing.</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Unmanaged/PartitionedBuffer.cs/#L522"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_Unmanaged_PartitionedBuffer_1_Free_" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.Free*" data-overload></a>
 
-  <h3 id="Jitter2_Unmanaged_PartitionedBuffer_1_Free_Jitter2_Unmanaged_JHandle__0__" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.Free(Jitter2.Unmanaged.JHandle{`0})">
-    <span dir="auto">Free(JHandle&lt;T&gt;)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Unmanaged/PartitionedBuffer.cs/#L252"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_Unmanaged_PartitionedBuffer_1_Free_" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.Free*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Unmanaged_PartitionedBuffer_1_Free_Jitter2_Unmanaged_JHandle__0__" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.Free(Jitter2.Unmanaged.JHandle{`0})">Free(JHandle&lt;T&gt;)</h3>
+  <code>void</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Removes the associated unmanaged element from the buffer and invalidates the handle.</p>
 </div>
@@ -634,13 +703,19 @@ Do not use the handle or any cached references to its data.</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Unmanaged/PartitionedBuffer.cs/#L252"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_Unmanaged_PartitionedBuffer_1_GetHandle_" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.GetHandle*" data-overload></a>
 
-  <h3 id="Jitter2_Unmanaged_PartitionedBuffer_1_GetHandle__0__" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.GetHandle(`0@)">
-    <span dir="auto">GetHandle(ref T)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Unmanaged/PartitionedBuffer.cs/#L323"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_Unmanaged_PartitionedBuffer_1_GetHandle_" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.GetHandle*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Unmanaged_PartitionedBuffer_1_GetHandle__0__" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.GetHandle(`0@)">GetHandle(ref T)</h3>
+  <code>JHandle&lt;T&gt;</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Returns the handle of the object. O(1) operation.</p>
 </div>
@@ -673,13 +748,19 @@ Do not use the handle or any cached references to its data.</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Unmanaged/PartitionedBuffer.cs/#L323"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_Unmanaged_PartitionedBuffer_1_GetIndex_" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.GetIndex*" data-overload></a>
 
-  <h3 id="Jitter2_Unmanaged_PartitionedBuffer_1_GetIndex_Jitter2_Unmanaged_JHandle__0__" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.GetIndex(Jitter2.Unmanaged.JHandle{`0})">
-    <span dir="auto">GetIndex(JHandle&lt;T&gt;)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Unmanaged/PartitionedBuffer.cs/#L390"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_Unmanaged_PartitionedBuffer_1_GetIndex_" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.GetIndex*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Unmanaged_PartitionedBuffer_1_GetIndex_Jitter2_Unmanaged_JHandle__0__" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.GetIndex(Jitter2.Unmanaged.JHandle{`0})">GetIndex(JHandle&lt;T&gt;)</h3>
+  <code>int</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Gets the index of the element referred to by the handle.</p>
 </div>
@@ -712,13 +793,19 @@ Do not use the handle or any cached references to its data.</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Unmanaged/PartitionedBuffer.cs/#L390"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_Unmanaged_PartitionedBuffer_1_IsActive_" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.IsActive*" data-overload></a>
 
-  <h3 id="Jitter2_Unmanaged_PartitionedBuffer_1_IsActive_Jitter2_Unmanaged_JHandle__0__" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.IsActive(Jitter2.Unmanaged.JHandle{`0})">
-    <span dir="auto">IsActive(JHandle&lt;T&gt;)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Unmanaged/PartitionedBuffer.cs/#L333"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_Unmanaged_PartitionedBuffer_1_IsActive_" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.IsActive*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Unmanaged_PartitionedBuffer_1_IsActive_Jitter2_Unmanaged_JHandle__0__" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.IsActive(Jitter2.Unmanaged.JHandle{`0})">IsActive(JHandle&lt;T&gt;)</h3>
+  <code>bool</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Checks if the element is stored as an active element. O(1).</p>
 </div>
@@ -751,13 +838,19 @@ Do not use the handle or any cached references to its data.</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Unmanaged/PartitionedBuffer.cs/#L333"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_Unmanaged_PartitionedBuffer_1_MoveToActive_" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.MoveToActive*" data-overload></a>
 
-  <h3 id="Jitter2_Unmanaged_PartitionedBuffer_1_MoveToActive_Jitter2_Unmanaged_JHandle__0__" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.MoveToActive(Jitter2.Unmanaged.JHandle{`0})">
-    <span dir="auto">MoveToActive(JHandle&lt;T&gt;)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Unmanaged/PartitionedBuffer.cs/#L343"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_Unmanaged_PartitionedBuffer_1_MoveToActive_" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.MoveToActive*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Unmanaged_PartitionedBuffer_1_MoveToActive_Jitter2_Unmanaged_JHandle__0__" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.MoveToActive(Jitter2.Unmanaged.JHandle{`0})">MoveToActive(JHandle&lt;T&gt;)</h3>
+  <code>void</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Moves an object from inactive to active.</p>
 </div>
@@ -784,13 +877,19 @@ Do not use the handle or any cached references to its data.</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Unmanaged/PartitionedBuffer.cs/#L343"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_Unmanaged_PartitionedBuffer_1_MoveToInactive_" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.MoveToInactive*" data-overload></a>
 
-  <h3 id="Jitter2_Unmanaged_PartitionedBuffer_1_MoveToInactive_Jitter2_Unmanaged_JHandle__0__" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.MoveToInactive(Jitter2.Unmanaged.JHandle{`0})">
-    <span dir="auto">MoveToInactive(JHandle&lt;T&gt;)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Unmanaged/PartitionedBuffer.cs/#L361"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_Unmanaged_PartitionedBuffer_1_MoveToInactive_" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.MoveToInactive*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Unmanaged_PartitionedBuffer_1_MoveToInactive_Jitter2_Unmanaged_JHandle__0__" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.MoveToInactive(Jitter2.Unmanaged.JHandle{`0})">MoveToInactive(JHandle&lt;T&gt;)</h3>
+  <code>void</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Moves an object from active to inactive.</p>
 </div>
@@ -817,13 +916,19 @@ Do not use the handle or any cached references to its data.</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Unmanaged/PartitionedBuffer.cs/#L361"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
 
-  <a id="Jitter2_Unmanaged_PartitionedBuffer_1_Swap_" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.Swap*" data-overload></a>
 
-  <h3 id="Jitter2_Unmanaged_PartitionedBuffer_1_Swap_System_Int32_System_Int32_" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.Swap(System.Int32,System.Int32)">
-    <span dir="auto">Swap(int, int)</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Unmanaged/PartitionedBuffer.cs/#L377"><i class="bi bi-code-slash"></i></a>
-  </h3>
+  <a id="Jitter2_Unmanaged_PartitionedBuffer_1_Swap_" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.Swap*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Unmanaged_PartitionedBuffer_1_Swap_System_Int32_System_Int32_" data-uid="Jitter2.Unmanaged.PartitionedBuffer`1.Swap(System.Int32,System.Int32)">Swap(int, int)</h3>
+  <code>void</code>
+  </summary>
+  <div class="api-description">
 
   <div class="markdown level1 summary"><p>Swap two entries based on their index. Adjusts handles accordingly.</p>
 </div>
@@ -853,6 +958,10 @@ Do not use the handle or any cached references to its data.</p>
 
 
 
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Unmanaged/PartitionedBuffer.cs/#L377"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
+
 
 
 </article>
@@ -874,7 +983,7 @@ Do not use the handle or any cached references to its data.</p>
     <footer class="border-top text-secondary">
       <div class="container-xxl">
         <div class="flex-fill">
-          <span>Made with <a href="https://dotnet.github.io/docfx">docfx</a></span>
+          <nav aria-label="Project links"><a href="https://github.com/notgiven688/jitterphysics2">GitHub</a><a href="https://www.nuget.org/packages/Jitter2">NuGet</a><a href="https://github.com/notgiven688/breakwater">Breakwater demo</a><a href="https://github.com/notgiven688/jitterphysics2/blob/main/LICENSE">MIT License</a></nav>
         </div>
       </div>
     </footer>
