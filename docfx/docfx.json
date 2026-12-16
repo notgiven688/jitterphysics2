@@ -33,8 +33,7 @@
           "docs/articles/demo.js",
           "home/**",
           "logo.png",
-          "favicon.ico",
-          "AppBundle/**"
+          "favicon.ico"
         ]
       }
     ],

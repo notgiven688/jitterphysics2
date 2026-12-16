@@ -1,4 +1,4 @@
-/* Use immediate navigation, including links out of DocFX to the standalone playground. */
+/* Keep navigation between pages immediate. */
 @view-transition { navigation: none; }
 
 /* The same typefaces as the desktop demo and its code samples. */

@@ -1,10 +1,10 @@
-"""Keep font requests on the site, including in DocFX's standalone demos."""
+"""Keep font requests local on the site and in its interactive articles."""
 
 from pathlib import Path
 
 
 # Block remote stylesheets before they can contact a font provider. DocFX
-# embeds its heading icons as data URLs, and the WebAssembly demo uses fetch.
+# embeds its heading icons as data URLs.
 POLICY = (
     '<meta http-equiv="Content-Security-Policy" content="'
     "font-src 'self' data:; style-src 'self' 'unsafe-inline'; "

@@ -93,7 +93,7 @@ JitterDemo uses [GLFW](https://www.glfw.org/) for accessing OpenGL and managing 
 
 ## Documentation
 
-Explore the [guides](https://jitterphysics.com/docs/introduction.html), [API reference](https://jitterphysics.com/api/Jitter2.html), and [interactive playground](https://jitterphysics.com/AppBundle/index.html).
+Explore the [guides](https://jitterphysics.com/docs/introduction.html) and [API reference](https://jitterphysics.com/api/Jitter2.html).
 
 ## Credits
 

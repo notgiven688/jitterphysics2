@@ -26,4 +26,4 @@ Start with [your first simulation](first-simulation.md) and [time steps](time-st
 - [Articles](articles/index.md) — Explore the algorithms behind the engine.
 - [Changelog](changelog.md) — Read about changes between releases.
 
-Watch [four scenes from JitterDemo](~/index.md) or try the [interactive playground](~/AppBundle/index.html) in your browser.
+Watch [four scenes from JitterDemo](~/index.md).
