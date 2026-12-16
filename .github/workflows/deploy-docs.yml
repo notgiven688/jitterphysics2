@@ -26,6 +26,9 @@ jobs:
         run: docfx build
         working-directory: docfx
 
+      - name: Restrict web fonts to this site
+        run: python3 docfx/local_fonts.py
+
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4
         with:

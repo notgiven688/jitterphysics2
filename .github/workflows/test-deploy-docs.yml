@@ -25,3 +25,6 @@ jobs:
       - name: Build documentation
         run: docfx build
         working-directory: docfx
+
+      - name: Restrict web fonts to this site
+        run: python3 docfx/local_fonts.py
