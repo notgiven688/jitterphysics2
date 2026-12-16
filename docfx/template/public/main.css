@@ -93,7 +93,7 @@ a:hover, .nav-link:hover { color: var(--jp-active); }
 body[data-layout] > header { height: var(--jp-header); }
 .navbar > .container-xxl { align-self: stretch; }
 .navbar-brand { padding: 0; margin-right: clamp(20px, 4.2vw, 48px); }
-.navbar-brand #logo { width: 102px; height: auto; }
+.navbar-brand #logo { width: 102px; max-width: 100%; height: auto; }
 .navbar [data-bs-target="#navpanel"] { display: none; }
 .navbar #navpanel { display: flex; flex: 1; align-self: stretch; }
 
@@ -134,7 +134,7 @@ body[data-layout] > header { height: var(--jp-header); }
 .navbar #navbar form.search { order: 1; margin: 0 0 0 auto; align-self: center; }
 .navbar #navbar form.icons { order: 2; margin: 0 0 0 10px; }
 
-#navbar .icons .dropdown-toggle {
+#navbar .icons .btn {
   display: grid;
   place-items: center;
   width: 36px;
@@ -145,7 +145,7 @@ body[data-layout] > header { height: var(--jp-header); }
 }
 
 #navbar .dropdown-toggle::after { display: none; }
-#navbar .dropdown-toggle:hover { background: var(--jp-surface); color: var(--jp-ink); }
+#navbar .icons .btn:is(:hover, :focus-visible) { background: var(--jp-surface); color: var(--jp-ink); }
 
 #navbar .dropdown-menu {
   --bs-dropdown-bg: var(--jp-panel);
@@ -574,6 +574,7 @@ article .api-description dl.parameters dt { margin-block: 6px; }
 }
 
 @media (max-width: 710px) {
+  .navbar-brand { min-width: 0; margin-right: 14px; }
   .navbar #navbar form.search::after { display: none; }
   #navbar #search-query {
     padding: 0;
@@ -616,6 +617,7 @@ article .api-description dl.parameters dt { margin-block: 6px; }
     position: absolute;
     inset: auto var(--jp-pad) 0;
     height: 44px;
+    gap: 0;
     justify-content: space-between;
   }
   #navbar .navbar-nav .nav-link { font-size: 13px; }

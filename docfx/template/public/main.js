@@ -51,10 +51,12 @@ function setupNavigation() {
       }
     })
   })
-  onRender(navbar, '.dropdown-toggle', picker => {
+  onRender(navbar, '.icons .dropdown-toggle', picker => {
+    for (const button of navbar.querySelectorAll('.icons .btn[title]')) {
+      button.setAttribute('aria-label', button.title)
+    }
     picker.href = '#'
     picker.setAttribute('role', 'button')
-    picker.setAttribute('aria-label', picker.title)
     picker.addEventListener('keydown', event => {
       if (event.key === ' ') {
         event.preventDefault()
@@ -111,6 +113,10 @@ function setupMembers() {
 }
 
 export default {
+  iconLinks: [
+    { icon: 'github', href: 'https://github.com/notgiven688/jitterphysics2', title: 'GitHub' },
+    { icon: 'box-seam', href: 'https://www.nuget.org/packages/Jitter2', title: 'NuGet' }
+  ],
   start() {
     setupNavigation()
     setupSearch()
