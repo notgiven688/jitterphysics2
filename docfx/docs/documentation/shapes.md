@@ -9,6 +9,11 @@ Each shape implements `ISupportFeature`, which extends `ISupportMappable`, so it
 > A concave shape can be represented by combining multiple convex shapes on a single rigid body.
 > Third-party libraries for 'convex decomposition' can be used to generate convex hulls from arbitrary meshes.
 
+<figure class="doc-figure">
+  <img src="images/convex-decomposition.webp" width="640" height="474" alt="Falling teapots with distinct blue, orange and white pieces around the spouts, handles and bodies.">
+  <figcaption>Each teapot in JitterDemo is a single rigid body. The colors mark its individual convex hulls.</figcaption>
+</figure>
+
 ## Changing an attached shape
 
 After changing an attached shape's dimensions or local transform, update its collision bounds, cached contacts, and, if needed, the body's mass properties. Do this between calls to `world.Step`:

@@ -4,7 +4,7 @@ Speculative contacts help prevent **tunneling**, where a moving object passes th
 
 The method explored here repeats collision detection after such an impulse. This article uses the name **Iterative Speculative Contact Discovery (ISCD)** for that approach: detect a speculative contact, apply its impulse, then detect again using the updated velocities.
 
-The discussion assumes a standard impulse-based rigid-body solver. An interactive example appears below.
+The discussion assumes a standard impulse-based rigid-body solver. An [interactive example](#interactive-example) appears below.
 
 ## Predicting a collision
 
@@ -14,7 +14,7 @@ Continuous collision detection (CCD) finds the crossing by **sweeping** the sphe
 
 A **speculative contact** turns that prediction into a constraint for the impulse solver. Unlike a regular contact, its two contact points are still separated. The constraint allows the sphere to close the 10-unit gap during this timestep, but not to travel through the wall. The solver applies an impulse that removes the excess closing velocity.
 
-<figure class="ccd-figure">
+<figure class="doc-figure">
   <img src="images/speculative-contact.svg" width="680" height="380" alt="Two predictions from the same starting position. At the original speed, a sphere passes through a thin wall. After a speculative contact reduces its speed, the predicted sphere ends at the wall. The contact is represented by one point on the sphere and one on the wall at the sweep origin.">
   <figcaption>Both rows start at the same position. The dashed circle shows the predicted position at the end of the step. After the speculative impulse, the prediction ends at the wall instead of passing through it. Bounce is omitted.</figcaption>
 </figure>
@@ -39,7 +39,7 @@ where $v$ is its linear velocity, $\omega$ its angular velocity, and $r$ points 
 
 The new motion is shown below. A now reaches the wall as intended, but B rotates into it. The first sweep could not find this second collision because the box was not rotating until the solver responded at A.
 
-<figure class="ccd-figure">
+<figure class="doc-figure">
   <img src="images/box-speculative-contact.svg" width="680" height="640" alt="A slightly tilted box approaches the same wall as the sphere. The first sweep finds corner A, represented by one point on the box and one on the wall. A speculative push at A slows the box and starts it turning. In the new prediction A remains at the wall, but the box rotates into the obstacle.">
   <figcaption>The solid box is the starting pose in both rows. The lower dashed box is the end-of-step prediction after the impulse at A. The overlap at B is highlighted in red, but no contact has been created there yet.</figcaption>
 </figure>
@@ -66,7 +66,7 @@ The sequence continues:
 
 Every discovery pass detects contacts using the updated velocities, then solves every contact discovered so far. Even if detection finds no new contact, the accumulated contacts are solved again. The contact at A therefore remains active when B is added, and the response at B can correct the impulse at A. Because that response may change the predicted motion again, discovery continues for a fixed number of passes.
 
-<figure class="ccd-figure">
+<figure class="doc-figure">
   <img src="images/iterative-speculative-contact-discovery.svg" width="680" height="650" alt="Three-stage diagram of iterative speculative contact discovery. The first sweep predicts contact A, represented by one point on the box and one on the wall. A local response changes the box's velocity. A second sweep predicts the paired points of contact B while A remains registered.">
   <figcaption>Detect A, respond at A, then detect B. In the final panel, both contacts are known. The dashed box is the prediction that revealed B, not the final pose after both contacts have been solved.</figcaption>
 </figure>
@@ -91,7 +91,7 @@ The demo uses a standard impulse solver with a fixed $1/30$-second step. Compare
 
 Use **Pause** and **Step 1/30 s** to inspect individual timesteps. The dashed outlines show the end-of-step poses predicted from the current velocities.
 
-<iframe class="ccd-demo" src="iscd-demo.html" width="760" height="610" loading="lazy" title="Interactive demonstration of iterative speculative contact discovery"></iframe>
+<iframe id="demo" class="doc-demo" src="iscd-demo.html" width="760" height="610" loading="lazy" title="Interactive demonstration of iterative speculative contact discovery"></iframe>
 
 ## What still needs care
 
@@ -106,11 +106,3 @@ Predicted contacts do not apply restitution.
 ISCD is implemented in [Jitter's continuous collision detection](../documentation/bodies.md#continuous-collision-detection).
 
 *Disclosure: This article was written with the help of AI. The ISCD idea itself came from the author, not the AI; no claim is made that similar methods have not appeared elsewhere.*
-
-<style>
-.ccd-figure { margin: 1.5rem 0; }
-.ccd-figure img { display: block; width: 100%; height: auto; border-radius: 0.75rem; }
-.ccd-figure figcaption { margin-top: 0.75rem; font-size: 0.9rem; line-height: 1.6; color: var(--bs-secondary-color); }
-.ccd-demo { display: block; width: 100%; max-width: 760px; border: 0; margin: 1.5rem 0 0; }
-.ccd-demo + h2 { margin-top: 1rem; }
-</style>

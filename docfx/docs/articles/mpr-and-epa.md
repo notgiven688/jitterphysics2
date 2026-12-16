@@ -18,7 +18,7 @@ The final portal gives a contact normal, an estimated penetration depth, and con
 
 Deep inside a long, thin Minkowski difference, the portal can settle on the wrong side. The figure shows a two-dimensional section, where the tetrahedron becomes a triangle. The origin lies inside the triangle made from an interior point $v_0$ and the two vertices on the right. Its right edge is a valid portal, with a normal pointing right. But the *top boundary of the Minkowski difference* is much closer to the origin.
 
-<figure class="mpr-figure">
+<figure class="doc-figure">
   <img src="images/mpr-local-portal.svg" width="760" height="440" alt="A long thin Minkowski difference contains the origin. A triangle from an interior point to the two right vertices also contains it. The selected right portal has depth 2 and a rightward normal, while the nearest top boundary has depth 0.3 and an upward normal.">
   <figcaption>The right edge is the portal selected by this local search. The top edge of the Minkowski difference is the global answer. The slanted sides of the triangle are interior chords, not candidate collision boundaries.</figcaption>
 </figure>
@@ -49,17 +49,10 @@ The lower view shows the Minkowski sum of the bar and a disk, shifted opposite t
 
 The demo runs EPA at every overlapping position so that the answers can be compared. The cutoff described above would skip EPA for sufficiently small MPR depths.
 
-<iframe class="mpr-demo" src="mpr-epa-demo.html" width="760" height="900" loading="lazy" title="Interactive MPR and EPA comparison for a draggable circle, fixed bar, and Minkowski sum"></iframe>
+<iframe id="demo" class="doc-demo" src="mpr-epa-demo.html" width="760" height="900" loading="lazy" title="Interactive MPR and EPA comparison for a draggable circle, fixed bar, and Minkowski sum"></iframe>
 
 This lets a physics engine use MPR for shallow contacts and pay for EPA's broader search when the reported depth is large enough to matter.
 
 For a concrete implementation of this MPR–EPA handoff, see [NarrowPhase.cs](https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/NarrowPhase.cs).
 
 *Disclosure: AI helped write this article. The observations and the idea of using a depth threshold to hand MPR's portal to EPA came from the author.*
-
-<style>
-.mpr-figure { margin: 1.5rem 0; }
-.mpr-figure img { display: block; width: 100%; height: auto; border-radius: 0.75rem; }
-.mpr-figure figcaption { margin-top: 0.75rem; font-size: 0.9rem; line-height: 1.6; color: var(--bs-secondary-color); }
-.mpr-demo { display: block; width: 100%; max-width: 760px; border: 0; margin: 1.5rem 0; }
-</style>

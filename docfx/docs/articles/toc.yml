@@ -1,4 +1,9 @@
-- name: Iterative Speculative Contact Discovery
-  href: iterative-speculative-contact-discovery.md
-- name: MPR and EPA for Penetration Depth
-  href: mpr-and-epa.md
+- name: All articles
+  href: index.md
+- name: Collision detection
+  expanded: true
+  items:
+    - name: Iterative Speculative Contact Discovery
+      href: iterative-speculative-contact-discovery.md
+    - name: MPR and EPA for Penetration Depth
+      href: mpr-and-epa.md

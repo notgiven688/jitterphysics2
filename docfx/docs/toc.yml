@@ -1,10 +1,37 @@
-- name: Documentation
+- name: Guide index
   href: introduction.md
 - name: Quickstart
   expanded: true
   items:
+    - name: Your first simulation
+      href: first-simulation.md
+    - name: Time steps
+      href: time-steps.md
+- name: Concepts
+  expanded: true
+  items:
+    - name: General
+      href: documentation/general.md
+    - name: World
+      href: documentation/world.md
+    - name: Rigid bodies
+      href: documentation/bodies.md
+    - name: Shapes
+      href: documentation/shapes.md
+    - name: Arbiters
+      href: documentation/arbiters.md
+    - name: Constraints
+      href: documentation/constraints.md
+    - name: Dynamic tree
+      href: documentation/dynamictree.md
+    - name: Collision filters
+      href: documentation/filters.md
+    - name: Soft bodies
+      href: documentation/softbodies.md
+- name: Tutorials
+  expanded: true
+  items:
     - name: Boxes
-      expanded: true
       items:
         - name: Project Setup
           href: tutorials/boxes/project-setup.md
@@ -13,7 +40,6 @@
         - name: Hello World
           href: tutorials/boxes/hello-world.md
     - name: Teapots
-      expanded: true
       items:
         - name: Project Setup
           href: tutorials/teapots/project-setup.md
@@ -24,7 +50,6 @@
         - name: Aftermath
           href: tutorials/teapots/aftermath.md
     - name: Hinge
-      expanded: true
       items:
         - name: Project Setup
           href: tutorials/hinge/project-setup.md
@@ -34,26 +59,5 @@
           href: tutorials/hinge/debug-drawer.md
         - name: Hello World
           href: tutorials/hinge/hello-world.md
-- name: Overview
-  expanded: true
-  items:
-    - name: General
-      href: documentation/general.md
-    - name: World
-      href: documentation/world.md
-    - name: Rigid Bodies
-      href: documentation/bodies.md
-    - name: Shapes
-      href: documentation/shapes.md
-    - name: Arbiters
-      href: documentation/arbiters.md
-    - name: Constraints
-      href: documentation/constraints.md
-    - name: Dynamic Tree
-      href: documentation/dynamictree.md
-    - name: Collision Filters
-      href: documentation/filters.md
-    - name: Soft Bodies
-      href: documentation/softbodies.md
 - name: Changelog
   href: changelog.md

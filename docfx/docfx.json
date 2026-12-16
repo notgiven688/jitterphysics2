@@ -30,6 +30,8 @@
           "images/**",
           "docs/**/images/**",
           "docs/**/*.html",
+          "docs/articles/demo.js",
+          "home/**",
           "logo.png",
           "favicon.ico",
           "AppBundle/**"
@@ -43,10 +45,12 @@
       "template"
     ],
     "globalMetadata": {
+      "_lang": "en",
       "_appName": "",
       "_appTitle": "Jitter2",
       "_appFaviconPath": "favicon.ico",
       "_appLogoPath": "logo.png",
+      "_appFooter": "<nav aria-label=\"Project links\"><a href=\"https://github.com/notgiven688/jitterphysics2\">GitHub</a><a href=\"https://www.nuget.org/packages/Jitter2\">NuGet</a><a href=\"https://github.com/notgiven688/breakwater\">Breakwater demo</a><a href=\"https://github.com/notgiven688/jitterphysics2/blob/main/LICENSE\">MIT License</a></nav>",
       "_enableSearch": true,
       "pdf": false,
       "_gitUrlPattern": "github",
@@ -54,6 +58,10 @@
         "repo": "https://github.com/notgiven688/jitterphysics2",
         "branch": "main"
       }
+    },
+    "fileMetadata": {
+      "_disableTocFilter": { "docs/**/*.md": true },
+      "_disableAffix": { "docs/articles/*.md": true }
     }
   }
 }

@@ -4,7 +4,7 @@ title: Jitter2 documentation
 
 # Jitter2 documentation
 
-Learn to build a simulation with Jitter2, then explore the engine's bodies, shapes, and constraints. Use the navigation on the left to browse the tutorials and reference guides.
+Start with [your first simulation](first-simulation.md) and [time steps](time-steps.md), then explore the engine's bodies, shapes, and constraints.
 
 ## Start with a tutorial
 
@@ -23,7 +23,7 @@ Learn to build a simulation with Jitter2, then explore the engine's bodies, shap
 ## Explore further
 
 - [API reference](~/api/Jitter2.yml) — Look up public types and methods.
-- [Articles](articles/iterative-speculative-contact-discovery.md) — Explore the algorithms behind the engine.
+- [Articles](articles/index.md) — Explore the algorithms behind the engine.
 - [Changelog](changelog.md) — Read about changes between releases.
 
-Want to try Jitter2 first? Return to [Home](~/index.md) to launch the interactive playground.
+Watch [four scenes from JitterDemo](~/index.md) or try the [interactive playground](~/AppBundle/index.html) in your browser.

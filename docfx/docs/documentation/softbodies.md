@@ -2,6 +2,11 @@
 
 A soft body in Jitter2 is built from the rigid-body machinery. Each vertex is a rigid body that acts as a point mass, springs are constraints between those vertices, and the soft body's collision shapes follow the vertices as they move. `SoftBody` groups these parts, keeps their activation state in sync, and removes them together.
 
+<figure class="doc-figure">
+  <img src="images/cloth.webp" width="640" height="474" alt="A blue sheet sags under a box, a sphere and a capsule.">
+  <figcaption>JitterDemo pins the four corners of the cloth. The remaining vertices move under the weight of the falling bodies.</figcaption>
+</figure>
+
 ## Setting up the world
 
 The world's built-in collision detection handles pairs of `RigidBodyShape` only. Soft bodies need two filters:

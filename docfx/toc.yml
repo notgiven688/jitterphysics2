@@ -1,8 +1,8 @@
 - name: Home
   href: index.md
-- name: Documentation
+- name: Guides
   href: ./docs/
 - name: Articles
   href: ./docs/articles/
-- name: API (single precision)
+- name: API
   href: api/
