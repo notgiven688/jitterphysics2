@@ -4,10 +4,10 @@
  * SPDX-License-Identifier: MIT
  */
 
-// #define DEBUG_EDGEFILTER
-
+using System;
 using System.Runtime.CompilerServices;
 using Jitter2.Collision.Shapes;
+using Jitter2.DataStructures;
 using Jitter2.Dynamics;
 using Jitter2.LinearMath;
 
@@ -18,8 +18,10 @@ namespace Jitter2.Collision;
 /// </summary>
 /// <remarks>
 /// Adjusts or discards contacts near shared edges using the mesh's neighboring triangles.
-/// Boundary edges are left unchanged. Contacts directed into the back face within
-/// <see cref="AngleThreshold"/> of the reversed triangle normal are discarded.
+/// When a face normal replaces the collision normal, point and line contacts are clipped
+/// to the supporting triangle. Boundary edges are left unchanged. Contacts directed
+/// into the back face within <see cref="AngleThreshold"/> of the reversed triangle
+/// normal are discarded.
 /// </remarks>
 public class TriangleEdgeCollisionFilter : INarrowPhaseFilter
 {
@@ -85,8 +87,10 @@ public class TriangleEdgeCollisionFilter : INarrowPhaseFilter
     }
 
     private EdgeContactEvaluation EvaluateTriangleContact(TriangleShape triangleShape, bool triangleIsShapeB,
-        in JVector contactPoint, in JVector normal, out JVector triangleNormal, out JVector neighborNormal)
+        in JVector contactPoint, in JVector normal, out JVector triangleNormal, out JVector neighborNormal,
+        out int neighborIndex)
     {
+        neighborIndex = -1;
         ref readonly var triangle = ref triangleShape.Mesh.Indices[triangleShape.Index];
 
         triangleNormal = triangle.Normal;
@@ -120,27 +124,122 @@ public class TriangleEdgeCollisionFilter : INarrowPhaseFilter
             return EdgeContactEvaluation.Keep;
         }
 
-        if (d0 < d1 && d0 < d2)
-        {
-            if (triangle.NeighborC == -1) return EdgeContactEvaluation.Keep;
-            neighborNormal = triangleShape.Mesh.Indices[triangle.NeighborC].Normal;
-        }
-        else if (d1 < d2)
-        {
-            if (triangle.NeighborB == -1) return EdgeContactEvaluation.Keep;
-            neighborNormal = triangleShape.Mesh.Indices[triangle.NeighborB].Normal;
-        }
-        else
-        {
-            if (triangle.NeighborA == -1) return EdgeContactEvaluation.Keep;
-            neighborNormal = triangleShape.Mesh.Indices[triangle.NeighborA].Normal;
-        }
+        neighborIndex = d0 < d1 && d0 < d2 ? triangle.NeighborC :
+            d1 < d2 ? triangle.NeighborB : triangle.NeighborA;
+        if (neighborIndex < 0) return EdgeContactEvaluation.Keep;
 
-        neighborNormal = JVector.Transform(neighborNormal, triangleShape.RigidBody.Data.Orientation);
+        neighborNormal = JVector.Transform(triangleShape.Mesh.Indices[neighborIndex].Normal,
+            triangleShape.RigidBody.Data.Orientation);
 
         if (triangleIsShapeB) JVector.NegateInPlace(ref neighborNormal);
 
         return EdgeContactEvaluation.Edge;
+    }
+
+    private struct NeighborQuery(TriangleShape shape, int index) : ISink<IDynamicTreeProxy>
+    {
+        public bool Found;
+
+        public void Add(in IDynamicTreeProxy item)
+        {
+            if (item is TriangleShape t && t.Mesh == shape.Mesh && t.Index == index && t.RigidBody == shape.RigidBody)
+                Found = true;
+        }
+    }
+
+    private static bool HasNeighbor(TriangleShape shape, int index)
+    {
+        // CreateAllShapes normally puts mesh indices in body order. For a compound
+        // or a subset, check the tree at the neighbor's center instead of scanning the mesh.
+        var body = shape.RigidBody;
+        var shapes = body.Shapes;
+        if (shapes.Count == 1) return false;
+        if (index < shapes.Count && shapes[index] is TriangleShape t && t.Mesh == shape.Mesh && t.Index == index)
+            return true;
+
+        ref readonly var neighbor = ref shape.Mesh.Indices[index];
+        var v = shape.Mesh.Vertices;
+        JVector center = (v[neighbor.IndexA] + v[neighbor.IndexB] + v[neighbor.IndexC]) * (Real)(1.0 / 3.0);
+        center = body.Position + JVector.Transform(center, body.Orientation);
+        var query = new NeighborQuery(shape, index);
+        body.World.DynamicTree.Query(ref query, new JBoundingBox(center, center));
+        return query.Found;
+    }
+
+    // A very shallow crest or a narrow valley can put both support features just
+    // across the shared edge. Use the same lateral tolerance as point/edge clipping
+    // and constrain the anchor to the finite edge, including its endpoints.
+    private static bool TryEdgePoint(ReadOnlySpan<JVector> support, in JVector start, in JVector edge,
+        in JVector normal, out JVector point)
+    {
+        JVector inward = normal % edge;
+        point = support[0];
+        if (support.Length == 2 && JVector.Dot(support[1] - point, inward) > 0) point = support[1];
+        if (JVector.Dot(point - start, inward) >= 0) return false;
+
+        Real t = Math.Clamp(JVector.Dot(point - start, edge) / edge.LengthSquared(), (Real)0, (Real)1);
+        JVector onEdge = start + t * edge;
+        JVector shift = onEdge - point;
+        if ((shift % normal).LengthSquared() >= SupportFeatureSampler.DuplicatePointDistanceSq) return false;
+
+        point = onEdge - JVector.Dot(shift, normal) * normal;
+        return true;
+    }
+
+    private static EdgeContactEvaluation ClipToFace(TriangleShape shape, int neighborIndex, RigidBodyShape other,
+        ref JVector facePoint, ref JVector otherPoint, ref Real penetration)
+    {
+        // Work in mesh coordinates with the same support tolerance and clipping rules as the manifold.
+        ref readonly var triangle = ref shape.Mesh.Indices[shape.Index];
+        ref var meshBody = ref shape.RigidBody.Data;
+        ref var otherBody = ref other.RigidBody.Data;
+        var rotation = JQuaternion.ConjugateMultiply(meshBody.Orientation, otherBody.Orientation);
+        var offset = JVector.ConjugatedTransform(otherBody.Position - meshBody.Position, meshBody.Orientation);
+        Span<JVector> support = stackalloc JVector[ISupportFeature.MaxVertices];
+        int count = 0;
+        CollisionManifold.GetFeature(other, rotation, offset, -triangle.Normal, support, ref count);
+
+        // Face/face patches keep the existing edge correction.
+        if (count > 2) return EdgeContactEvaluation.Edge;
+
+        var vertices = shape.Mesh.Vertices;
+        ReadOnlySpan<JVector> face = [vertices[triangle.IndexA], vertices[triangle.IndexB], vertices[triangle.IndexC]];
+        Span<JVector> clipped = stackalloc JVector[2];
+        int clippedCount = CollisionManifold.ClipSegmentAgainstPolygon(support[0], support[count - 1],
+            face, 3, triangle.Normal, 1, clipped);
+        if (clippedCount == 0)
+        {
+            // Topological adjacency does not guarantee both triangles are attached.
+            if (!HasNeighbor(shape, neighborIndex)) return EdgeContactEvaluation.Edge;
+
+            JVector adjacent = shape.Mesh.Indices[neighborIndex].Normal;
+            if (adjacent == triangle.Normal) return EdgeContactEvaluation.Discard;
+
+            // Keep an edge point only if both faces place their support beyond this edge.
+            int i = neighborIndex == triangle.NeighborA ? 0 : neighborIndex == triangle.NeighborB ? 1 : 2;
+            JVector start = face[(i + 1) % 3];
+            JVector edge = face[(i + 2) % 3] - start;
+            if (!TryEdgePoint(support[..count], start, edge, triangle.Normal, out clipped[0]))
+                return EdgeContactEvaluation.Discard;
+
+            count = 0;
+            CollisionManifold.GetFeature(other, rotation, offset, -adjacent, support, ref count);
+            JVector inward = edge % adjacent;
+            for (int j = 0; j < count; j++)
+            {
+                if (JVector.Dot(support[j] - start, inward) >= 0) return EdgeContactEvaluation.Discard;
+            }
+        }
+
+        // Even when auxiliary contacts are disabled we need one supported pair.
+        JVector point = clipped[0];
+        if (clippedCount == 2 && JVector.Dot(clipped[1] - point, triangle.Normal) < 0) point = clipped[1];
+        penetration = JVector.Dot(face[0] - point, triangle.Normal);
+        if (penetration < 0) return EdgeContactEvaluation.Discard;
+
+        otherPoint = meshBody.Position + JVector.Transform(point, meshBody.Orientation);
+        facePoint = otherPoint + penetration * JVector.Transform(triangle.Normal, meshBody.Orientation);
+        return EdgeContactEvaluation.Keep;
     }
 
     /// <inheritdoc />
@@ -170,7 +269,8 @@ public class TriangleEdgeCollisionFilter : INarrowPhaseFilter
         if (triangleShape.RigidBody.MotionType == MotionType.Dynamic && !FilterDynamicBodies) return true;
 
         EdgeContactEvaluation evaluation = EvaluateTriangleContact(triangleShape, c2,
-            c1 ? pointA : pointB, normal, out JVector triangleNormal, out JVector neighborNormal);
+            c1 ? pointA : pointB, normal, out JVector triangleNormal, out JVector neighborNormal,
+            out int neighborIndex);
 
         if (evaluation == EdgeContactEvaluation.Discard) return false;
         if (evaluation == EdgeContactEvaluation.Keep) return true;
@@ -199,127 +299,51 @@ public class TriangleEdgeCollisionFilter : INarrowPhaseFilter
             }
 
             evaluation = EvaluateTriangleContact(triangleShape, c2,
-                c1 ? pointA : pointB, normal, out triangleNormal, out neighborNormal);
+                c1 ? pointA : pointB, normal, out triangleNormal, out neighborNormal, out neighborIndex);
 
             if (evaluation == EdgeContactEvaluation.Discard) return false;
             if (evaluation == EdgeContactEvaluation.Keep) return true;
         }
 
-        JVector midPoint = (Real)0.5 * (pointA + pointB);
-
-        // Now the fun part.
-        //
-        // we have a collision close to an edge, with
-        //
-        // triangleNormal -> the triangle normal where collision occurred
-        // neighborNormal -> the normal of the neighboring triangle
-        // normal         -> the collision normal
-        if (JVector.Dot(triangleNormal, neighborNormal) > cosAngle)
-        {
-            // triangleNormal and neighborNormal are the same
-            // ----------------------------------------------
-            Real f5 = JVector.Dot(normal, neighborNormal);
-            Real f6 = JVector.Dot(normal, triangleNormal);
-
-            if (f5 > f6)
-            {
-#if DEBUG_EDGEFILTER
-                Console.WriteLine($"case #1: adjusting; normal {normal} -> {neighborNormal}");
-#endif
-
-                if (!isSeparated)
-                {
-                    penetration = 0;
-                    pointA = pointB = midPoint;
-                }
-
-                normal = neighborNormal;
-            }
-            else
-            {
-#if DEBUG_EDGEFILTER
-                Console.WriteLine($"case #1: adjusting; normal {normal} -> {triangleNormal}");
-#endif
-
-                if (!isSeparated)
-                {
-                    penetration = 0;
-                    pointA = pointB = midPoint;
-                }
-
-                normal = triangleNormal;
-            }
-
-            return true;
-        }
-        // neighborNormal and triangleNormal are different
-        // -----------------------------------------------
-
-        // 1st step, project the normal onto the plane given by triangleNormal and neighborNormal
-        // by removing the component along the cross product axis
+        // Keep a genuine edge or vertex contact if its normal lies between the faces.
+        // The triple products ignore the component along the shared edge.
+        bool sharp = JVector.Dot(triangleNormal, neighborNormal) <= cosAngle;
         JVector cross = neighborNormal % triangleNormal;
-        Real crossLenSq = cross.LengthSquared();
-        JVector proj = normal - (cross * normal / crossLenSq) * cross;
-
-        if (proj.LengthSquared() < ProjectionThreshold * ProjectionThreshold)
+        Real lengthSq = cross.LengthSquared();
+        if (lengthSq > 0 && (sharp || !isSeparated))
         {
-#if DEBUG_EDGEFILTER
-            Console.WriteLine($"case #3: discarding");
+            JVector projected = normal;
+            if (sharp)
+            {
+                projected -= (cross * normal / lengthSq) * cross;
+                if (projected.LengthSquared() < ProjectionThreshold * ProjectionThreshold) return false;
+            }
 
-#endif
-            // Cannot project onto the plane, discard.
-            return false;
+            if (projected % neighborNormal * cross <= 0 && projected % triangleNormal * cross >= 0)
+                return true;
         }
 
-        // 2nd step, determine if "proj" is between neighborNormal and triangleNormal
-        //
-        //    /    neighborNormal
-        //   /
-        //  /
-        //  -----  proj
-        // \
-        //  \
-        //   \     triangleNormal
-        Real f1 = proj % neighborNormal * cross;
-        Real f2 = proj % triangleNormal * cross;
-
-        bool between = f1 <= (Real)0.0 && f2 >= (Real)0.0;
-
-        if (!between)
+        if (!isSeparated)
         {
-            // not in-between, snap normal
-            Real f3 = JVector.Dot(normal, neighborNormal);
-            Real f4 = JVector.Dot(normal, triangleNormal);
-
-            if (f3 > f4)
+            // Snapping a normal changes the supporting feature. An old point on the
+            // edge can now be far ahead of the resting line of a rolling cylinder.
+            evaluation = c1
+                ? ClipToFace(triangleShape, neighborIndex, shapeB, ref pointA, ref pointB, ref penetration)
+                : ClipToFace(triangleShape, neighborIndex, shapeA, ref pointB, ref pointA, ref penetration);
+            if (evaluation == EdgeContactEvaluation.Discard) return false;
+            if (evaluation == EdgeContactEvaluation.Keep)
             {
-#if DEBUG_EDGEFILTER
-                Console.WriteLine($"case #2: adjusting; normal {normal} -> {neighborNormal}");
-
-#endif
-                if (!isSeparated)
-                {
-                    penetration = 0;
-                    pointA = pointB = midPoint;
-                }
-
-                normal = neighborNormal;
-            }
-            else
-            {
-#if DEBUG_EDGEFILTER
-                Console.WriteLine($"case #2: adjusting; normal {normal} -> {triangleNormal}");
-#endif
-                if (!isSeparated)
-                {
-                    penetration = 0;
-                    pointA = pointB = midPoint;
-                }
-
                 normal = triangleNormal;
+                return true;
             }
+
+            penetration = 0;
+            pointA = pointB = (Real)0.5 * (pointA + pointB);
         }
 
+        // Preserve the anchors and separation supplied by a sweep.
+        normal = JVector.Dot(normal, neighborNormal) > JVector.Dot(normal, triangleNormal)
+            ? neighborNormal : triangleNormal;
         return true;
     }
 }

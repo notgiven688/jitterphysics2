@@ -65,7 +65,7 @@ public unsafe struct CollisionManifold
     // vertices rotated into world orientation and shifted by the offset.
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [SkipLocalsInit]
-    private static void GetFeature<T>(T shape, in JQuaternion orientation, in JVector offset,
+    internal static void GetFeature<T>(T shape, in JQuaternion orientation, in JVector offset,
         in JVector direction, Span<JVector> points, ref int count) where T : ISupportFeature
     {
         JVector.ConjugatedTransform(direction, orientation, out JVector localDirection);
@@ -178,7 +178,7 @@ public unsafe struct CollisionManifold
 
     // Clip a segment against the half-spaces of a convex polygon.
     // This is the polygon/segment fallback when one sampled feature collapses to a line.
-    private static int ClipSegmentAgainstPolygon(in JVector start, in JVector end,
+    internal static int ClipSegmentAgainstPolygon(in JVector start, in JVector end,
         ReadOnlySpan<JVector> polygon, int polygonCount, in JVector normal, Real sign, Span<JVector> clipped)
     {
         const Real epsilon = (Real)1e-3;
