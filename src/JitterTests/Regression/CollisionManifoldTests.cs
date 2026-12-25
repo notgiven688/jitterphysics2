@@ -126,6 +126,82 @@ public class CollisionManifoldTests
             Is.LessThan(epsilon));
     }
 
+    // At a shared edge the corrected normal can point along the neighboring face normal.
+    // The wheel's support point for that direction lies beyond the end of this triangle.
+    [TestCase(0, false)]
+    [TestCase(0, true)]
+    [TestCase(-1, false)]
+    [TestCase(-1, true)]
+    public void CylinderBeyondSharedEdge_KeepsTheCorrectedContact(int slope, bool cylinderFirst)
+    {
+        using World world = new();
+        TriangleMesh mesh = new(
+            [new JVector(0, 0, -1), new JVector(0, 0, 1), new JVector(-1, slope, 0), new JVector(1, 0, 0)],
+            [0, 2, 1, 1, 3, 0]);
+        var triangle = new TriangleShape(mesh, 0);
+        var ground = world.CreateRigidBody();
+        ground.MotionType = MotionType.Static;
+        ground.AddShape(triangle, MassInertiaUpdateMode.Preserve);
+
+        var cylinder = new CylinderShape((Real)0.4, (Real)0.5);
+        var wheel = world.CreateRigidBody();
+        wheel.AddShape(cylinder);
+        wheel.Orientation = JQuaternion.CreateRotationZ(MathR.PI / 4);
+        wheel.Position = new JVector((Real)0.4, (Real)0.3, 0);
+
+        RigidBodyShape a = cylinderFirst ? cylinder : triangle;
+        RigidBodyShape b = cylinderFirst ? triangle : cylinder;
+        Assert.That(NarrowPhase.MprEpa(a, b, a.RigidBody.Orientation, b.RigidBody.Orientation,
+            a.RigidBody.Position, b.RigidBody.Position, out var pA, out var pB, out var normal, out var depth), Is.True);
+        Assert.That(world.NarrowPhaseFilter!.Filter(a, b, ref pA, ref pB, ref normal, ref depth), Is.True);
+        Assert.That(normal, Is.EqualTo(cylinderFirst ? -JVector.UnitY : JVector.UnitY));
+        Assert.That(pA, Is.EqualTo(pB));
+
+        CollisionManifold manifold = default;
+        manifold.BuildManifold(a, b, pA, pB, normal);
+
+        Assert.That(manifold.Count, Is.EqualTo(1));
+        Assert.That(JVector.MaxAbs(manifold.ManifoldA[0] - pA), Is.LessThan((Real)1e-6));
+        Assert.That(JVector.MaxAbs(manifold.ManifoldB[0] - pB), Is.LessThan((Real)1e-6));
+    }
+
+    [Test]
+    public void DisjointPointFeatures_KeepTheOriginalPair()
+    {
+        SphereShape sphere = new(1);
+        JVector position = new(1, (Real)1.5, 0);
+        JVector contact = (Real)0.5 * position;
+        CollisionManifold manifold = default;
+        manifold.BuildManifold(sphere, sphere, JQuaternion.Identity, JQuaternion.Identity,
+            JVector.Zero, position, contact, contact, JVector.UnitY);
+
+        Assert.That(manifold.Count, Is.EqualTo(1));
+        Assert.That(manifold.ManifoldA[0], Is.EqualTo(contact));
+        Assert.That(manifold.ManifoldB[0], Is.EqualTo(contact));
+    }
+
+    // The ridge runs from x = -2 to x = 2. A sphere's top point corrects a small
+    // error along the ridge, but must never extend the ridge past its endpoint.
+    [TestCase(1.99, 1.99)]
+    [TestCase(2.25, 2.0)]
+    public void SphereAtEndOfRidge_UsesSupportPointOnlyOnTheSegment(double centerX, double expectedX)
+    {
+        JVector center = new((Real)centerX, (Real)(-1.875), (Real)0.001);
+        JVector end = new(2, -1, 0);
+        Real dx = center.X - end.X;
+        JVector spherePoint = new(2, center.Y + MathR.Sqrt(1 - dx * dx - center.Z * center.Z), 0);
+
+        CollisionManifold manifold = default;
+        manifold.BuildManifold(CreateRidgeSupport(), new SphereShape(1), JQuaternion.Identity, JQuaternion.Identity,
+            JVector.Zero, center, end, spherePoint, -JVector.UnitY);
+
+        Assert.That(manifold.Count, Is.EqualTo(1));
+        JVector expected = new((Real)expectedX, -1, 0);
+        Assert.That(JVector.MaxAbs(manifold.ManifoldA[0] - expected), Is.LessThan((Real)1e-6));
+        Assert.That(manifold.ManifoldB[0].X, Is.EqualTo((Real)expectedX).Within((Real)1e-6));
+        Assert.That(manifold.ManifoldB[0].Z, Is.Zero.Within((Real)1e-6));
+    }
+
     // The resting line of a curved side is spanned exactly by its two ends. The original contact
     // is not kept as a third point: it wanders along the line from step to step and would leave a
     // cached contact behind a rolling cylinder.

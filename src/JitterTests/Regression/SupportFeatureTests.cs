@@ -294,6 +294,28 @@ public class SupportFeatureTests
         }
     }
 
+    // Both long edges can be nearly perpendicular to the query even when the short edge
+    // is steeply tilted. The result must not depend on which end of the ridge comes first.
+    [TestCase(0.005, 2, 0, 3)]
+    [TestCase(-1, 2, 0, 2)]
+    [TestCase(-1, -2, 0, 2)]
+    [TestCase(-1, 2, -0.01, 2)]
+    [TestCase(-1, 2, -0.1, 1)]
+    public void ThinTriangle_SelectsTheSupportingFeature(double x, double y, double z, int expectedCount)
+    {
+        JVector[] points = [new(0, 0, -13), new(0, 0, 13), new((Real)0.1, 0, 13)];
+        JVector direction = new((Real)x, (Real)y, (Real)z);
+        Span<JVector> vertices = stackalloc JVector[ISupportFeature.MaxVertices];
+        for (int i = 0; i < 3; i++)
+        {
+            TriangleMesh mesh = new(points, [i, (i + 1) % 3, (i + 2) % 3]);
+            int count = new TriangleShape(mesh, 0).SupportFeature(direction, (Real)0.01, vertices);
+
+            Assert.That(count, Is.EqualTo(expectedCount));
+            Assert.That(vertices[..count].ToArray(), Is.EquivalentTo(points[..expectedCount]));
+        }
+    }
+
     // A hull reports a face as its convex outline in winding order around the direction, also when
     // the face is triangulated around one of its vertices. Tilted further than the tolerance off
     // the face, it reports the edge or vertex that stays highest.

@@ -154,6 +154,28 @@ public unsafe struct CollisionManifold
         return true;
     }
 
+    // Test the point against the finite segment in the contact plane. Correct small
+    // lateral errors directly, preserving the point's coordinate along the edge.
+    // Interpolating from a distant endpoint can introduce enough error to affect rolling speed.
+    private static bool ClipPointToSegment(in JVector point, in JVector start, in JVector end,
+        in JVector normal, out JVector clipped)
+    {
+        JVector side = (end - start) % normal;
+        JVector offset = point - start;
+        Real lengthSq = side.LengthSquared();
+        // The two in-plane axes have the same length as the projected segment.
+        Real along = JVector.Dot(offset, normal % side);
+        Real across = JVector.Dot(offset, side);
+        if (along < 0 || along > lengthSq || across * across >= DuplicatePointDistanceSq * lengthSq)
+        {
+            clipped = default;
+            return false;
+        }
+
+        clipped = point - (across / lengthSq) * side;
+        return true;
+    }
+
     // Clip a segment against the half-spaces of a convex polygon.
     // This is the polygon/segment fallback when one sampled feature collapses to a line.
     private static int ClipSegmentAgainstPolygon(in JVector start, in JVector end,
@@ -403,7 +425,7 @@ public unsafe struct CollisionManifold
     /// <param name="positionB">Position of shape B.</param>
     /// <param name="pA">Initial contact point on shape A.</param>
     /// <param name="pB">Initial contact point on shape B.</param>
-    /// <param name="normal">The collision normal (from B to A).</param>
+    /// <param name="normal">The unit collision normal from A to B.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [SkipLocalsInit]
     public void BuildManifold<Ta, Tb>(Ta shapeA, Tb shapeB, in JQuaternion quaternionA, in JQuaternion quaternionB,
@@ -539,22 +561,23 @@ public unsafe struct CollisionManifold
             }
         }
 
-        // A side that touches at a single point touches there; the point/segment and point/point
-        // cases have no clipping path above, so add it here.
-        if (manifoldCount == 0)
+        // A support point must meet the other feature in the contact plane. In particular,
+        // a normal corrected at a mesh edge can move it well outside the triangle. Polygon
+        // cases have already been clipped above.
+        if (leftCount == 1 && rightCount == 1 &&
+            ((left[0] - right[0]) % normal).LengthSquared() < DuplicatePointDistanceSq)
         {
-            if (leftCount == 1 && rightCount == 1)
-            {
-                AddPointPair(mA, mB, ref manifoldCount, left[0], right[0], normal);
-            }
-            else if (leftCount == 1)
-            {
-                AddPointOnA(mA, mB, ref manifoldCount, left[0], pBloc, normal);
-            }
-            else if (rightCount == 1)
-            {
-                AddPointOnB(mA, mB, ref manifoldCount, right[0], pAloc, normal);
-            }
+            AddPointPair(mA, mB, ref manifoldCount, left[0], right[0], normal);
+        }
+        else if (leftCount == 1 && rightCount == 2 &&
+                 ClipPointToSegment(left[0], right[0], right[1], normal, out var onA))
+        {
+            AddPointOnA(mA, mB, ref manifoldCount, onA, pBloc, normal);
+        }
+        else if (rightCount == 1 && leftCount == 2 &&
+                 ClipPointToSegment(right[0], left[0], left[1], normal, out var onB))
+        {
+            AddPointOnB(mA, mB, ref manifoldCount, onB, pAloc, normal);
         }
 
         // Features that do not overlap within the contact plane leave the narrow phase's pair.
@@ -598,7 +621,7 @@ public unsafe struct CollisionManifold
     /// <param name="shapeB">The second rigid body shape.</param>
     /// <param name="pA">Initial contact point on shape A.</param>
     /// <param name="pB">Initial contact point on shape B.</param>
-    /// <param name="normal">The collision normal (from B to A).</param>
+    /// <param name="normal">The unit collision normal from A to B.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [SkipLocalsInit]
     public void BuildManifold<Ta, Tb>(Ta shapeA, Tb shapeB,
