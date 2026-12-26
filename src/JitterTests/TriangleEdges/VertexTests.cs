@@ -44,19 +44,16 @@ public class VertexTests
     [Test]
     public void WeldedVertex_KeepsDisconnectedFansSeparate()
     {
-        using World world = new();
         JVector x = JVector.UnitX, z = JVector.UnitZ;
         var mesh = new TriangleMesh(new List<JTriangle>
         {
             new(JVector.Zero, z, z + x), new(JVector.Zero, z + x, x),
             new(JVector.Zero, -z, -z - x), new(JVector.Zero, -z - x, -x)
         });
-        var ground = Ground(world, mesh);
-
         Assert.That(mesh.Indices[0].IndexA, Is.EqualTo(mesh.Indices[2].IndexA));
         for (int i = 0; i < 4; i++)
         {
-            var fan = GetFan((TriangleShape)ground.Shapes[i], 0);
+            var fan = GetFan(mesh, i, 0);
             Assert.That(fan.Count, Is.EqualTo(2));
             Assert.That(fan.Owner, Is.EqualTo(i < 2 ? 0 : 2));
             Assert.That(fan.Closed, Is.False);
@@ -66,64 +63,52 @@ public class VertexTests
     }
 
     [Test]
-    public void SharedMesh_RemovingATriangleOpensOnlyTheAttachedFan()
+    public void DisconnectTriangle_OpensTheFanAtTheGap()
     {
-        using World world = new();
         var mesh = new TriangleMesh(
             [JVector.Zero, JVector.UnitZ, JVector.UnitX, -JVector.UnitZ, -JVector.UnitX],
             [0, 1, 2, 0, 2, 3, 0, 3, 4, 0, 4, 1]);
-        var full = Ground(world, mesh);
-        var partial = Ground(world, mesh);
-        var t = (TriangleShape)partial.Shapes[0];
-        var removed = partial.Shapes[1];
-        partial.RemoveShape(removed, MassInertiaUpdateMode.Preserve);
-        partial.AddShape(new BoxShape(1), MassInertiaUpdateMode.Preserve);
+        Assert.That(GetFan(mesh, 0, 0).Closed, Is.True);
+        Assert.That(GetEdgeKind(mesh, 0, 1), Is.EqualTo(EdgeKind.Flat));
 
-        // The remaining run wraps from triangle 3 to triangle 0.
-        var open = GetFan(t, 0);
+        mesh.DisconnectTriangle(1);
+
+        // The remaining fan wraps from triangle 3 to triangle 0.
+        var open = GetFan(mesh, 0, 0);
         Assert.That(open.Closed, Is.False);
         Assert.That(open.Count, Is.EqualTo(3));
         Assert.That(open.Owner, Is.EqualTo(2));
         Assert.That(open.Last, Is.Zero);
-        Assert.That(GetEdgeKind(t, 1), Is.EqualTo(EdgeKind.Boundary));
-        Assert.That(GetFan((TriangleShape)full.Shapes[0], 0).Closed, Is.True);
-
-        partial.AddShape(removed, MassInertiaUpdateMode.Preserve);
-        Assert.That(GetFan(t, 0).Closed, Is.True);
-        Assert.That(GetEdgeKind(t, 1), Is.EqualTo(EdgeKind.Flat));
+        Assert.That(GetEdgeKind(mesh, 0, 1), Is.EqualTo(EdgeKind.Boundary));
+        Assert.That(GetFan(mesh, 1, 0).Count, Is.EqualTo(1));
     }
 
     [Test]
     public void NonReciprocalNeighbor_DoesNotJoinAnUnrelatedFan()
     {
-        using World world = new();
         var mesh = new TriangleMesh(
             [JVector.Zero, JVector.UnitZ, JVector.UnitX, -JVector.UnitX, JVector.UnitX - JVector.UnitY],
             [0, 1, 2, 1, 0, 3, 0, 1, 4]);
-        var ground = Ground(world, mesh);
-        var extra = (TriangleShape)ground.Shapes[2];
 
         // Both 0 and 2 have a reverse edge on 1, but 1 links back only to 0.
         Assert.That(mesh.Indices[2].NeighborC, Is.EqualTo(1));
-        Assert.That(GetEdgeKind(extra, 2), Is.EqualTo(EdgeKind.Boundary));
-        Assert.That(GetFan(extra, 0).Count, Is.EqualTo(1));
-        Assert.That(GetFan((TriangleShape)ground.Shapes[0], 0).Count, Is.EqualTo(2));
+        Assert.That(GetEdgeKind(mesh, 2, 2), Is.EqualTo(EdgeKind.Boundary));
+        Assert.That(GetFan(mesh, 2, 0).Count, Is.EqualTo(1));
+
+        mesh.DisconnectTriangle(2);
+        Assert.That(mesh.Indices[1].NeighborC, Is.Zero);
+        Assert.That(GetFan(mesh, 0, 0).Count, Is.EqualTo(2));
     }
 
     [Test]
-    public void SharedMesh_ExposedTipOnOneBodyIsInteriorOnAnother()
+    public void VertexContact_UsesRadialNormalAtTipAndFaceNormalOnPlane()
     {
         using World world = new() { Gravity = JVector.Zero };
         JVector x = JVector.UnitX, z = JVector.UnitZ;
-        var mesh = new TriangleMesh(
-            [JVector.Zero, z, z + x, x, -z, -x],
-            [0, 1, 2, 0, 2, 3, 0, 3, 4, 0, 4, 5, 0, 5, 1]);
-        var full = Ground(world, mesh);
+        JVector[] vertices = [JVector.Zero, z, z + x, x, -z, -x];
+        var full = Ground(world, new TriangleMesh(vertices, [0, 1, 2, 0, 2, 3, 0, 3, 4, 0, 4, 5, 0, 5, 1]));
         full.Position = 4 * x;
-        var cut = world.CreateRigidBody();
-        cut.MotionType = MotionType.Static;
-        cut.AddShape(new TriangleShape(mesh, 1), MassInertiaUpdateMode.Preserve);
-        cut.AddShape(new TriangleShape(mesh, 0), MassInertiaUpdateMode.Preserve);
+        Ground(world, new TriangleMesh(vertices, [0, 2, 3, 0, 1, 2]));
 
         JVector offset = new((Real)(-0.03), (Real)0.496, (Real)(-0.04));
         var onTip = world.CreateRigidBody();

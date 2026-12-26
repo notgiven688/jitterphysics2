@@ -104,6 +104,15 @@ public TriangleShape(TriangleMesh mesh, int index)
 
 The mesh records which triangles share edges. `TriangleEdgeCollisionFilter`, enabled by default, uses this information to reduce snagging when bodies slide across those edges.
 
+To open a hole between simulation steps, remove the collision shape from the body and disconnect its triangle from its neighbors.
+
+```cs
+body.RemoveShape(triangle, MassInertiaUpdateMode.Preserve);
+triangle.Mesh.DisconnectTriangle(triangle.Index);
+```
+
+`DisconnectTriangle` clears the neighbor links in both directions. The triangle remains in the mesh at its original index. All bodies sharing the mesh see the change, so use a separate mesh for each independently editable surface.
+
 ### SoftBodyShape
 
 A soft-body segment, triangle or tetrahedron uses a separate rigid body for each vertex. Its geometry changes as those bodies move. Add it to a `SoftBody`, rather than attaching it to one rigid body. See [Soft Bodies](softbodies.md).

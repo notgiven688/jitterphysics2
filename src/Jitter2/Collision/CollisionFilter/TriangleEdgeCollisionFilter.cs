@@ -19,8 +19,8 @@ namespace Jitter2.Collision;
 /// normal requires a supporting contact on the finite triangle. At convex ridges
 /// both triangles may contribute the same physical contact. At a vertex the
 /// filter tests the incident rays without combining triangles into a convex shape.
-/// The filter assumes attached neighbors participate. Rejecting individual
-/// triangles in an application callback does not change the mesh boundary.
+/// The <see cref="TriangleMesh"/> defines the surface boundary. Removing a
+/// shape from a body or rejecting a pair does not change the mesh topology.
 /// Contacts directed into the back face within <see cref="AngleThreshold"/>
 /// of the reversed triangle normal are discarded.
 /// </remarks>
@@ -304,7 +304,9 @@ public partial class TriangleEdgeCollisionFilter : INarrowPhaseFilter
         var other = reverse ? shapeA : shapeB;
         if (shape.RigidBody.MotionType == MotionType.Dynamic && !FilterDynamicBodies) return true;
 
-        ref readonly var triangle = ref shape.Mesh.Indices[shape.Index];
+        var mesh = shape.Mesh;
+        int index = shape.Index;
+        ref readonly var triangle = ref mesh.Indices[index];
         ref var body = ref shape.RigidBody.Data;
 
         // A sweep can have zero depth, and a discrete hit can round just below zero.
@@ -315,7 +317,7 @@ public partial class TriangleEdgeCollisionFilter : INarrowPhaseFilter
         var offset = JVector.ConjugatedTransform(otherBody.Position - body.Position, body.Orientation);
         var local = new IncidentShape(other, rotation, offset, cosAngle);
 
-        var vertices = shape.Mesh.Vertices;
+        var vertices = mesh.Vertices;
         ReadOnlySpan<JVector> face = [vertices[triangle.IndexA], vertices[triangle.IndexB], vertices[triangle.IndexC]];
         JVector hit, axis;
         Real alignment;
@@ -331,9 +333,9 @@ public partial class TriangleEdgeCollisionFilter : INarrowPhaseFilter
             edge = FindEdge(face, hit, out corner);
             if (!sweep && corner >= 0 && local.TryRadial(face[corner], axis, penetration, out var radial))
             {
-                var vertex = GetFan(shape, corner);
+                var vertex = GetFan(mesh, index, corner);
                 if (vertex.Supports(radial.Normal))
-                    return shape.Index == vertex.Owner &&
+                    return index == vertex.Owner &&
                            radial.Apply(body, reverse, out pointA, out pointB, out normal, out penetration);
                 if (vertex.Closed && vertex.Flat) break;
             }
@@ -349,17 +351,17 @@ public partial class TriangleEdgeCollisionFilter : INarrowPhaseFilter
         }
 
         if (edge < 0) return true;
-        var kind = GetEdgeKind(shape, edge);
+        var kind = GetEdgeKind(mesh, index, edge);
 
         // At a vertex the other incident edge may still have a neighbor.
         if (kind == EdgeKind.Boundary && corner >= 0)
         {
             edge = 3 - corner - edge;
-            kind = GetEdgeKind(shape, edge);
+            kind = GetEdgeKind(mesh, index, edge);
         }
         if (kind == EdgeKind.Boundary) return true;
 
-        JVector adjacent = shape.Mesh.Indices[triangle.Neighbor(edge)].Normal;
+        JVector adjacent = mesh.Indices[triangle.Neighbor(edge)].Normal;
         int from = (edge + 1) % 3, to = (edge + 2) % 3;
         JVector start = face[from], delta = face[to] - start;
         if (corner < 0 && kind == EdgeKind.Convex && OnRidge(triangle.Normal, adjacent, delta, axis)) return true;
@@ -390,7 +392,7 @@ public partial class TriangleEdgeCollisionFilter : INarrowPhaseFilter
 
         // A flat seam can terminate at an exposed edge or a ridge. Consult
         // only the connected triangles around its nearer endpoint.
-        var fan = atVertex || testBoundary ? GetFan(shape, tip) : default;
+        var fan = atVertex || testBoundary ? GetFan(mesh, index, tip) : default;
         bool supported = atVertex && fan.Supports(axis);
         if (onFace && fan.Count > 0 && !fan.Flat && local.Occluded(fan, up, origin, contact.OtherPoint))
             onFace = false;
@@ -400,14 +402,14 @@ public partial class TriangleEdgeCollisionFilter : INarrowPhaseFilter
         {
             if (alignment >= 1 - Epsilon) return true;
             // Only the two outer triangles can own a boundary edge.
-            if (!supported && shape.Index != fan.Owner && shape.Index != fan.Last) return false;
+            if (!supported && index != fan.Owner && index != fan.Last) return false;
         }
 
         if (exposed && local.TryBoundary(fan.Boundary, origin, up, out var boundary) &&
             (!supported || boundary.Depth <= penetration + SupportTolerance))
         {
             bool atTip = (boundary.MeshPoint - origin).LengthSquared() <= Epsilon * Epsilon;
-            bool ownsContact = atTip ? shape.Index == fan.Owner : CollisionManifold.OnFace(face, up, boundary.MeshPoint);
+            bool ownsContact = atTip ? index == fan.Owner : CollisionManifold.OnFace(face, up, boundary.MeshPoint);
             if (!ownsContact) return false;
             contact = boundary;
         }
@@ -420,11 +422,11 @@ public partial class TriangleEdgeCollisionFilter : INarrowPhaseFilter
             {
                 if (!flat || fan.Flat) return false;
                 fold = 3 - tip - edge;
-                if (GetEdgeKind(shape, fold) != EdgeKind.Convex) return false;
+                if (GetEdgeKind(mesh, index, fold) != EdgeKind.Convex) return false;
             }
 
             JVector a = face[(fold + 1) % 3], b = face[(fold + 2) % 3];
-            JVector neighbor = shape.Mesh.Indices[triangle.Neighbor(fold)].Normal;
+            JVector neighbor = mesh.Indices[triangle.Neighbor(fold)].Normal;
             if (!local.TryEdge(a, b - a, up, neighbor, out contact)) return false;
         }
 

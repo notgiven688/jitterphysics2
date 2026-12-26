@@ -183,6 +183,38 @@ public class TriangleMesh
         return new TriangleMesh(CastVertices(vertices, nameof(vertices)), indices, ignoreDegenerated);
     }
 
+    /// <summary>
+    /// Clears the triangle's neighbor links and the matching links on its neighbors.
+    /// </summary>
+    /// <param name="index">The triangle index in <see cref="Indices"/>.</param>
+    /// <remarks>
+    /// The triangle remains in the mesh and all indices stay valid. To open a hole,
+    /// also remove the corresponding <see cref="TriangleShape"/> from the body.
+    /// This change affects every body sharing the mesh. Call only between simulation steps.
+    /// </remarks>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// <paramref name="index"/> is outside the range of triangle indices.
+    /// </exception>
+    public void DisconnectTriangle(int index)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(index);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, indices.Length);
+
+        ref var triangle = ref indices[index];
+        for (int edge = 0; edge < 3; edge++)
+        {
+            int next = triangle.Neighbor(edge);
+            if (next < 0) continue;
+
+            ref var neighbor = ref indices[next];
+            if (neighbor.NeighborA == index) neighbor.NeighborA = -1;
+            if (neighbor.NeighborB == index) neighbor.NeighborB = -1;
+            if (neighbor.NeighborC == index) neighbor.NeighborC = -1;
+        }
+
+        triangle.NeighborA = triangle.NeighborB = triangle.NeighborC = -1;
+    }
+
     // Helper to keep the casting logic in one place
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static ReadOnlySpan<JVector> CastVertices<TVertex>(ReadOnlySpan<TVertex> vertices, string paramName)

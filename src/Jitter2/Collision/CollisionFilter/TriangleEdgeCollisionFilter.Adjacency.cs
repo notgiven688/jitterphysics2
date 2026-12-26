@@ -14,31 +14,14 @@ public partial class TriangleEdgeCollisionFilter
 {
     internal enum EdgeKind { Boundary, Flat, Convex, Concave }
 
-    // CreateAllShapes normally puts mesh indices in body order. A body can
-    // also contain just part of the mesh, in any order, alongside other shapes.
-    private static bool IsAttached(TriangleShape shape, int index)
-    {
-        var shapes = shape.RigidBody.Shapes;
-        if (index < shapes.Count && shapes[index] is TriangleShape t &&
-            t.Index == index && t.Mesh == shape.Mesh) return true;
-
-        foreach (var other in shapes)
-        {
-            if (other is TriangleShape candidate && candidate.Mesh == shape.Mesh && candidate.Index == index)
-                return true;
-        }
-
-        return false;
-    }
-
     // Follow only reciprocal links. On a non-manifold edge more than one
     // triangle can point to the same neighbor, but only one can walk back.
-    private static int Neighbor(TriangleShape shape, int index, int edge)
+    private static int Neighbor(TriangleMesh mesh, int index, int edge)
     {
-        var triangles = shape.Mesh.Indices;
+        var triangles = mesh.Indices;
         ref readonly var face = ref triangles[index];
         int next = face.Neighbor(edge);
-        if (next < 0 || !IsAttached(shape, next)) return -1;
+        if (next < 0) return -1;
 
         ref readonly var other = ref triangles[next];
         int vertex = face.Vertex((edge + 1) % 3);
@@ -46,13 +29,12 @@ public partial class TriangleEdgeCollisionFilter
         return other.Neighbor(reverse) == index ? next : -1;
     }
 
-    internal static EdgeKind GetEdgeKind(TriangleShape shape, int edge)
+    internal static EdgeKind GetEdgeKind(TriangleMesh mesh, int index, int edge)
     {
-        int next = Neighbor(shape, shape.Index, edge);
+        int next = Neighbor(mesh, index, edge);
         if (next < 0) return EdgeKind.Boundary;
 
-        var mesh = shape.Mesh;
-        ref readonly var face = ref mesh.Indices[shape.Index];
+        ref readonly var face = ref mesh.Indices[index];
         JVector adjacent = mesh.Indices[next].Normal;
         if ((face.Normal - adjacent).LengthSquared() <= Epsilon * Epsilon) return EdgeKind.Flat;
 
@@ -127,11 +109,10 @@ public partial class TriangleEdgeCollisionFilter
         }
     }
 
-    internal static Fan GetFan(TriangleShape shape, int corner)
+    internal static Fan GetFan(TriangleMesh mesh, int triangle, int corner)
     {
-        var mesh = shape.Mesh;
-        int vertex = mesh.Indices[shape.Index].Vertex(corner);
-        int owner = shape.Index, last = shape.Index, count = 1;
+        int vertex = mesh.Indices[triangle].Vertex(corner);
+        int owner = triangle, last = triangle, count = 1;
         JVector start = default, end = default;
         bool flat = true;
 
@@ -139,13 +120,13 @@ public partial class TriangleEdgeCollisionFilter
         // For an open fan walk both ways and start at the first exposed edge.
         for (int direction = 1; direction <= 2; direction++)
         {
-            int index = shape.Index;
+            int index = triangle;
             while (true)
             {
                 ref readonly var face = ref mesh.Indices[index];
                 int local = face.Corner(vertex);
                 int edge = (local + direction) % 3;
-                int next = Neighbor(shape, index, edge);
+                int next = Neighbor(mesh, index, edge);
                 if (next < 0)
                 {
                     JVector ray = mesh.Vertices[face.Vertex(3 - local - edge)] - mesh.Vertices[vertex];
@@ -155,7 +136,7 @@ public partial class TriangleEdgeCollisionFilter
                 }
 
                 flat &= (face.Normal - mesh.Indices[next].Normal).LengthSquared() <= Epsilon * Epsilon;
-                if (next == shape.Index) return new Fan(mesh, vertex, owner, last, count, true, flat, default);
+                if (next == triangle) return new Fan(mesh, vertex, owner, last, count, true, flat, default);
                 owner = Math.Min(next, owner);
                 index = next;
                 count++;

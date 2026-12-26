@@ -33,18 +33,17 @@ internal static class MeshSetup
         return new TriangleMesh(triangles);
     }
 
-    internal static RigidBody Ground(World world, TriangleMesh mesh, bool firstOnly = false)
+    internal static RigidBody Ground(World world, TriangleMesh mesh)
     {
         var ground = world.CreateRigidBody();
         ground.MotionType = MotionType.Static;
-        if (firstOnly) ground.AddShape(new TriangleShape(mesh, 0), MassInertiaUpdateMode.Preserve);
-        else ground.AddShapes(TriangleShape.CreateAllShapes(mesh), MassInertiaUpdateMode.Preserve);
+        ground.AddShapes(TriangleShape.CreateAllShapes(mesh), MassInertiaUpdateMode.Preserve);
         return ground;
     }
 
-    internal static RigidBody FrictionlessGround(World world, TriangleMesh mesh, bool includeNeighbor = true)
+    internal static RigidBody FrictionlessGround(World world, TriangleMesh mesh)
     {
-        var ground = Ground(world, mesh, firstOnly: !includeNeighbor);
+        var ground = Ground(world, mesh);
         ground.Friction = 0;
         return ground;
     }

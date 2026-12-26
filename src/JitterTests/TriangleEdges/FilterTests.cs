@@ -87,6 +87,13 @@ public class FilterTests
         Assert.That(ball.Contacts, Is.Empty);
     }
 
+    private static void RemoveRightHalf(RigidBody ground)
+    {
+        var triangle = (TriangleShape)ground.Shapes[1];
+        ground.RemoveShape(triangle, MassInertiaUpdateMode.Preserve);
+        triangle.Mesh.DisconnectTriangle(triangle.Index);
+    }
+
     // Hiding one half of this diamond also turns its diagonal into a real
     // boundary. The application knows which shapes see the cut. For them
     // the remaining triangle has no internal edges to smooth.
@@ -114,29 +121,28 @@ public class FilterTests
     [TestCase(false, true)]
     [TestCase(true, false)]
     [TestCase(true, true)]
-    public void DetachedOrExplicitlyCutNeighbor_LeavesAnExposedBoundary(bool attached, bool auxiliary)
+    public void DisconnectedOrFilteredNeighbor_PreservesEdgeContact(bool filtered, bool auxiliary)
     {
         using World world = new() { Gravity = JVector.Zero, EnableAuxiliaryContactPoints = auxiliary };
         var filter = new CutDiamond();
         world.BroadPhaseFilter = filter;
-        if (attached) world.NarrowPhaseFilter = filter;
-        FrictionlessGround(world, Diamond(), attached);
+        var ground = FrictionlessGround(world, Diamond());
+        if (filtered) world.NarrowPhaseFilter = filter;
+        else RemoveRightHalf(ground);
         var ball = DropSphere(world, new SphereShape((Real)0.5), new JVector((Real)0.05, (Real)0.496, 0));
 
         world.Step((Real)0.01, true);
-        Assert.That(filter.Calls, Is.EqualTo(attached ? 2 : 1));
+        Assert.That(filter.Calls, Is.EqualTo(filtered ? 2 : 1));
         Assert.That(ball.Contacts.Count, Is.EqualTo(1));
         Assert.That(ball.Velocity.Y, Is.GreaterThan((Real)(-0.03)));
         Assert.That(ball.Velocity.X, Is.GreaterThan((Real)0.07));
     }
 
     [Test]
-    public void SharedMesh_FilterCanExposeTheDiagonalForOneShape()
+    public void FilterCanExposeTheDiagonalForOnlyOneShape()
     {
         using World world = new() { Gravity = JVector.Zero };
-        var mesh = Diamond();
-        var full = FrictionlessGround(world, mesh);
-        var partial = FrictionlessGround(world, mesh, false);
+        var ground = FrictionlessGround(world, Diamond());
         var excluded = new SphereShape((Real)0.5);
         var ordinary = new SphereShape((Real)0.5);
         var ball = DropSphere(world, excluded, new JVector((Real)0.05, (Real)0.496, 0));
@@ -147,15 +153,12 @@ public class FilterTests
 
         world.Step((Real)0.01, true);
 
-        // Only the ordinary sphere can use the full mesh's right face.
-        // The remaining three pairs all need the exposed edge on the left.
+        // The ordinary sphere uses the right face. The excluded sphere hits the left edge.
         var keys = ball.Contacts.Select(a => a.Handle.Data.Key).ToArray();
         Assert.That(keys, Is.EquivalentTo(new[]
         {
-            new ArbiterKey(full.Shapes[1].ShapeId, ordinary.ShapeId),
-            new ArbiterKey(full.Shapes[0].ShapeId, excluded.ShapeId),
-            new ArbiterKey(partial.Shapes[0].ShapeId, ordinary.ShapeId),
-            new ArbiterKey(partial.Shapes[0].ShapeId, excluded.ShapeId)
+            new ArbiterKey(ground.Shapes[1].ShapeId, ordinary.ShapeId),
+            new ArbiterKey(ground.Shapes[0].ShapeId, excluded.ShapeId)
         }));
     }
 
@@ -173,7 +176,8 @@ public class FilterTests
             world.BroadPhaseFilter = filter;
             world.NarrowPhaseFilter = filter;
         }
-        FrictionlessGround(world, Diamond(), excluded);
+        var ground = FrictionlessGround(world, Diamond());
+        if (!excluded) RemoveRightHalf(ground);
         var ball = DropSphere(world, new SphereShape((Real)0.5), new JVector((Real)0.05, 1, 0));
         ball.Velocity = -200 * JVector.UnitY;
         ball.EnableCcd = true;

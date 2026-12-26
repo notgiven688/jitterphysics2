@@ -4,7 +4,9 @@ namespace JitterTests.TriangleEdges;
 
 public class BoundaryTests
 {
-    // The second triangle is in the index buffer but is not attached to the body.
+    private static TriangleMesh Ramp(int slope) => new(
+        [new(0, 0, -1), new(0, 0, 1), new(-1, slope, 0)], [0, 2, 1]);
+
     // The wheel rests against the exposed edge, with the axle tilted 45 degrees.
     [TestCase(0, false)]
     [TestCase(0, true)]
@@ -13,13 +15,7 @@ public class BoundaryTests
     public void CylinderBeyondExposedEdge_KeepsRadialContact(int slope, bool cylinderFirst)
     {
         using World world = new();
-        TriangleMesh mesh = new(
-            [new JVector(0, 0, -1), new JVector(0, 0, 1), new JVector(-1, slope, 0), new JVector(1, 0, 0)],
-            [0, 2, 1, 1, 3, 0]);
-        var triangle = new TriangleShape(mesh, 0);
-        var ground = world.CreateRigidBody();
-        ground.MotionType = MotionType.Static;
-        ground.AddShape(triangle, MassInertiaUpdateMode.Preserve);
+        var triangle = Ground(world, Ramp(slope)).Shapes[0];
 
         var cylinder = new CylinderShape((Real)0.4, (Real)0.5);
         var wheel = world.CreateRigidBody();
@@ -115,9 +111,7 @@ public class BoundaryTests
     {
         using World world = new() { Gravity = JVector.Zero };
         var shape = wheelFirst ? new CylinderShape((Real)0.4, (Real)0.5) : null;
-        FrictionlessGround(world, new TriangleMesh(
-            [new JVector(0, 0, -1), new JVector(0, 0, 1), new JVector(-1, -1, 0), new JVector(1, 0, 0)],
-            [0, 2, 1, 1, 3, 0]), false);
+        FrictionlessGround(world, Ramp(-1));
         var wheel = world.CreateRigidBody();
         wheel.AddShape(shape ?? new CylinderShape((Real)0.4, (Real)0.5));
         wheel.Orientation = JQuaternion.CreateRotationZ(MathR.PI / 4);
