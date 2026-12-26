@@ -2,6 +2,87 @@ namespace JitterTests.Regression;
 
 public class TriangleEdgeContactTests
 {
+    private const Real SphereRadius = (Real)0.5;
+    private const Real CenterHeight = SphereRadius - (Real)0.005;
+
+    private static RigidBody SphereOnGrid(World world, Real friction)
+    {
+        List<JTriangle> triangles = new();
+        for (int x = -3; x < 3; x++)
+        for (int z = -1; z < 1; z++)
+        {
+            JVector a = new(x, 0, z), b = new(x + 1, 0, z);
+            JVector c = new(x, 0, z + 1), d = new(x + 1, 0, z + 1);
+            triangles.Add(new JTriangle(a, c, b));
+            triangles.Add(new JTriangle(b, c, d));
+        }
+
+        var ground = world.CreateRigidBody();
+        ground.MotionType = MotionType.Static;
+        ground.AddShapes(TriangleShape.CreateAllShapes(new TriangleMesh(triangles)), MassInertiaUpdateMode.Preserve);
+
+        var ball = world.CreateRigidBody();
+        ball.AddShape(new SphereShape(SphereRadius));
+        ball.Damping = (0, 0);
+        ball.Friction = ground.Friction = friction;
+        ball.Restitution = ground.Restitution = 0;
+        return ball;
+    }
+
+    [TestCase(0.02, false)]
+    [TestCase(0.02, true)]
+    [TestCase(0.25, false)]
+    [TestCase(0.25, true)]
+    public void SphereSlidingAcrossGrid_KeepsStraightPath(double z, bool auxiliaryContacts)
+    {
+        using World world = new() { EnableAuxiliaryContactPoints = auxiliaryContacts };
+        var ball = SphereOnGrid(world, 0);
+        const Real dt = (Real)1 / 128;
+        JVector velocity = 4 * JVector.UnitX;
+
+        // Start half a step off the grid. The sphere overlaps several triangles near
+        // a seam, but its lowest point is strictly inside one face at each sample.
+        JVector start = new((Real)(-2.5) + velocity.X * dt / 2, CenterHeight, (Real)z);
+        ball.Position = start;
+        ball.Velocity = velocity;
+
+        for (int i = 1; i <= 160; i++)
+        {
+            world.Step(dt, false);
+            JVector expected = start + (i * dt) * velocity;
+            Assert.That(JVector.MaxAbs(ball.Velocity - velocity), Is.LessThan((Real)2e-4), $"Step {i}");
+            Assert.That(JVector.MaxAbs(ball.Position - expected), Is.LessThan((Real)1e-4), $"Step {i}");
+            Assert.That(ball.Contacts.Count, Is.EqualTo(1), $"Step {i}");
+        }
+    }
+
+    // Roll along a seam or cut diagonally across it. Both paths go through the
+    // central vertex, where several triangles can support the same contact.
+    [TestCase(0)]
+    [TestCase(1)]
+    public void SphereRollingThroughGridVertex_KeepsSpeedAndSpin(int lateralSpeed)
+    {
+        using World world = new();
+        var ball = SphereOnGrid(world, (Real)0.5);
+        const int steps = 160;
+        const Real dt = (Real)1 / 128;
+        JVector velocity = new(4, 0, lateralSpeed);
+        JVector spin = (1 / SphereRadius) * (JVector.UnitY % velocity);
+        JVector start = CenterHeight * JVector.UnitY - (steps / 2 * dt) * velocity;
+        ball.Position = start;
+        ball.Velocity = velocity;
+        ball.AngularVelocity = spin;
+
+        for (int i = 1; i <= steps; i++)
+        {
+            world.Step(dt, false);
+            JVector expected = start + (i * dt) * velocity;
+            Assert.That(JVector.MaxAbs(ball.Position - expected), Is.LessThan((Real)1e-4), $"Step {i}");
+            Assert.That(JVector.MaxAbs(ball.Velocity - velocity), Is.LessThan((Real)2e-4), $"Step {i}");
+            Assert.That(JVector.MaxAbs(ball.AngularVelocity - spin), Is.LessThan((Real)2e-4), $"Step {i}");
+        }
+    }
+
     // Bisect one flat triangle along x = 0. The curved tread overlaps the second
     // triangle before the cylinder's resting line reaches it.
     [TestCase(true)]
