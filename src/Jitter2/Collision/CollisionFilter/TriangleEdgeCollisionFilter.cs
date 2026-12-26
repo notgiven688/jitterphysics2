@@ -4,9 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-// #define DEBUG_EDGEFILTER
-
-using System.Runtime.CompilerServices;
+using System;
 using Jitter2.Collision.Shapes;
 using Jitter2.Dynamics;
 using Jitter2.LinearMath;
@@ -17,19 +15,17 @@ namespace Jitter2.Collision;
 /// Reduces snagging on shared edges of <see cref="TriangleShape"/> meshes.
 /// </summary>
 /// <remarks>
-/// Adjusts or discards contacts near shared edges using the mesh's neighboring triangles.
-/// Boundary edges are left unchanged. Contacts directed into the back face within
-/// <see cref="AngleThreshold"/> of the reversed triangle normal are discarded.
+/// Resolves each pair independently using the mesh topology. A corrected face
+/// normal requires a supporting contact on the finite triangle. At convex ridges
+/// both triangles may contribute the same physical contact. At a vertex the
+/// filter tests the incident rays without combining triangles into a convex shape.
+/// The <see cref="TriangleMesh"/> defines the surface boundary. Removing a
+/// shape from a body or rejecting a pair does not change the mesh topology.
+/// Contacts directed into the back face within <see cref="AngleThreshold"/>
+/// of the reversed triangle normal are discarded.
 /// </remarks>
-public class TriangleEdgeCollisionFilter : INarrowPhaseFilter
+public partial class TriangleEdgeCollisionFilter : INarrowPhaseFilter
 {
-    private enum EdgeContactEvaluation
-    {
-        Keep,
-        Discard,
-        Edge
-    }
-
     /// <summary>
     /// Gets or sets the distance threshold for edge collision detection, in world units.
     /// </summary>
@@ -49,20 +45,19 @@ public class TriangleEdgeCollisionFilter : INarrowPhaseFilter
     public bool FilterDynamicBodies { get; set; }
 
     /// <summary>
-    /// Gets or sets the minimum length of the projected collision normal required to keep the contact.
+    /// Gets or sets the minimum length of a projected normal for a sharp ridge contact.
     /// </summary>
     /// <remarks>
-    /// When the collision normal is projected onto the plane formed by the triangle normal and its
-    /// neighbor's normal, a very short projection indicates the collision is occurring along the
-    /// edge crease itself and is discarded. Lower values allow more edge collisions through;
-    /// higher values are more aggressive at filtering.
+    /// Project the normal onto the plane perpendicular to the shared edge.
+    /// A short projection indicates that the normal points along the edge.
+    /// Higher values reject more of these contacts.
     /// </remarks>
     /// <value>The default value is 0.5.</value>
     public Real ProjectionThreshold { get; set; } = (Real)0.5;
 
     /// <summary>
-    /// Gets or sets the angle tolerance for treating neighboring triangles as coplanar
-    /// and for rejecting contacts directed into a triangle's back face.
+    /// Gets or sets the angle tolerance for identifying face contacts, distinguishing
+    /// sharp ridges from shallow ones and rejecting hits directed into a back face.
     /// </summary>
     /// <value>The default value is approximately 2.5 degrees.</value>
     public JAngle AngleThreshold
@@ -71,255 +66,370 @@ public class TriangleEdgeCollisionFilter : INarrowPhaseFilter
         set => cosAngle = StableMath.Cos(value.Radian);
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static void ProjectPointOnPlane(ref JVector point, in JVector a, in JVector b, in JVector c)
-    {
-        var ab = b - a;
-        var ac = c - a;
-        var normal = JVector.Cross(ab, ac);
-        JVector.NormalizeInPlace(ref normal);
+    private const Real Epsilon = CollisionManifold.DistanceEpsilon;
 
-        var ap = point - a;
-        var distance = JVector.Dot(ap, normal);
-        point -= distance * normal;
+    // Each edge is opposite the vertex with the same index. Clamp to the
+    // endpoints so a world-space rounding error cannot miss both segments.
+    private int FindEdge(ReadOnlySpan<JVector> face, in JVector point, out int corner)
+    {
+        int edge = -1;
+        corner = -1;
+        Real best = EdgeThreshold * EdgeThreshold;
+        for (int i = 0; i < 3; i++)
+        {
+            int a = (i + 1) % 3, b = (i + 2) % 3;
+            JVector delta = face[b] - face[a];
+            Real t = JVector.Dot(point - face[a], delta) / delta.LengthSquared();
+            JVector closest = t <= 0 ? face[a] : t >= 1 ? face[b] : face[a] + t * delta;
+            Real distance = (point - closest).LengthSquared();
+            if (distance > best) continue;
+            best = distance;
+            edge = i;
+            corner = (closest - face[a]).LengthSquared() <= Epsilon * Epsilon ? a :
+                (closest - face[b]).LengthSquared() <= Epsilon * Epsilon ? b : -1;
+        }
+
+        return edge;
     }
 
-    private EdgeContactEvaluation EvaluateTriangleContact(TriangleShape triangleShape, bool triangleIsShapeB,
-        in JVector contactPoint, in JVector normal, out JVector triangleNormal, out JVector neighborNormal)
+    private bool OnRidge(in JVector a, in JVector b, in JVector edge, in JVector normal)
     {
-        ref readonly var triangle = ref triangleShape.Mesh.Indices[triangleShape.Index];
+        Real along = JVector.Dot(normal, edge);
+        if (JVector.Dot(a, b) <= cosAngle &&
+            along * along > (1 - ProjectionThreshold * ProjectionThreshold) * edge.LengthSquared()) return false;
+        return JVector.Dot(normal, a % edge) <= 0 && JVector.Dot(normal, edge % b) <= 0;
+    }
 
-        triangleNormal = triangle.Normal;
-        triangleNormal = JVector.Transform(triangleNormal, triangleShape.RigidBody.Data.Orientation);
-        neighborNormal = default;
+    // The same distance tolerance used by the discrete narrow phase.
+    private const Real SupportTolerance = (Real)1e-5;
 
-        if (triangleIsShapeB) JVector.NegateInPlace(ref triangleNormal);
+    private readonly struct Hit(JVector meshPoint, JVector otherPoint, JVector normal)
+    {
+        public readonly JVector MeshPoint = meshPoint;
+        public readonly JVector OtherPoint = otherPoint;
+        public readonly JVector Normal = normal;
+        public Real Depth => JVector.Dot(MeshPoint - OtherPoint, Normal);
+        public bool Valid => Normal.LengthSquared() > 0;
 
-        // Make triangles penetrable from one side.
-        if (JVector.Dot(normal, triangleNormal) < -cosAngle) return EdgeContactEvaluation.Discard;
-
-        triangleShape.GetWorldVertices(out JVector a, out JVector b, out JVector c);
-
-        JVector projectedContactPoint = contactPoint;
-        ProjectPointOnPlane(ref projectedContactPoint, a, b, c);
-
-        var n = b - a;
-        var pma = projectedContactPoint - a;
-        var d0 = (pma - JVector.Dot(pma, n) * n * ((Real)1.0 / n.LengthSquared())).LengthSquared();
-
-        n = c - a;
-        pma = projectedContactPoint - a;
-        var d1 = (pma - JVector.Dot(pma, n) * n * ((Real)1.0 / n.LengthSquared())).LengthSquared();
-
-        n = c - b;
-        pma = projectedContactPoint - b;
-        var d2 = (pma - JVector.Dot(pma, n) * n * ((Real)1.0 / n.LengthSquared())).LengthSquared();
-
-        if (MathR.Min(MathR.Min(d0, d1), d2) > EdgeThreshold * EdgeThreshold)
+        public bool Apply(in RigidBodyData body, bool reverse, out JVector pointA, out JVector pointB,
+            out JVector normal, out Real penetration)
         {
-            return EdgeContactEvaluation.Keep;
+            penetration = Depth;
+            normal = JVector.Transform(reverse ? -Normal : Normal, body.Orientation);
+            pointA = body.Position + JVector.Transform(reverse ? OtherPoint : MeshPoint, body.Orientation);
+            pointB = body.Position + JVector.Transform(reverse ? MeshPoint : OtherPoint, body.Orientation);
+            return true;
+        }
+    }
+
+    // Query the opposing body in mesh space.
+    private readonly struct IncidentShape(RigidBodyShape shape, JQuaternion rotation, JVector offset, Real cosAngle)
+    {
+        private JVector Support(in JVector normal)
+        {
+            shape.SupportMap(JVector.ConjugatedTransform(-normal, rotation), out JVector support);
+            return offset + JVector.Transform(support, rotation);
         }
 
-        if (d0 < d1 && d0 < d2)
+        private Real Depth(in JVector origin, in JVector normal) => JVector.Dot(origin - Support(normal), normal);
+
+        // A radial contact (e.g. a sphere on a peak) can be reconstructed by any
+        // triangle at the vertex. Only break ties when that construction agrees.
+        public bool TryRadial(in JVector tip, in JVector axis, Real depth, out Hit hit)
         {
-            if (triangle.NeighborC == -1) return EdgeContactEvaluation.Keep;
-            neighborNormal = triangleShape.Mesh.Indices[triangle.NeighborC].Normal;
-        }
-        else if (d1 < d2)
-        {
-            if (triangle.NeighborB == -1) return EdgeContactEvaluation.Keep;
-            neighborNormal = triangleShape.Mesh.Indices[triangle.NeighborB].Normal;
-        }
-        else
-        {
-            if (triangle.NeighborA == -1) return EdgeContactEvaluation.Keep;
-            neighborNormal = triangleShape.Mesh.Indices[triangle.NeighborA].Normal;
+            hit = default;
+            shape.GetCenter(out JVector center);
+            JVector v = offset + JVector.Transform(center, rotation) - tip;
+            if (JVector.Dot(v, axis) <= Epsilon) return false;
+            JVector n = JVector.Normalize(v);
+            if (JVector.Dot(n, axis) < cosAngle) return false;
+            hit = new Hit(tip, Support(n), n);
+            return ((hit.OtherPoint - tip) % n).LengthSquared() <= Epsilon * Epsilon &&
+                   hit.Depth >= -Epsilon && hit.Depth <= depth + SupportTolerance;
         }
 
-        neighborNormal = JVector.Transform(neighborNormal, triangleShape.RigidBody.Data.Orientation);
+        // Do not turn a shallow hit on top of a ledge into a deep hit on its wall.
+        public bool Occluded(in JVector normal, in JVector adjacent, in JVector origin, in JVector point)
+        {
+            Real depth = JVector.Dot(origin - point, normal) - Epsilon;
+            if (depth <= JVector.Dot(origin - point, adjacent)) return false;
+            JVector edge = normal % adjacent;
+            return edge.LengthSquared() > Epsilon * Epsilon &&
+                   EdgeDepth(origin, edge, normal, adjacent, out _, depth) < depth;
+        }
 
-        if (triangleIsShapeB) JVector.NegateInPlace(ref neighborNormal);
+        public bool Occluded(in Fan fan, in JVector up, in JVector origin, in JVector point)
+        {
+            int current = fan.Owner;
+            for (int i = 0; i < fan.RayCount; i++)
+                if (JVector.Dot(fan.NextRay(ref current, out var n), up) < -Epsilon &&
+                    Occluded(up, n, origin, point)) return true;
+            return false;
+        }
 
-        return EdgeContactEvaluation.Edge;
+        // The normal of an edge contact lies in its perpendicular cross section.
+        // Bisect the arc until the opposing support points straddle the contact
+        // on the same support plane. Interpolate both anchors on finite features.
+        public bool TryEdge(in JVector start, in JVector edge, JVector a, JVector b, out Hit hit)
+        {
+            EdgeDepth(start, edge, a, b, out hit);
+            return hit.Valid;
+        }
+
+        // For an occlusion test any smaller depth is sufficient. A contact
+        // also needs two matching anchors on the finite edge.
+        private Real EdgeDepth(in JVector start, in JVector edge, JVector a, JVector b, out Hit hit,
+            Real limit = -Epsilon)
+        {
+            hit = default;
+            Real lengthSq = edge.LengthSquared();
+            JVector left = Support(a) - start;
+            // Sample just beyond the outer limit so a contact exactly at b
+            // can still bracket the far end of a support line.
+            JVector right = Support(b - Epsilon * a) - start;
+            Real best = MathR.Min(-JVector.Dot(left, a), -JVector.Dot(right, b));
+            for (int i = 0; i < 20 && best >= limit; i++)
+            {
+                JVector axis = JVector.Normalize(a + b);
+                JVector q = Support(axis) - start;
+                Real depth = -JVector.Dot(q, axis);
+                if (depth < limit) return depth;
+                best = MathR.Min(best, depth);
+                JVector tangent = edge % axis;
+                Real side = JVector.Dot(q, tangent);
+                // An almost centered witness can be a maximum. When the
+                // distance to the edge agrees with the projected depth within
+                // tolerance, use the shallower endpoint to choose the half.
+                bool stationary = depth > best + SupportTolerance &&
+                                  side * side <= 2 * depth * SupportTolerance * lengthSq;
+                bool advanceLeft = stationary ? JVector.Dot(left, a) <= JVector.Dot(right, b) : side > 0;
+                if (advanceLeft) { a = axis; left = q; }
+                else { b = axis; right = q; }
+                if (stationary) continue;
+
+                if (side != 0)
+                {
+                    JVector other = side > 0 ? right : left;
+                    Real opposite = JVector.Dot(other, tangent);
+                    // Both witnesses on the same side exclude a contact on
+                    // the remaining half of the arc.
+                    if (side * opposite > 0) break;
+                    if (JVector.Dot(other - q, axis) > SupportTolerance) continue;
+                    q += side / (side - opposite) * (other - q);
+                }
+
+                Real t = JVector.Dot(q, edge) / lengthSq;
+                if (t >= 0 && t <= 1 && depth >= -Epsilon && depth <= best + SupportTolerance)
+                    hit = new Hit(start + t * edge, start + q, axis);
+                break;
+            }
+
+            return best;
+        }
+
+        // Ask for the opposing feature facing the opening. The half angle of
+        // the normal cone only selects candidates. Validate their actual support.
+        public bool TryBoundary(in Boundary vertex, in JVector tip, in JVector up, out Hit hit)
+        {
+            Real limit = Depth(tip, up);
+            if (!vertex.IsCorner)
+            {
+                JVector span = vertex.Start - vertex.End;
+                return TryEdge(tip + vertex.End, span, up, JVector.Normalize(span % up), out hit) &&
+                       (hit.Depth < limit || hit.Depth <= limit + SupportTolerance &&
+                           JVector.Dot(hit.Normal, up) > cosAngle);
+            }
+
+            hit = default;
+            Span<JVector> points = stackalloc JVector[ISupportFeature.MaxVertices];
+            JVector direction = JVector.ConjugatedTransform(vertex.Bisector, rotation);
+            int count = shape.SupportFeature(direction, vertex.Tolerance, points);
+            for (int i = 0; i < count; i++) points[i] = offset + JVector.Transform(points[i], rotation);
+
+            // A vertex against a support face can separate sooner than either edge.
+            JVector area = count >= 3 ? (points[1] - points[0]) % (points[2] - points[0]) : default;
+            if (area.LengthSquared() > Epsilon * Epsilon)
+            {
+                JVector n = JVector.Normalize(JVector.Dot(area, vertex.Bisector) > 0 ? -area : area);
+                Real d = JVector.Dot(tip - points[0], n);
+                JVector q = tip - d * n;
+                if (d >= 0 && d + Epsilon < limit && JVector.Dot(vertex.Start, n) <= Epsilon &&
+                    JVector.Dot(vertex.End, n) <= Epsilon && CollisionManifold.OnFace(points[..count], area, q) &&
+                    JVector.Dot(points[0] - Support(n), n) <= Epsilon)
+                    hit = new Hit(tip, q, n);
+            }
+
+            // An almost parallel edge can have the same depth as the
+            // supporting plane even when the bottom misses the finite face.
+            Real depth = hit.Valid ? hit.Depth : limit + SupportTolerance;
+            for (int j = 0; j < 2; j++)
+            {
+                JVector edge = j == 0 ? vertex.Start : -vertex.End;
+                JVector start = j == 0 ? tip : tip + vertex.End;
+                if (TryEdge(start, edge, up, JVector.Normalize(edge % up), out var candidate) &&
+                    candidate.Depth + Epsilon < depth)
+                {
+                    hit = candidate;
+                    depth = hit.Depth;
+                }
+            }
+
+            return hit.Valid;
+        }
+
+        public bool TryFace(ReadOnlySpan<JVector> face, in JVector normal, in JVector incident, out Hit hit)
+        {
+            Span<JVector> support = stackalloc JVector[ISupportFeature.MaxVertices];
+            int count = CollisionManifold.GetFeature(shape, rotation, offset, -incident, support);
+            CollisionManifold manifold = default;
+            manifold.BuildFace(face, support[..count], normal, normal, false);
+            hit = default;
+            if (manifold.Count == 0) return false;
+            int deepest = 0;
+            for (int i = 1; i < manifold.Count; i++)
+                if (JVector.Dot(manifold.ManifoldB[i] - manifold.ManifoldB[deepest], normal) < 0) deepest = i;
+            hit = new Hit(manifold.ManifoldA[deepest], manifold.ManifoldB[deepest], normal);
+            return true;
+        }
     }
 
     /// <inheritdoc />
     public bool Filter(RigidBodyShape shapeA, RigidBodyShape shapeB,
         ref JVector pointA, ref JVector pointB, ref JVector normal, ref Real penetration)
     {
-        TriangleShape? ts1 = shapeA as TriangleShape;
-        TriangleShape? ts2 = shapeB as TriangleShape;
+        if ((shapeA is TriangleShape) == (shapeB is TriangleShape)) return true;
 
-        bool c1 = ts1 != null;
-        bool c2 = ts2 != null;
+        bool reverse = shapeB is TriangleShape;
+        var shape = (TriangleShape)(reverse ? shapeB : shapeA);
+        var other = reverse ? shapeA : shapeB;
+        if (shape.RigidBody.MotionType == MotionType.Dynamic && !FilterDynamicBodies) return true;
 
-        // both shapes are triangles or both of them are not -> return
-        if (c1 == c2) return true;
+        var mesh = shape.Mesh;
+        int index = shape.Index;
+        ref readonly var triangle = ref mesh.Indices[index];
+        ref var body = ref shape.RigidBody.Data;
 
-        TriangleShape triangleShape;
+        // A sweep can have zero depth, and a discrete hit can round just below zero.
+        bool sweep = shape.RigidBody.World.IsDiscoveringCcdContacts || penetration < -Epsilon;
 
-        if (c1)
+        ref var otherBody = ref other.RigidBody.Data;
+        var rotation = JQuaternion.ConjugateMultiply(body.Orientation, otherBody.Orientation);
+        var offset = JVector.ConjugatedTransform(otherBody.Position - body.Position, body.Orientation);
+        var local = new IncidentShape(other, rotation, offset, cosAngle);
+
+        var vertices = mesh.Vertices;
+        ReadOnlySpan<JVector> face = [vertices[triangle.IndexA], vertices[triangle.IndexB], vertices[triangle.IndexC]];
+        JVector hit, axis;
+        Real alignment;
+        int edge, corner;
+        bool refine = !sweep && penetration <= NarrowPhase.EpaPenetrationThreshold;
+        while (true)
         {
-            triangleShape = ts1!;
-        }
-        else
-        {
-            triangleShape = ts2!;
-        }
+            axis = JVector.ConjugatedTransform(reverse ? -normal : normal, body.Orientation);
+            alignment = JVector.Dot(axis, triangle.Normal);
+            if (alignment < -cosAngle) return false;
 
-        if (triangleShape.RigidBody.MotionType == MotionType.Dynamic && !FilterDynamicBodies) return true;
-
-        EdgeContactEvaluation evaluation = EvaluateTriangleContact(triangleShape, c2,
-            c1 ? pointA : pointB, normal, out JVector triangleNormal, out JVector neighborNormal);
-
-        if (evaluation == EdgeContactEvaluation.Discard) return false;
-        if (evaluation == EdgeContactEvaluation.Keep) return true;
-
-        ref var b1Data = ref shapeA.RigidBody.Data;
-        ref var b2Data = ref shapeB.RigidBody.Data;
-
-        bool isSeparated = penetration < (Real)0.0;
-
-        if (!isSeparated)
-        {
-            // Check collision again (for overlapping contacts),
-            // but with zero epa threshold parameter. This is necessary since
-            // MPR is not exact for flat shapes, like triangles.
-
-            bool result = NarrowPhase.MprEpa(shapeA, shapeB,
-                b1Data.Orientation, b2Data.Orientation,
-                b1Data.Position, b2Data.Position,
-                out pointA, out pointB, out normal, out penetration,
-                epaThreshold: (Real)0.0);
-
-            if (!result)
+            hit = JVector.ConjugatedTransform((reverse ? pointB : pointA) - body.Position, body.Orientation);
+            edge = FindEdge(face, hit, out corner);
+            if (!sweep && corner >= 0 && local.TryRadial(face[corner], axis, penetration, out var radial))
             {
-                // MPR refinement failed; reject the contact.
-                return false;
+                var vertex = GetFan(mesh, index, corner);
+                if (vertex.Supports(radial.Normal))
+                    return index == vertex.Owner &&
+                           radial.Apply(body, reverse, out pointA, out pointB, out normal, out penetration);
+                if (vertex.Closed && vertex.Flat) break;
             }
 
-            evaluation = EvaluateTriangleContact(triangleShape, c2,
-                c1 ? pointA : pointB, normal, out triangleNormal, out neighborNormal);
+            if (!refine || alignment >= 1 - Epsilon) break;
 
-            if (evaluation == EdgeContactEvaluation.Discard) return false;
-            if (evaluation == EdgeContactEvaluation.Keep) return true;
+            // Refine a shallow oblique hit once, on the original pair only.
+            refine = false;
+            ref var a = ref shapeA.RigidBody.Data;
+            ref var b = ref shapeB.RigidBody.Data;
+            if (!NarrowPhase.MprEpa(shapeA, shapeB, a.Orientation, b.Orientation, a.Position, b.Position,
+                    out pointA, out pointB, out normal, out penetration, epaThreshold: 0)) return false;
         }
 
-        JVector midPoint = (Real)0.5 * (pointA + pointB);
+        if (edge < 0) return true;
+        var kind = GetEdgeKind(mesh, index, edge);
 
-        // Now the fun part.
-        //
-        // we have a collision close to an edge, with
-        //
-        // triangleNormal -> the triangle normal where collision occurred
-        // neighborNormal -> the normal of the neighboring triangle
-        // normal         -> the collision normal
-        if (JVector.Dot(triangleNormal, neighborNormal) > cosAngle)
+        // At a vertex the other incident edge may still have a neighbor.
+        if (kind == EdgeKind.Boundary && corner >= 0)
         {
-            // triangleNormal and neighborNormal are the same
-            // ----------------------------------------------
-            Real f5 = JVector.Dot(normal, neighborNormal);
-            Real f6 = JVector.Dot(normal, triangleNormal);
+            edge = 3 - corner - edge;
+            kind = GetEdgeKind(mesh, index, edge);
+        }
+        if (kind == EdgeKind.Boundary) return true;
 
-            if (f5 > f6)
-            {
-#if DEBUG_EDGEFILTER
-                Console.WriteLine($"case #1: adjusting; normal {normal} -> {neighborNormal}");
-#endif
+        JVector adjacent = mesh.Indices[triangle.Neighbor(edge)].Normal;
+        int from = (edge + 1) % 3, to = (edge + 2) % 3;
+        JVector start = face[from], delta = face[to] - start;
+        if (corner < 0 && kind == EdgeKind.Convex && OnRidge(triangle.Normal, adjacent, delta, axis)) return true;
 
-                if (!isSeparated)
-                {
-                    penetration = 0;
-                    pointA = pointB = midPoint;
-                }
-
-                normal = neighborNormal;
-            }
-            else
-            {
-#if DEBUG_EDGEFILTER
-                Console.WriteLine($"case #1: adjusting; normal {normal} -> {triangleNormal}");
-#endif
-
-                if (!isSeparated)
-                {
-                    penetration = 0;
-                    pointA = pointB = midPoint;
-                }
-
-                normal = triangleNormal;
-            }
-
+        if (sweep)
+        {
+            axis = JVector.Dot(axis, adjacent) > alignment ? adjacent : triangle.Normal;
+            normal = JVector.Transform(reverse ? -axis : axis, body.Orientation);
             return true;
         }
-        // neighborNormal and triangleNormal are different
-        // -----------------------------------------------
 
-        // 1st step, project the normal onto the plane given by triangleNormal and neighborNormal
-        // by removing the component along the cross product axis
-        JVector cross = neighborNormal % triangleNormal;
-        Real crossLenSq = cross.LengthSquared();
-        JVector proj = normal - (cross * normal / crossLenSq) * cross;
+        JVector up = triangle.Normal;
+        bool flat = kind == EdgeKind.Flat;
+        bool ridge = kind == EdgeKind.Convex;
 
-        if (proj.LengthSquared() < ProjectionThreshold * ProjectionThreshold)
+        // A very oblique hit can still have a valid support point on this face.
+        // In a valley the lowest point may project past both triangles. Clip the
+        // original incident feature against this face in that case.
+        bool onFace = local.TryFace(face, up, up, out var contact);
+        if (onFace && ridge && local.Occluded(up, adjacent, start, contact.OtherPoint)) onFace = false;
+        if (!onFace && kind == EdgeKind.Concave) onFace = local.TryFace(face, up, axis, out contact);
+
+        int tip = (hit - start).LengthSquared() < (hit - face[to]).LengthSquared() ? from : to;
+        JVector origin = face[tip];
+        bool atVertex = corner >= 0 &&
+                        (!onFace || !flat || (alignment < cosAngle && penetration + Epsilon < contact.Depth));
+        bool testBoundary = flat && (!onFace || alignment < cosAngle);
+
+        // A flat seam can terminate at an exposed edge or a ridge. Consult
+        // only the connected triangles around its nearer endpoint.
+        var fan = atVertex || testBoundary ? GetFan(mesh, index, tip) : default;
+        bool supported = atVertex && fan.Supports(axis);
+        if (onFace && fan.Count > 0 && !fan.Flat && local.Occluded(fan, up, origin, contact.OtherPoint))
+            onFace = false;
+
+        bool exposed = testBoundary && fan.Boundary.Exists;
+        if (exposed && !onFace)
         {
-#if DEBUG_EDGEFILTER
-            Console.WriteLine($"case #3: discarding");
-
-#endif
-            // Cannot project onto the plane, discard.
-            return false;
+            if (alignment >= 1 - Epsilon) return true;
+            // Only the two outer triangles can own a boundary edge.
+            if (!supported && index != fan.Owner && index != fan.Last) return false;
         }
 
-        // 2nd step, determine if "proj" is between neighborNormal and triangleNormal
-        //
-        //    /    neighborNormal
-        //   /
-        //  /
-        //  -----  proj
-        // \
-        //  \
-        //   \     triangleNormal
-        Real f1 = proj % neighborNormal * cross;
-        Real f2 = proj % triangleNormal * cross;
-
-        bool between = f1 <= (Real)0.0 && f2 >= (Real)0.0;
-
-        if (!between)
+        if (exposed && local.TryBoundary(fan.Boundary, origin, up, out var boundary) &&
+            (!supported || boundary.Depth <= penetration + SupportTolerance))
         {
-            // not in-between, snap normal
-            Real f3 = JVector.Dot(normal, neighborNormal);
-            Real f4 = JVector.Dot(normal, triangleNormal);
-
-            if (f3 > f4)
+            bool atTip = (boundary.MeshPoint - origin).LengthSquared() <= Epsilon * Epsilon;
+            bool ownsContact = atTip ? index == fan.Owner : CollisionManifold.OnFace(face, up, boundary.MeshPoint);
+            if (!ownsContact) return false;
+            contact = boundary;
+        }
+        else if (supported) return true;
+        else if (!onFace)
+        {
+            // The nearest edge may be a flat diagonal ending on a real ridge.
+            int fold = edge;
+            if (!ridge)
             {
-#if DEBUG_EDGEFILTER
-                Console.WriteLine($"case #2: adjusting; normal {normal} -> {neighborNormal}");
-
-#endif
-                if (!isSeparated)
-                {
-                    penetration = 0;
-                    pointA = pointB = midPoint;
-                }
-
-                normal = neighborNormal;
+                if (!flat || fan.Flat) return false;
+                fold = 3 - tip - edge;
+                if (GetEdgeKind(mesh, index, fold) != EdgeKind.Convex) return false;
             }
-            else
-            {
-#if DEBUG_EDGEFILTER
-                Console.WriteLine($"case #2: adjusting; normal {normal} -> {triangleNormal}");
-#endif
-                if (!isSeparated)
-                {
-                    penetration = 0;
-                    pointA = pointB = midPoint;
-                }
 
-                normal = triangleNormal;
-            }
+            JVector a = face[(fold + 1) % 3], b = face[(fold + 2) % 3];
+            JVector neighbor = mesh.Indices[triangle.Neighbor(fold)].Normal;
+            if (!local.TryEdge(a, b - a, up, neighbor, out contact)) return false;
         }
 
-        return true;
+        return contact.Apply(body, reverse, out pointA, out pointB, out normal, out penetration);
     }
 }

@@ -871,7 +871,7 @@ public static partial class NarrowPhase
     /// If MPR reports a penetration deeper than this value, we do not trust MPR to have found the global minimum
     /// and perform an EPA run.
     /// </summary>
-    private const Real EpaPenetrationThreshold = (Real)0.02;
+    internal const Real EpaPenetrationThreshold = (Real)0.02;
 
     /// <summary>
     /// Tests overlap and returns contact points, a normal, and estimated penetration in world space.
