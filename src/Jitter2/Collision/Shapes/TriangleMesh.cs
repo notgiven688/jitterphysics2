@@ -64,6 +64,9 @@ public class TriangleMesh
         public int NeighborA = -1, NeighborB = -1, NeighborC = -1;
         /// <summary>The triangle normal in mesh-local coordinates.</summary>
         public JVector Normal = default;
+
+        internal readonly int Vertex(int i) => i == 0 ? IndexA : i == 1 ? IndexB : IndexC;
+        internal readonly int Neighbor(int i) => i == 0 ? NeighborA : i == 1 ? NeighborB : NeighborC;
     }
 
     private readonly JVector[] vertices = null!;

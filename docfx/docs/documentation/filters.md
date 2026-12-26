@@ -101,6 +101,10 @@ The callback receives contact points, a normal, and penetration depth. Return `f
 
 The default, `TriangleEdgeCollisionFilter`, reduces snagging at edges shared by neighboring `TriangleShape`s. Without it, an object sliding across a flat mesh can catch on an edge between two triangles.
 
+The filter handles each pair independently. It uses the mesh adjacency and the triangles attached to the body. Two triangles can both supply a contact on a convex ridge.
+
+Rejecting a pair in another callback leaves the mesh topology unchanged. If you need a cut in the surface, omit those triangles from the body or build a separate mesh for each region. For a cut that depends on the colliding object, use the same rule in your narrow phase filter to keep the original hit on the newly exposed edge.
+
 Static and kinematic triangle bodies receive edge filtering. For dynamic triangle bodies,
 edge filtering is disabled by default to avoid destabilizing moving meshes. Enable it explicitly
 with `FilterDynamicBodies`:

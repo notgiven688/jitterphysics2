@@ -126,6 +126,50 @@ public class CollisionManifoldTests
             Is.LessThan(epsilon));
     }
 
+    // The second triangle is in the index buffer but is not attached to the body.
+    // The wheel rests against the exposed edge, with the axle tilted 45 degrees.
+    [TestCase(0, false)]
+    [TestCase(0, true)]
+    [TestCase(-1, false)]
+    [TestCase(-1, true)]
+    public void CylinderBeyondExposedEdge_KeepsRadialContact(int slope, bool cylinderFirst)
+    {
+        using World world = new();
+        TriangleMesh mesh = new(
+            [new JVector(0, 0, -1), new JVector(0, 0, 1), new JVector(-1, slope, 0), new JVector(1, 0, 0)],
+            [0, 2, 1, 1, 3, 0]);
+        var triangle = new TriangleShape(mesh, 0);
+        var ground = world.CreateRigidBody();
+        ground.MotionType = MotionType.Static;
+        ground.AddShape(triangle, MassInertiaUpdateMode.Preserve);
+
+        var cylinder = new CylinderShape((Real)0.4, (Real)0.5);
+        var wheel = world.CreateRigidBody();
+        wheel.AddShape(cylinder);
+        wheel.Orientation = JQuaternion.CreateRotationZ(MathR.PI / 4);
+        wheel.Position = new JVector((Real)0.4, (Real)0.3, 0);
+
+        RigidBodyShape a = cylinderFirst ? cylinder : triangle;
+        RigidBodyShape b = cylinderFirst ? triangle : cylinder;
+        Assert.That(NarrowPhase.MprEpa(a, b, a.RigidBody.Orientation, b.RigidBody.Orientation,
+            a.RigidBody.Position, b.RigidBody.Position, out var pA, out var pB, out var normal, out var depth), Is.True);
+        Assert.That(world.NarrowPhaseFilter!.Filter(a, b, ref pA, ref pB, ref normal, ref depth), Is.True);
+        JVector radial = JVector.Normalize(JVector.UnitX + JVector.UnitY);
+        Real overlap = (Real)0.5 - JVector.Dot(wheel.Position, radial);
+        const Real epsilon = (Real)1e-5;
+        Assert.That(JVector.MaxAbs(normal - (cylinderFirst ? -radial : radial)), Is.LessThan(epsilon));
+        Assert.That(depth, Is.EqualTo(overlap).Within(epsilon));
+
+        CollisionManifold manifold = default;
+        manifold.BuildManifold(a, b, pA, pB, normal);
+
+        Assert.That(manifold.Count, Is.EqualTo(1));
+        JVector onEdge = cylinderFirst ? manifold.ManifoldB[0] : manifold.ManifoldA[0];
+        JVector onWheel = cylinderFirst ? manifold.ManifoldA[0] : manifold.ManifoldB[0];
+        Assert.That(JVector.MaxAbs(onEdge), Is.LessThan(epsilon));
+        Assert.That(JVector.MaxAbs(onWheel + overlap * radial), Is.LessThan(epsilon));
+    }
+
     [TestCase(false)]
     [TestCase(true)]
     public void CylinderSupportBeyondFace_KeepsSuppliedPair(bool cylinderFirst)
