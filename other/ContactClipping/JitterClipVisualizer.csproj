@@ -7,7 +7,12 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <PropertyGroup Condition="'$(DoublePrecision)' == 'true'">
+    <DefineConstants>$(DefineConstants);USE_DOUBLE_PRECISION</DefineConstants>
+  </PropertyGroup>
+
   <ItemGroup>
+    <ProjectReference Include="../../src/Jitter2/Jitter2.csproj" />
     <PackageReference Include="Raylib-cs" Version="7.0.2" />
   </ItemGroup>
 
