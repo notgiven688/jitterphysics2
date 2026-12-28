@@ -45,6 +45,12 @@ ref ContactData data = ref arbiter.Handle.Data;
 > Obtain a fresh data reference each time you need one; do not retain it across simulation steps or world changes.
 > Do not use an arbiter after it is removed or after its `EndCollide` callback, because it may be reused for another collision.
 
+### Contact points
+
+The contact points in an arbiter share one normal, `data.Normal`. Each point has its own `RelativePosition1` and `RelativePosition2`. These are world-space offsets from the centers of mass of `Body1` and `Body2`.
+
+For a [CCD contact](bodies.md#continuous-collision-detection), the solver uses the offsets at the predicted time of impact as lever arms. Two points on the same pair of bodies can have different impact times. After `world.Step`, the offsets reflect the final poses of the bodies.
+
 ## Collision events
 
 The `RigidBody` class provides two events that supply the associated arbiter:

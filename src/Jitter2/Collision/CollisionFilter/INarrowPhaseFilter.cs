@@ -18,6 +18,10 @@ public interface INarrowPhaseFilter
     /// <summary>
     /// Called for each detected collision with its contact data.
     /// </summary>
+    /// <remarks>
+    /// For swept contacts the points refer to the initial poses and the normal to the predicted
+    /// impact. The solver rotates the offsets from the centers of mass to their impact orientations.
+    /// </remarks>
     /// <param name="shapeA">The first shape in the collision.</param>
     /// <param name="shapeB">The second shape in the collision.</param>
     /// <param name="pointA">Contact point on shape A in world space. May be modified.</param>

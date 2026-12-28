@@ -212,7 +212,11 @@ public sealed partial class World
     /// contact solution (see <see cref="ContactData.SolveMode.Full"/>).</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void RegisterContact(Arbiter arbiter, in JVector point1, in JVector point2,
-        in JVector normal, ContactData.SolveMode removeFlags = ContactData.SolveMode.None)
+        in JVector normal, ContactData.SolveMode removeFlags = ContactData.SolveMode.None) =>
+        RegisterContact(arbiter, point1, point2, normal, removeFlags, 0);
+
+    private void RegisterContact(Arbiter arbiter, in JVector point1, in JVector point2, in JVector normal,
+        ContactData.SolveMode removeFlags, Real impactTime)
     {
         lock (arbiter)
         {
@@ -221,7 +225,7 @@ public sealed partial class World
             {
                 if (!PersistentContactManifold) arbiter.Handle.Data.UsageMask = 0;
                 arbiter.Handle.Data.ResetMode(removeFlags);
-                arbiter.Handle.Data.AddContact(point1, point2, normal);
+                arbiter.Handle.Data.AddContactCore(point1, point2, normal, impactTime);
             }
             finally
             {

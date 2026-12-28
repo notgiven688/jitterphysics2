@@ -12,8 +12,8 @@ namespace JitterTests.Robustness;
 public class ReproducibilityTest
 {
     // Reference trajectories must remain bit-identical across single/multithreaded solves.
-    private const ulong ExpectedDeterministicSceneHashSingle = 0x1A3031A82E536151;
-    private const ulong ExpectedDeterministicSceneHashDouble = 0x9C3DB6192F733A02;
+    private const ulong ExpectedDeterministicSceneHashSingle = 0x7688F0211F5EE00F;
+    private const ulong ExpectedDeterministicSceneHashDouble = 0x1886268B72EBDEC6;
 
     [TestCase]
     public static void BasicReproducibilityTest()

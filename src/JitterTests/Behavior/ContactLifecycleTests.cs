@@ -136,8 +136,12 @@ public class ContactLifecycleTests
             ref ContactData manifold = ref arbiter!.Handle.Data;
             var point = manifold.Contact0;
             normal = manifold.Normal;
-            offset = point.GetRelativePosition2(manifold);
-            Real separation = JVector.Dot(body.Position + offset - wall.Position - point.RelativePosition1, normal);
+            offset = point.RelativePosition2;
+            // The closing speed uses the lever arm at impact, but the allowed travel
+            // comes from the gap between the two anchors at the start of the step.
+            JVector onWall = wall.Position + JVector.Transform(point.Position1, wall.Orientation);
+            JVector onBox = body.Position + JVector.Transform(point.Position2, body.Orientation);
+            Real separation = JVector.Dot(onBox - onWall, normal);
             Assert.That(separation, Is.GreaterThan((Real)0.1), "The contact must be generated before overlap.");
             Assert.That((offset % normal).Length(), Is.GreaterThan((Real)0.1), "The impulse must act off-center.");
             target = -separation * step.InverseStepDt * world.ContactSettings.CcdRelaxationFactor;
