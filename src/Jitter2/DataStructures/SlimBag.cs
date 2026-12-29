@@ -69,10 +69,12 @@ internal class SlimBag<T> : IEnumerable<T>
     /// Initializes a new instance of the <see cref="SlimBag{T}"/> class with a specified initial size.
     /// </summary>
     /// <param name="initialSize">The initial size of the internal array. Defaults to 4 if not specified.</param>
-    public SlimBag(int initialSize = 4)
+    /// <param name="resizeLock">Optional shared lock for concurrent appends to a group of bags.</param>
+    public SlimBag(int initialSize = 4, Jitter2.Parallelization.ReaderWriterLock? resizeLock = null)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(initialSize, 1);
 
+        rwLock = resizeLock ?? new();
         this.initialSize = initialSize;
         array = new T[initialSize];
         nullOut = 0;
@@ -156,7 +158,7 @@ internal class SlimBag<T> : IEnumerable<T>
         Array.Resize(ref array, newLength);
     }
 
-    private readonly Jitter2.Parallelization.ReaderWriterLock rwLock = new();
+    private readonly Jitter2.Parallelization.ReaderWriterLock rwLock;
 
     /// <summary>
     /// Adds an element to the <see cref="SlimBag{T}"/> in a thread-safe manner.
@@ -180,11 +182,14 @@ internal class SlimBag<T> : IEnumerable<T>
             rwLock.ExitReadLock();
 
             rwLock.EnterWriteLock();
-            if (lc >= array.Length)
+            try
             {
-                Array.Resize(ref array, array.Length * 2);
+                if (lc >= array.Length) Array.Resize(ref array, array.Length * 2);
             }
-            rwLock.ExitWriteLock();
+            finally
+            {
+                rwLock.ExitWriteLock();
+            }
 
             goto again;
         }
