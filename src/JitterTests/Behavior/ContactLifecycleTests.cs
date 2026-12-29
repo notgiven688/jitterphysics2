@@ -127,6 +127,13 @@ public class ContactLifecycleTests
         body.Friction = body.Restitution = 0;
         body.EnableCcd = true;
 
+        const Real dt = (Real)0.01;
+        JVector velocity = body.Velocity, spin = body.AngularVelocity;
+        var status = NarrowPhase.Sweep(wallShape, shape, wall.Orientation, body.Orientation,
+            wall.Position, body.Position, JVector.Zero, velocity, JVector.Zero, spin,
+            8, 1, dt, out _, out _, out _, out Real impactTime);
+        Assert.That(status, Is.EqualTo(NarrowPhase.SweepStatus.Hit));
+
         bool generated = false;
         JVector normal = default, offset = default;
         Real target = 0;
@@ -136,15 +143,25 @@ public class ContactLifecycleTests
             ref ContactData manifold = ref arbiter!.Handle.Data;
             var point = manifold.Contact0;
             normal = manifold.Normal;
-            offset = point.GetRelativePosition2(manifold);
-            Real separation = JVector.Dot(body.Position + offset - wall.Position - point.RelativePosition1, normal);
+            offset = point.RelativePosition2;
+            JVector onWall = wall.Position + JVector.Transform(point.Position1, wall.Orientation);
+            JVector onBox = body.Position + JVector.Transform(point.Position2, body.Orientation);
+            Real separation = JVector.Dot(onBox - onWall, normal);
             Assert.That(separation, Is.GreaterThan((Real)0.1), "The contact must be generated before overlap.");
             Assert.That((offset % normal).Length(), Is.GreaterThan((Real)0.1), "The impulse must act off-center.");
-            target = -separation * step.InverseStepDt * world.ContactSettings.CcdRelaxationFactor;
+            // Translation can use the whole gap. Rotation also limits travel
+            // to what the incoming normal speed at impact covers before the hit.
+            Real travel = separation;
+            if (initialSpin != 0)
+            {
+                Real approach = -JVector.Dot(velocity + spin % offset, normal);
+                travel = MathR.Min(travel, approach * impactTime);
+            }
+            target = -travel * step.InverseStepDt * world.ContactSettings.CcdRelaxationFactor;
             generated = true;
         };
 
-        world.Step((Real)0.01, false);
+        world.Step(dt, false);
 
         Assert.That(generated, Is.True);
         Assert.That((body.AngularVelocity - new JVector(0, 0, (Real)initialSpin)).Length(), Is.GreaterThan(1));

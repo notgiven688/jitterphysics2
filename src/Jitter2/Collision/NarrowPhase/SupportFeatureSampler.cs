@@ -31,9 +31,6 @@ public static class SupportFeatureSampler
 {
     private const int SampleCount = 6;
 
-    // Sampled points closer than this (squared) count as the same point.
-    internal const Real DuplicatePointDistanceSq = (Real)0.001;
-
     private const Real Sqrt3Over2 = (Real)0.86602540378;
 
     // Support points of a flat feature do not move when the tilt is doubled, except for roundoff,
@@ -106,17 +103,13 @@ public static class SupportFeatureSampler
     }
 
     // Add a point unless it is effectively identical to the first or the last one kept.
-    internal static void Push(Span<JVector> points, ref int count, in JVector v)
+    private static void Push(Span<JVector> points, ref int count, in JVector v)
     {
-        if (count > 0)
-        {
-            if ((points[0] - v).LengthSquared() < DuplicatePointDistanceSq) return;
-        }
-
-        if (count > 1)
-        {
-            if ((points[count - 1] - v).LengthSquared() < DuplicatePointDistanceSq) return;
-        }
+        // Extrapolation combines several probes. Allow for their roundoff,
+        // without imposing a minimum width on small resting features.
+        Real noiseSq = 64 * ProbeNoise * ProbeNoise * (1 + v.LengthSquared());
+        if (count > 0 && (points[0] - v).LengthSquared() <= noiseSq) return;
+        if (count > 1 && (points[count - 1] - v).LengthSquared() <= noiseSq) return;
 
         points[count++] = v;
     }

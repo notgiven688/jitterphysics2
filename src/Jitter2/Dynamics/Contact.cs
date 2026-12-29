@@ -11,6 +11,7 @@ using System.Runtime.InteropServices;
 using System.Runtime.Intrinsics;
 using Jitter2.LinearMath;
 using Jitter2.Unmanaged;
+using BitOperations = System.Numerics.BitOperations;
 
 namespace Jitter2.Dynamics;
 
@@ -132,14 +133,6 @@ public struct ContactData
     [ReferenceFrame(ReferenceFrame.World)]
     public readonly JVector Tangent2 => Tangent1 % Normal;
 
-    /// <summary>
-    /// Offset from the second body's center of mass to the first body's when the point offsets
-    /// were last fixed. Together with a point's <see cref="Contact.RelativePosition1"/> and
-    /// <see cref="Contact.Depth"/> it yields the point's offset from the second body, see
-    /// <see cref="Contact.GetRelativePosition2"/>.
-    /// </summary>
-    [ReferenceFrame(ReferenceFrame.World)] public JVector CenterDelta;
-
     /// <summary>First contact point.</summary>
     public Contact Contact0;
     /// <summary>Second contact point.</summary>
@@ -212,9 +205,6 @@ public struct ContactData
         UsageMask &= MaskContactAll;
         UsageMask |= UsageMask << 4;
 
-        // The second offset of every point is derived from this delta, so it is fixed together
-        // with the offsets.
-        CenterDelta = Body1.Data.Position - Body2.Data.Position;
         var ptr = (ContactData*)Unsafe.AsPointer(ref this);
 
         if ((UsageMask & MaskContact0) != 0)
@@ -259,7 +249,7 @@ public struct ContactData
 
         Mode = SolveMode.None;
         UsageMask = 0;
-        Normal = Tangent1 = CenterDelta = JVector.Zero;
+        Normal = Tangent1 = JVector.Zero;
     }
 
     /// <summary>
@@ -333,92 +323,67 @@ public struct ContactData
     /// <param name="point1">Contact point on the first body in world space.</param>
     /// <param name="point2">Contact point on the second body in world space.</param>
     /// <param name="normal">Unit contact normal pointing from the first body toward the second.</param>
-    public unsafe void AddContact(in JVector point1, in JVector point2, in JVector normal)
+    public void AddContact(in JVector point1, in JVector point2, in JVector normal) =>
+        AddContactCore(point1, point2, normal, 0, 0);
+
+    internal unsafe void AddContactCore(in JVector point1, in JVector point2, in JVector normal,
+        Real impactTime, Real inverseStepDt)
     {
-        var ptr = (ContactData*)Unsafe.AsPointer(ref this);
-
-        if ((UsageMask & MaskContactAll) == MaskContactAll)
+        ref var body = ref Body1.Data;
+        JVector arm = point1 - body.Position;
+        JVector anchor = JVector.ConjugatedTransform(arm, body.Orientation);
+        uint used = UsageMask & MaskContactAll;
+        int slot;
+        if (used == MaskContactAll)
         {
-            // All four contacts are in use. Find one candidate to be replaced by the new one.
-            SortCachedPoints(point1, point2, normal);
-            return;
+            uint replace = SelectCachedPointReplacementMask(
+                anchor, Contact0.Position1, Contact1.Position1, Contact2.Position1, Contact3.Position1);
+            slot = BitOperations.TrailingZeroCount(replace);
+        }
+        else
+        {
+            slot = FindContact(anchor);
+            if (slot < 0) slot = BitOperations.TrailingZeroCount(~used);
         }
 
-        // Not all contacts are in use, but the new contact point is close enough
-        // to an already existing point. Replace this point by the new one.
+        ref Contact contact = ref GetContact(ref this, slot);
+        uint mask = 1u << slot;
+        contact.InitializeCore((ContactData*)Unsafe.AsPointer(ref this), arm, anchor, point2,
+            normal, (used & mask) == 0, impactTime, inverseStepDt);
+        UsageMask |= mask;
+    }
 
-        Contact* closest = (Contact*)IntPtr.Zero;
-        Real distanceSq = Real.MaxValue;
-
-        JVector relP1 = point1 - Body1.Data.Position;
-
-        if ((UsageMask & MaskContact0) != 0)
+    // Match material points in body space. Two sweeps can predict different
+    // rotations for the same point, giving it different world-space lever arms.
+    internal unsafe int FindContact(in JVector anchor)
+    {
+        int closest = -1;
+        Real best = settings->BreakThreshold * settings->BreakThreshold;
+        uint used = UsageMask & MaskContactAll;
+        while (used != 0)
         {
-            Real distSq = (Contact0.RelativePosition1 - relP1).LengthSquared();
-            if (distSq < distanceSq)
+            int slot = BitOperations.TrailingZeroCount(used);
+            Real distance = (GetContact(ref this, slot).Position1 - anchor).LengthSquared();
+            if (distance < best)
             {
-                distanceSq = distSq;
-                closest = (Contact*)Unsafe.AsPointer(ref Contact0);
+                best = distance;
+                closest = slot;
             }
+            used &= used - 1;
         }
 
-        if ((UsageMask & MaskContact1) != 0)
-        {
-            Real distSq = (Contact1.RelativePosition1 - relP1).LengthSquared();
-            if (distSq < distanceSq)
-            {
-                distanceSq = distSq;
-                closest = (Contact*)Unsafe.AsPointer(ref Contact1);
-            }
-        }
+        return closest;
+    }
 
-        if ((UsageMask & MaskContact2) != 0)
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal static ref Contact GetContact(ref ContactData data, int slot)
+    {
+        switch (slot)
         {
-            Real distSq = (Contact2.RelativePosition1 - relP1).LengthSquared();
-            if (distSq < distanceSq)
-            {
-                distanceSq = distSq;
-                closest = (Contact*)Unsafe.AsPointer(ref Contact2);
-            }
-        }
-
-        if ((UsageMask & MaskContact3) != 0)
-        {
-            Real distSq = (Contact3.RelativePosition1 - relP1).LengthSquared();
-            if (distSq < distanceSq)
-            {
-                distanceSq = distSq;
-                closest = (Contact*)Unsafe.AsPointer(ref Contact3);
-            }
-        }
-
-        if (distanceSq < settings->BreakThreshold * settings->BreakThreshold)
-        {
-            closest->Initialize(ptr, point1, point2, normal, false);
-            return;
-        }
-
-        // It is a completely new contact.
-
-        if ((UsageMask & MaskContact0) == 0)
-        {
-            Contact0.Initialize(ptr, point1, point2, normal, true);
-            UsageMask |= MaskContact0;
-        }
-        else if ((UsageMask & MaskContact1) == 0)
-        {
-            Contact1.Initialize(ptr, point1, point2, normal, true);
-            UsageMask |= MaskContact1;
-        }
-        else if ((UsageMask & MaskContact2) == 0)
-        {
-            Contact2.Initialize(ptr, point1, point2, normal, true);
-            UsageMask |= MaskContact2;
-        }
-        else if ((UsageMask & MaskContact3) == 0)
-        {
-            Contact3.Initialize(ptr, point1, point2, normal, true);
-            UsageMask |= MaskContact3;
+            case 0: return ref data.Contact0;
+            case 1: return ref data.Contact1;
+            case 2: return ref data.Contact2;
+            default: return ref data.Contact3;
         }
     }
 
@@ -559,33 +524,6 @@ public struct ContactData
         return SelectCachedPointReplacementMaskVectorized(newPoint, contact0, contact1, contact2, contact3);
     }
 
-    private unsafe void SortCachedPoints(in JVector point1, in JVector point2, in JVector normal)
-    {
-        JVector.Subtract(point1, Body1.Data.Position, out JVector rp1);
-
-        uint mask = SelectCachedPointReplacementMask(
-            rp1, Contact0.RelativePosition1, Contact1.RelativePosition1, Contact2.RelativePosition1, Contact3.RelativePosition1);
-
-        ref Contact cref = ref Contact0;
-
-        if (mask == MaskContact1)
-        {
-            cref = ref Contact1;
-        }
-        else if (mask == MaskContact2)
-        {
-            cref = ref Contact2;
-        }
-        else if (mask == MaskContact3)
-        {
-            cref = ref Contact3;
-        }
-
-        var ptr = (ContactData*)Unsafe.AsPointer(ref this);
-        cref.Initialize(ptr, point1, point2, normal, false);
-        UsageMask |= mask;
-    }
-
     // ---------------------------------------------------------------------------------------------------------
 
     /// <summary>
@@ -613,6 +551,8 @@ public struct ContactData
             NewContact = 1 << 1,
             /// <summary>Skips replaying the accumulated impulse on the next preparation only.</summary>
             SkipWarmStart = 1 << 2,
+            /// <summary>The impact velocity limits closing motion for the rest of this step.</summary>
+            AngularCcd = 1 << 3,
         }
 
         /// <summary>Velocity bias for restitution or predicted separation.</summary>
@@ -621,11 +561,8 @@ public struct ContactData
         /// <summary>Position-correction bias computed from penetration depth.</summary>
         [FieldOffset(1 * sizeof(Real))] public Real PenaltyBias;
 
-        /// <summary>
-        /// Separation of the two anchor points along the manifold normal when the offsets were
-        /// fixed; positive when the bodies overlap. The offset from the second body is derived from it.
-        /// </summary>
-        [FieldOffset(2 * sizeof(Real))] public Real Depth;
+        /// <summary>Current contact state flags.</summary>
+        [FieldOffset(2 * sizeof(Real))] public Flags Flag;
 
         // Inverse effective masses along the normal and the two tangents. They are computed by
         // the preparation and stay fixed for the iterations of the substep.
@@ -643,34 +580,33 @@ public struct ContactData
 
         /// <summary>
         /// World-space contact offset from the first body's center of mass used to apply impulses.
-        /// Held fixed during the substeps of a full simulation step.
+        /// For swept contacts this is the offset at the predicted impact. The solver holds
+        /// it fixed across substeps and refreshes it at the final pose after integration.
         /// </summary>
         [FieldOffset(12 * sizeof(Real))]
         [ReferenceFrame(ReferenceFrame.World)] public JVector RelativePosition1;
 
-        /// <summary>Current contact state flags.</summary>
-        [FieldOffset(15 * sizeof(Real))] public Flags Flag;
+        /// <summary>
+        /// World-space contact offset from the second body's center of mass used to apply impulses.
+        /// For swept contacts this is the offset at the predicted impact. The solver holds
+        /// it fixed across substeps and refreshes it at the final pose after integration.
+        /// </summary>
+        [FieldOffset(15 * sizeof(Real))]
+        [ReferenceFrame(ReferenceFrame.World)] public JVector RelativePosition2;
 
         // The impulses accumulated along the normal and the two tangents.
-        [FieldOffset(16 * sizeof(Real))] internal Real AccumulatedNormal;
-        [FieldOffset(17 * sizeof(Real))] internal Real AccumulatedTangent1;
-        [FieldOffset(18 * sizeof(Real))] internal Real AccumulatedTangent2;
+        [FieldOffset(18 * sizeof(Real))] internal Real AccumulatedNormal;
+        [FieldOffset(19 * sizeof(Real))] internal Real AccumulatedTangent1;
+        [FieldOffset(20 * sizeof(Real))] internal Real AccumulatedTangent2;
 
         internal void ResetImpulse() => AccumulatedNormal = AccumulatedTangent1 = AccumulatedTangent2 = 0;
 
         /// <summary>
-        /// World-space contact offset from the second body's center of mass used to apply impulses.
-        /// It is derived from <see cref="RelativePosition1"/>, the manifold's
-        /// <see cref="ContactData.CenterDelta"/> and <see cref="Depth"/> along the manifold normal,
-        /// and held fixed during the substeps of a full simulation step.
+        /// Returns the second lever arm. Equivalent to reading <see cref="RelativePosition2"/>.
         /// </summary>
-        /// <param name="manifold">The manifold this point belongs to.</param>
-        public readonly JVector GetRelativePosition2(in ContactData manifold) =>
-            RelativePosition1 + manifold.CenterDelta - Depth * manifold.Normal;
-
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private readonly unsafe JVector RelativePosition2(ContactData* cd) =>
-            RelativePosition1 + cd->CenterDelta - Depth * cd->Normal;
+        /// <param name="manifold">The owning manifold. This parameter is no longer needed.</param>
+        [Obsolete("Use RelativePosition2 instead.")]
+        public readonly JVector GetRelativePosition2(in ContactData manifold) => RelativePosition2;
 
         // Re-expresses the cached world impulse in a new basis, within the solver's unilateral
         // normal and per-tangent friction bounds. Restitution is not restarted.
@@ -701,7 +637,7 @@ public struct ContactData
         /// </summary>
         public readonly Real TangentImpulse2 => AccumulatedTangent2;
 
-        /// <summary>Updates this point's local anchors, penetration depth, and the shared manifold basis.</summary>
+        /// <summary>Updates this point's local anchors, impulse offsets, and the shared manifold basis.</summary>
         /// <param name="cd">Pointer to the manifold containing this contact.</param>
         /// <param name="point1">World-space contact point on the first body.</param>
         /// <param name="point2">World-space contact point on the second body.</param>
@@ -709,43 +645,69 @@ public struct ContactData
         /// <param name="newContact">Use <see langword="true"/> to clear cached impulses and compute restitution
         /// for a new point. Use <see langword="false"/> to refresh an existing point.</param>
         /// <remarks>Use <see cref="ContactData.AddContact"/> to select a slot and maintain the usage mask.</remarks>
-        [MethodImpl(MethodImplOptions.AggressiveOptimization)]
         public unsafe void Initialize(ContactData* cd, in JVector point1, in JVector point2,
             in JVector n, bool newContact)
+        {
+            ref var body = ref cd->Body1.Data;
+            JVector arm = point1 - body.Position;
+            InitializeCore(cd, arm, JVector.ConjugatedTransform(arm, body.Orientation), point2, n, newContact, 0, 0);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+        internal unsafe void InitializeCore(ContactData* cd, in JVector arm1, in JVector anchor1,
+            in JVector point2, in JVector n, bool newContact, Real impactTime, Real inverseStepDt)
         {
             Debug.Assert(Math.Abs(n.LengthSquared() - (Real)1.0) < 1e-3);
 
             ref var b1 = ref cd->Body1.Data;
             ref var b2 = ref cd->Body2.Data;
 
-            JVector.Subtract(point1, b1.Position, out RelativePosition1);
-            JVector.Subtract(point2, b2.Position, out JVector relativePosition2);
-            JVector.ConjugatedTransform(RelativePosition1, b1.Orientation, out Position1);
-            JVector.ConjugatedTransform(relativePosition2, b2.Orientation, out Position2);
+            RelativePosition1 = arm1;
+            Position1 = anchor1;
+            JVector.Subtract(point2, b2.Position, out RelativePosition2);
+            JVector.ConjugatedTransform(RelativePosition2, b2.Orientation, out Position2);
 
-            // The second offset is derived from the first, the center delta and the depth along
-            // the normal. All points registered in one pass see the same body positions.
-            cd->CenterDelta = b1.Position - b2.Position;
-            Depth = JVector.Dot(point1 - point2, n);
+            // Sweep returns both anchors at the initial poses. Keep those anchors
+            // for separation, but evaluate velocity and torque at this point's impact.
+            bool angularSweep = impactTime > 0 &&
+                (b1.AngularVelocity != JVector.Zero || b2.AngularVelocity != JVector.Zero);
+            if (angularSweep)
+            {
+                RelativePosition1 = JVector.Transform(arm1,
+                    MathHelper.RotationQuaternion(b1.AngularVelocity, impactTime));
+                RelativePosition2 = JVector.Transform(RelativePosition2,
+                    MathHelper.RotationQuaternion(b2.AngularVelocity, impactTime));
+            }
 
             if (newContact)
             {
                 Flag = Flags.NewContact;
                 ResetImpulse();
+            }
 
+            if (newContact || angularSweep)
+            {
                 // Linear-only contacts also omit rotation from restitution and the friction basis.
                 JVector dv = b2.Velocity - b1.Velocity;
                 if (cd->Mode == SolveMode.None || (cd->Mode & SolveMode.Angular) != 0)
                 {
-                    dv = b2.Velocity + b2.AngularVelocity % relativePosition2;
+                    dv = b2.Velocity + b2.AngularVelocity % RelativePosition2;
                     dv -= b1.Velocity + b1.AngularVelocity % RelativePosition1;
                 }
 
                 Real relNormalVel = JVector.Dot(dv, n);
                 Bias = 0;
 
-                // Fake restitution
-                if (relNormalVel < -cd->settings->RestitutionThreshold)
+                if (angularSweep)
+                {
+                    // Extrapolate the normal velocity at impact back to the start.
+                    // On a curved path the actual initial gap can be larger than
+                    // this distance, allowing the entire impact to go unopposed.
+                    Real travel = MathR.Min(0, relNormalVel) * impactTime;
+                    Bias = travel * inverseStepDt * cd->settings->CcdRelaxationFactor;
+                    Flag |= Flags.AngularCcd;
+                }
+                else if (impactTime == 0 && relNormalVel < -cd->settings->RestitutionThreshold)
                 {
                     Bias = -cd->Restitution * relNormalVel;
                 }
@@ -776,19 +738,19 @@ public struct ContactData
             ref var b1 = ref cd->Body1.Data;
             ref var b2 = ref cd->Body2.Data;
 
-            // Solving has finished. Refresh the offsets for contact matching in the next step.
+            // Solving has finished. Refresh the world-space offsets at the final poses.
+            Flag &= ~Flags.AngularCcd;
             JVector.Transform(Position1, b1.Orientation, out RelativePosition1);
             JVector.Add(RelativePosition1, b1.Position, out JVector p1);
 
-            JVector.Transform(Position2, b2.Orientation, out JVector relativePosition2);
-            JVector.Add(relativePosition2, b2.Position, out JVector p2);
+            JVector.Transform(Position2, b2.Orientation, out RelativePosition2);
+            JVector.Add(RelativePosition2, b2.Position, out JVector p2);
 
             JVector.Subtract(p1, p2, out JVector dist);
 
             JVector n = cd->Normal;
 
             Real penetration = JVector.Dot(dist, n);
-            Depth = penetration;
 
             Real breakThreshold = cd->settings->BreakThreshold;
 
@@ -835,7 +797,6 @@ public struct ContactData
             JVector normal = cd->Normal;
             JVector tangent1 = cd->Tangent1;
             JVector tangent2 = tangent1 % normal;
-            JVector relativePosition2 = RelativePosition2(cd);
 
             JVector.Transform(Position1, b1.Orientation, out JVector currentRelativePosition1);
             JVector.Transform(Position2, b2.Orientation, out JVector currentRelativePosition2);
@@ -845,20 +806,21 @@ public struct ContactData
             if ((cd->Mode & SolveMode.LinearBody2) != 0) inverseMassVector += b2.InverseMassVector;
             Real inverseMass = inverseMassVector.X;
 
-            if ((Flag & Flags.NewContact) == 0)
-            {
-                Bias = 0;
-            }
-
             JVector.Add(currentRelativePosition1, b1.Position, out JVector p1);
             JVector.Add(currentRelativePosition2, b2.Position, out JVector p2);
             JVector.Subtract(p1, p2, out JVector dist);
             Real penetration = JVector.Dot(dist, normal);
 
+            bool angularSweep = (Flag & Flags.AngularCcd) != 0;
             if (penetration < -cd->settings->BreakThreshold)
             {
-                // The contact points are still separated.
-                Bias = penetration * timeStep.InverseStepDt * cd->settings->CcdRelaxationFactor;
+                // Later sweeps and substeps can tighten the impact limit as the gap closes.
+                Real gapBias = penetration * timeStep.InverseStepDt * cd->settings->CcdRelaxationFactor;
+                Bias = angularSweep ? MathR.Max(Bias, gapBias) : gapBias;
+            }
+            else if (angularSweep || (Flag & Flags.NewContact) == 0)
+            {
+                Bias = 0;
             }
 
             Flag &= ~Flags.NewContact;
@@ -909,13 +871,13 @@ public struct ContactData
 
             if ((cd->Mode & SolveMode.AngularBody2) != 0)
             {
-                JVector angularNormal = TransformSymmetricInertia(relativePosition2 % normal, b2.InverseInertiaWorld);
-                JVector angularTangent1 = TransformSymmetricInertia(relativePosition2 % tangent1, b2.InverseInertiaWorld);
-                JVector angularTangent2 = TransformSymmetricInertia(relativePosition2 % tangent2, b2.InverseInertiaWorld);
+                JVector angularNormal = TransformSymmetricInertia(RelativePosition2 % normal, b2.InverseInertiaWorld);
+                JVector angularTangent1 = TransformSymmetricInertia(RelativePosition2 % tangent1, b2.InverseInertiaWorld);
+                JVector angularTangent2 = TransformSymmetricInertia(RelativePosition2 % tangent2, b2.InverseInertiaWorld);
 
-                angularNormalContribution += angularNormal % relativePosition2;
-                angularTangent1Contribution += angularTangent1 % relativePosition2;
-                angularTangent2Contribution += angularTangent2 % relativePosition2;
+                angularNormalContribution += angularNormal % RelativePosition2;
+                angularTangent1Contribution += angularTangent1 % RelativePosition2;
+                angularTangent2Contribution += angularTangent2 % RelativePosition2;
 
                 JVector angularImpulse = accumulatedNormalImpulse * angularNormal;
                 angularImpulse += accumulatedTangentImpulse1 * angularTangent1;
@@ -957,12 +919,11 @@ public struct ContactData
             JVector normal = cd->Normal;
             JVector tangent1 = cd->Tangent1;
             JVector tangent2 = tangent1 % normal;
-            JVector relativePosition2 = RelativePosition2(cd);
 
             JVector dv = b2.Velocity - b1.Velocity;
             if ((cd->Mode & SolveMode.Angular) != 0)
             {
-                dv = b2.Velocity + b2.AngularVelocity % relativePosition2;
+                dv = b2.Velocity + b2.AngularVelocity % RelativePosition2;
                 dv -= b1.Velocity + b1.AngularVelocity % RelativePosition1;
             }
 
@@ -1028,7 +989,7 @@ public struct ContactData
             if ((cd->Mode & SolveMode.AngularBody2) != 0)
             {
                 JVector angularImpulse = TransformSymmetricInertia(
-                    relativePosition2 % impulse, b2.InverseInertiaWorld);
+                    RelativePosition2 % impulse, b2.InverseInertiaWorld);
                 b2.AngularVelocity += angularImpulse;
             }
 

@@ -38,7 +38,7 @@ internal sealed unsafe class ContactSolverWide
     private readonly ContactData.SolveMode[] modes = new ContactData.SolveMode[Width];
     private readonly uint[] usageMasks = new uint[Width];
     private readonly ContactWide[] points = new ContactWide[4];
-    private Vector3Wide normal, tangent1, centerDelta;
+    private Vector3Wide normal, tangent1;
     private Vector3Wide inverseMass1, inverseMass2;
     private SymmetricMatrixWide inverseInertia1, inverseInertia2;
     private Wide friction;
@@ -133,13 +133,10 @@ internal sealed unsafe class ContactSolverWide
         }
     }
 
-    // Per-point state. The basis, the center delta, and the masses and inertia of the bodies are
-    // shared by the points of a lane; a point's second offset follows from its first offset, the
-    // center delta and its depth along the normal.
+    // Each point keeps both world-space impulse offsets for the full step.
     private struct ContactWide
     {
-        internal Vector3Wide RelativePosition1;
-        internal Wide Depth;
+        internal Vector3Wide RelativePosition1, RelativePosition2;
         internal Wide MassNormal, MassTangent1, MassTangent2;
         internal Wide AccumulatedNormal, AccumulatedTangent1, AccumulatedTangent2;
         internal Wide Bias, BiasedTarget;
@@ -149,18 +146,6 @@ internal sealed unsafe class ContactSolverWide
     private static void SetLane(ref Wide vector, int lane, Real value)
     {
         Unsafe.Add(ref Unsafe.As<Wide, Real>(ref vector), lane) = value;
-    }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static ref ContactData.Contact GetContact(ref ContactData data, int slot)
-    {
-        switch (slot)
-        {
-            case 0: return ref data.Contact0;
-            case 1: return ref data.Contact1;
-            case 2: return ref data.Contact2;
-            default: return ref data.Contact3;
-        }
     }
 
     /// <summary>
@@ -185,7 +170,7 @@ internal sealed unsafe class ContactSolverWide
 
         occupiedSlots = 0;
         Array.Clear(points);
-        normal = tangent1 = centerDelta = default;
+        normal = tangent1 = default;
         inverseMass1 = inverseMass2 = default;
         inverseInertia1 = inverseInertia2 = default;
         friction = default;
@@ -214,7 +199,6 @@ internal sealed unsafe class ContactSolverWide
             SetLane(ref friction, lane, data->Friction);
             normal.SetLane(lane, data->Normal);
             tangent1.SetLane(lane, data->Tangent1);
-            centerDelta.SetLane(lane, data->CenterDelta);
             if ((mode & ContactData.SolveMode.LinearBody1) != 0) inverseMass1.SetLane(lane, body1->InverseMassVector);
             if ((mode & ContactData.SolveMode.LinearBody2) != 0) inverseMass2.SetLane(lane, body2->InverseMassVector);
             if ((mode & ContactData.SolveMode.AngularBody1) != 0) inverseInertia1.SetLane(lane, body1->InverseInertiaWorld);
@@ -241,8 +225,7 @@ internal sealed unsafe class ContactSolverWide
             SetLane(ref maximumBias, lane, settings->MaximumBias);
         }
 
-        // The second tangent and each point's second offset are derived wherever they are needed
-        // instead of being stored: the sweeps are bound by the bytes they read, not by their arithmetic.
+        // Recompute the second tangent from the shared basis.
         Vector3Wide tangent2 = Vector3Wide.Cross(tangent1, normal);
         Vector3Wide inverseMassSum = inverseMass1 + inverseMass2;
         var lockedLanes = WideMath.GreaterThan(linearLocks, Wide.Zero);
@@ -253,14 +236,15 @@ internal sealed unsafe class ContactSolverWide
             if ((occupiedSlots & (1u << slot)) == 0) continue;
             ref ContactWide point = ref points[slot];
             Vector3Wide localPosition1 = default, localPosition2 = default;
+            Wide impactLimit = new(Real.MinValue);
             Wide active = default, warmNormal = default, warmTangent1 = default, warmTangent2 = default;
 
             for (int lane = 0; lane < Count; lane++)
             {
                 if ((usageMasks[lane] & (1u << slot)) == 0) continue;
-                ref ContactData.Contact contact = ref GetContact(ref *contacts[lane], slot);
+                ref ContactData.Contact contact = ref ContactData.GetContact(ref *contacts[lane], slot);
                 point.RelativePosition1.SetLane(lane, contact.RelativePosition1);
-                SetLane(ref point.Depth, lane, contact.Depth);
+                point.RelativePosition2.SetLane(lane, contact.RelativePosition2);
                 localPosition1.SetLane(lane, contact.Position1);
                 localPosition2.SetLane(lane, contact.Position2);
                 SetLane(ref point.AccumulatedNormal, lane, contact.AccumulatedNormal);
@@ -269,8 +253,8 @@ internal sealed unsafe class ContactSolverWide
                 SetLane(ref active, lane, 1);
 
                 ContactData.Contact.Flags flags = contact.Flag;
-                // Only a contact created in this step carries a restitution bias.
-                if ((flags & ContactData.Contact.Flags.NewContact) != 0) SetLane(ref point.Bias, lane, contact.Bias);
+                if ((flags & ContactData.Contact.Flags.AngularCcd) != 0) SetLane(ref impactLimit, lane, contact.Bias);
+                else if ((flags & ContactData.Contact.Flags.NewContact) != 0) SetLane(ref point.Bias, lane, contact.Bias);
                 if ((flags & ContactData.Contact.Flags.SkipWarmStart) == 0)
                 {
                     SetLane(ref warmNormal, lane, contact.AccumulatedNormal);
@@ -283,15 +267,13 @@ internal sealed unsafe class ContactSolverWide
                 if ((flags & consumed) != 0) contact.Flag = flags & ~consumed;
             }
 
-            Vector3Wide relativePosition2 = (point.RelativePosition1 + centerDelta) - normal * point.Depth;
-
             // Impulse offsets stay fixed for the whole step. Only the separation follows the
             // current poses during substeps.
             Vector3Wide current1 = orientation1.Transform(localPosition1) + position1;
             Vector3Wide current2 = orientation2.Transform(localPosition2) + position2;
             Wide penetration = Vector3Wide.Dot(current1 - current2, normal);
             point.Bias = WideMath.ConditionalSelect(WideMath.LessThan(penetration, -breakThreshold),
-                (penetration * inverseStepDt) * ccdRelaxation, point.Bias);
+                WideMath.Max(impactLimit, (penetration * inverseStepDt) * ccdRelaxation), point.Bias);
             Wide penaltyBias = WideMath.Min(
                 biasFactor * WideMath.Max(Wide.Zero, penetration - allowedPenetration), maximumBias);
             point.BiasedTarget = WideMath.ConditionalSelect(WideMath.GreaterThan(penaltyBias, Wide.Zero),
@@ -322,7 +304,7 @@ internal sealed unsafe class ContactSolverWide
 
             if ((combinedMode & ContactData.SolveMode.AngularBody2) != 0)
             {
-                PrepareAngularSide(inverseInertia2, relativePosition2, normal, tangent1, tangent2, warmNormal, warmTangent1,
+                PrepareAngularSide(inverseInertia2, point.RelativePosition2, normal, tangent1, tangent2, warmNormal, warmTangent1,
                     warmTangent2, ref contributionNormal, ref contributionTangent1, ref contributionTangent2, out warmAngular2);
             }
 
@@ -348,7 +330,7 @@ internal sealed unsafe class ContactSolverWide
             for (int lane = 0; lane < Count; lane++)
             {
                 if ((usageMasks[lane] & (1u << slot)) == 0) continue;
-                ref ContactData.Contact contact = ref GetContact(ref *contacts[lane], slot);
+                ref ContactData.Contact contact = ref ContactData.GetContact(ref *contacts[lane], slot);
                 contact.Bias = point.Bias[lane];
                 contact.PenaltyBias = penaltyBias[lane];
             }
@@ -407,8 +389,7 @@ internal sealed unsafe class ContactSolverWide
         {
             if ((occupiedSlots & (1u << slot)) == 0) continue;
             ref ContactWide point = ref points[slot];
-            Vector3Wide relativePosition2 = (point.RelativePosition1 + centerDelta) - normal * point.Depth;
-            Vector3Wide relative = (velocity2 + Vector3Wide.Cross(angular2, relativePosition2)) -
+            Vector3Wide relative = (velocity2 + Vector3Wide.Cross(angular2, point.RelativePosition2)) -
                                    (velocity1 + Vector3Wide.Cross(angular1, point.RelativePosition1));
             Wide bias = applyBias ? point.BiasedTarget : point.Bias;
             Wide normalImpulse = point.MassNormal * (bias - Vector3Wide.Dot(normal, relative));
@@ -433,7 +414,7 @@ internal sealed unsafe class ContactSolverWide
             velocity1 -= Vector3Wide.Multiply(impulse, inverseMass1);
             velocity2 += Vector3Wide.Multiply(impulse, inverseMass2);
             angular1 -= inverseInertia1.Transform(Vector3Wide.Cross(point.RelativePosition1, impulse));
-            angular2 += inverseInertia2.Transform(Vector3Wide.Cross(relativePosition2, impulse));
+            angular2 += inverseInertia2.Transform(Vector3Wide.Cross(point.RelativePosition2, impulse));
         }
 
         StoreVelocities(velocity1, angular1, velocity2, angular2);
@@ -469,7 +450,7 @@ internal sealed unsafe class ContactSolverWide
             {
                 if ((usageMasks[lane] & (1u << slot)) == 0) continue;
                 ref ContactWide point = ref points[slot];
-                ref ContactData.Contact contact = ref GetContact(ref data, slot);
+                ref ContactData.Contact contact = ref ContactData.GetContact(ref data, slot);
                 contact.AccumulatedNormal = point.AccumulatedNormal[lane];
                 contact.AccumulatedTangent1 = point.AccumulatedTangent1[lane];
                 contact.AccumulatedTangent2 = point.AccumulatedTangent2[lane];

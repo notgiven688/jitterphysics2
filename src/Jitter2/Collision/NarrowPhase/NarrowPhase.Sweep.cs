@@ -13,6 +13,8 @@ namespace Jitter2.Collision;
 
 public static partial class NarrowPhase
 {
+    internal const Real SweepTolerance = (Real)1e-4;
+
     /// <summary>The outcome of a sweep over a specified time interval.</summary>
     public enum SweepStatus
     {
@@ -101,17 +103,19 @@ public static partial class NarrowPhase
         ArgumentCheck.NotNaN(maximumTime, nameof(maximumTime));
         ArgumentOutOfRangeException.ThrowIfNegative(maximumTime);
 
-        const Real tolerance = (Real)1e-4;
+        // GJK must resolve a smaller gap than the sweep. Otherwise its error can
+        // consume the separation needed to advance the next interval.
+        const Real distanceTolerance = SweepTolerance * (Real)0.1;
         const int maximumIterations = 128;
         pointA = pointB = normal = JVector.Zero;
         lambda = Real.PositiveInfinity;
 
         JVector relativePosition = positionB - positionA;
         JVector relativeVelocity = sweepB - sweepA;
-        bool initiallySeparated = Distance(supportA, supportB, orientationA, orientationB,
-            JVector.Zero, relativePosition, out JVector initialA, out JVector initialB,
+        bool initiallySeparated = DistanceCore(supportA, supportB, orientationA, orientationB,
+            JVector.Zero, relativePosition, distanceTolerance, out JVector initialA, out JVector initialB,
             out JVector initialNormal, out Real initialDistance);
-        if (!initiallySeparated || initialDistance <= tolerance)
+        if (!initiallySeparated || initialDistance <= SweepTolerance)
         {
             pointA = positionA + initialA;
             pointB = positionA + initialB;
@@ -126,7 +130,7 @@ public static partial class NarrowPhase
         // A shape's bounding sphere is centered on its rotation origin, not on its support center.
         // Rotation cannot take it outside this sphere. Relative translation bounds the time interval
         // in which the two spheres can meet, even when either shape is offset from its body origin.
-        Real radius = extentA + extentB + tolerance;
+        Real radius = extentA + extentB + SweepTolerance;
         Real linearSpeed = relativeVelocity.Length();
         if (linearSpeed > 0)
         {
@@ -167,10 +171,10 @@ public static partial class NarrowPhase
             JVector offset = relativePosition + start * relativeVelocity;
             JVector pA = initialA, pB = initialB, axis = initialNormal;
             Real distance = initialDistance;
-            bool separated = start == 0 || Distance(supportA, supportB, oriA, oriB, JVector.Zero, offset,
-                out pA, out pB, out axis, out distance);
+            bool separated = start == 0 || DistanceCore(supportA, supportB, oriA, oriB, JVector.Zero, offset,
+                distanceTolerance, out pA, out pB, out axis, out distance);
 
-            if (!separated || distance <= tolerance)
+            if (!separated || distance <= SweepTolerance)
             {
                 // Distance works relative to A's translating origin. Undo only the rotations
                 // to return anchors at the initial poses; the normal remains at the impact pose.

@@ -164,9 +164,8 @@ public class TriangleShape : RigidBodyShape
 
     /// <inheritdoc/>
     /// <remarks>
-    /// A vertex belongs to the feature if tilting the direction by the tolerance angle can raise it
-    /// to the highest vertex: the whole triangle near its normal, an edge near the normals of the
-    /// edge, otherwise a single vertex.
+    /// Returns the face near either face normal, otherwise the supporting edge requiring
+    /// the least tilt within the tolerance, or just the highest vertex.
     /// </remarks>
     public override int SupportFeature(in JVector direction, Real tolerance, Span<JVector> vertices)
     {
@@ -176,19 +175,36 @@ public class TriangleShape : RigidBodyShape
         JVector b = Mesh.Vertices[triangle.IndexB];
         JVector c = Mesh.Vertices[triangle.IndexC];
 
-        Real da = JVector.Dot(a, direction);
-        Real db = JVector.Dot(b, direction);
-        Real dc = JVector.Dot(c, direction);
+        // On a thin triangle both long edges can be nearly perpendicular to the
+        // direction even when the face is far from perpendicular.
+        Real toleranceSq = tolerance * tolerance * direction.LengthSquared();
+        if ((triangle.Normal % direction).LengthSquared() <= toleranceSq)
+        {
+            vertices[0] = a;
+            vertices[1] = b;
+            vertices[2] = c;
+            return 3;
+        }
 
-        Real max = MathR.Max(da, MathR.Max(db, dc));
-        JVector top = da == max ? a : db == max ? b : c;
-        Real slack = tolerance * direction.Length();
+        // Put the highest vertex first, then compare the tilt to its two incident edges.
+        Real db = JVector.Dot(b - a, direction);
+        Real dc = JVector.Dot(c - a, direction);
+        if (db > 0 && db >= dc) (a, b) = (b, a);
+        else if (dc > 0) (a, c) = (c, a);
 
-        int count = 0;
-        if (max - da <= slack * (a - top).Length()) vertices[count++] = a;
-        if (max - db <= slack * (b - top).Length()) vertices[count++] = b;
-        if (max - dc <= slack * (c - top).Length()) vertices[count++] = c;
-        return count;
+        vertices[0] = a;
+        Real ab = ProjectionSquared(b - a, direction);
+        Real ac = ProjectionSquared(c - a, direction);
+        if (MathR.Min(ab, ac) > toleranceSq) return 1;
+
+        vertices[1] = ab <= ac ? b : c;
+        return 2;
+
+        static Real ProjectionSquared(in JVector edge, in JVector direction)
+        {
+            Real dot = JVector.Dot(edge, direction);
+            return dot * dot / edge.LengthSquared();
+        }
     }
 
     /// <inheritdoc/>

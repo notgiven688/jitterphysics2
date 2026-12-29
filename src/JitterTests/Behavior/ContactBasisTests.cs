@@ -92,6 +92,27 @@ public class ContactBasisTests
     }
 
     [Test]
+    public void NewNormal_PreservesBothLeverArmsOfEarlierPoint()
+    {
+        using World world = new();
+        var body = world.CreateRigidBody();
+        body.Position = new JVector(2, 1, 0);
+        ContactData contact = default;
+        contact.Init(world.NullBody, body);
+        JVector first = new(2, 0, 0);
+        JVector second = first - (Real)0.01 * JVector.UnitY;
+        contact.AddContact(first, second, JVector.UnitY);
+
+        JVector normal = JVector.Normalize(new JVector((Real)0.2, 1, 0));
+        JVector next = first + JVector.UnitZ;
+        contact.AddContact(next, next, normal);
+
+        Assert.That(contact.Normal, Is.EqualTo(normal));
+        Assert.That(contact.Contact0.RelativePosition1, Is.EqualTo(first));
+        Assert.That(contact.Contact0.RelativePosition2, Is.EqualTo(second - body.Position));
+    }
+
+    [Test]
     public void RefreshedContact_UnchangedNormalPreservesBasisAndCachedState()
     {
         using var world = new World();
@@ -119,7 +140,7 @@ public class ContactBasisTests
         Assert.That(contact.Contact0.TangentImpulse2, Is.EqualTo(previous.TangentImpulse2));
         Assert.That(contact.Contact0.Flag, Is.EqualTo(previous.Flag));
         Assert.That(contact.Contact0.Bias, Is.EqualTo(previous.Bias));
-        Assert.That(contact.Contact0.GetRelativePosition2(contact), Is.EqualTo(point));
+        Assert.That(contact.Contact0.RelativePosition2, Is.EqualTo(point));
     }
 
     [TestCase(1)]

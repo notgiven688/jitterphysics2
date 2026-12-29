@@ -249,12 +249,12 @@ public sealed partial class World
         {
             // Persistence controls caching between frames. Even without it, retain this step's
             // discovered points and impulses instead of clearing them in RegisterContact.
-            arbiter.Handle.Data.AddContact(hitPointA, hitPointB, hitNormal);
+            arbiter.Handle.Data.AddContactCore(hitPointA, hitPointB, hitNormal, firstTime, timeStep.InverseStepDt);
         }
         else
         {
             GetOrCreateArbiter(hitA.ShapeId, hitB.ShapeId, hitA.RigidBody, hitB.RigidBody, out arbiter);
-            RegisterContact(arbiter, hitPointA, hitPointB, hitNormal);
+            RegisterContact(arbiter, hitPointA, hitPointB, hitNormal, ContactData.SolveMode.None, firstTime);
             arbiter.Handle.Data.ResetImpulses();
             ccdPairs.Add(key, arbiter);
             ccdContacts.Add(arbiter);
@@ -268,17 +268,9 @@ public sealed partial class World
     private static bool IsNewCcdPoint(Arbiter arbiter, in JVector point)
     {
         ref ContactData data = ref arbiter.Handle.Data;
-        JVector relative = point - arbiter.Body1.Position;
-        Real breakThreshold = data.Settings.BreakThreshold;
-        Real thresholdSquared = breakThreshold * breakThreshold;
-        return ((data.UsageMask & ContactData.MaskContact0) == 0 ||
-                (data.Contact0.RelativePosition1 - relative).LengthSquared() >= thresholdSquared)
-            && ((data.UsageMask & ContactData.MaskContact1) == 0 ||
-                (data.Contact1.RelativePosition1 - relative).LengthSquared() >= thresholdSquared)
-            && ((data.UsageMask & ContactData.MaskContact2) == 0 ||
-                (data.Contact2.RelativePosition1 - relative).LengthSquared() >= thresholdSquared)
-            && ((data.UsageMask & ContactData.MaskContact3) == 0 ||
-                (data.Contact3.RelativePosition1 - relative).LengthSquared() >= thresholdSquared);
+        ref var body = ref data.Body1.Data;
+        JVector anchor = JVector.ConjugatedTransform(point - body.Position, body.Orientation);
+        return data.FindContact(anchor) < 0;
     }
 
     private static Real AngularExtent(RigidBodyShape shape)

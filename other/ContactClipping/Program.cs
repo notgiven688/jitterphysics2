@@ -1,6 +1,8 @@
 using System;
 using System.Numerics;
+using Jitter2.LinearMath;
 using Raylib_cs;
+using static JitterClipVisualizer.ClipDebug;
 
 namespace JitterClipVisualizer;
 
@@ -10,18 +12,17 @@ internal static class Program
     private static readonly Color PanelFill = new(255, 252, 246, 255);
     private static readonly Color PanelBorder = new(205, 191, 170, 255);
     private static readonly Color Ink = new(37, 45, 57, 255);
-    private static readonly Color Muted = new(110, 120, 132, 255);
+    private static readonly Color Muted = new(78, 89, 105, 255);
     private static readonly Color SubjectFill = new(35, 101, 176, 64);
     private static readonly Color SubjectStroke = new(35, 101, 176, 255);
     private static readonly Color ClipFill = new(230, 142, 33, 64);
     private static readonly Color ClipStroke = new(230, 142, 33, 255);
-    private static readonly Color RawContactFill = new(61, 129, 96, 84);
-    private static readonly Color RawContactStroke = new(61, 129, 96, 255);
+    private static readonly Color RawContactFill = new(100, 104, 119, 90);
+    private static readonly Color RawContactStroke = new(100, 104, 119, 255);
     private static readonly Color OutputFill = new(37, 151, 92, 88);
     private static readonly Color OutputStroke = new(37, 151, 92, 255);
     private static readonly Color InputStroke = new(118, 128, 140, 255);
     private static readonly Color CurrentEdge = new(198, 61, 63, 255);
-    private static readonly Color SecondaryEdge = new(157, 108, 38, 255);
 
     private static int presetIndex;
     private static int stepIndex;
@@ -33,23 +34,23 @@ internal static class Program
     private static void Main()
     {
         Raylib.SetConfigFlags(ConfigFlags.ResizableWindow | ConfigFlags.Msaa4xHint);
-        Raylib.InitWindow(1500, 940, "Jitter2 ContactManifold Visualizer");
+        Raylib.InitWindow(1280, 760, "Jitter2 | Contact clipping");
+        Raylib.SetWindowMinSize(960, 620);
         Raylib.SetTargetFPS(60);
-
-        var presets = ContactManifoldClipDebugger.CreatePresets();
 
         while (!Raylib.WindowShouldClose())
         {
             float deltaTime = Raylib.GetFrameTime();
 
-            HandleInput(presets.Count);
+            HandleInput();
 
             if (animateGeometry)
             {
                 sceneTime += deltaTime;
             }
 
-            ClipSnapshot snapshot = ContactManifoldClipDebugger.BuildSnapshot(presets[presetIndex], sceneTime);
+            ClipFrame frame = Presets[presetIndex].BuildFrame(sceneTime);
+            ClipSnapshot snapshot = BuildSnapshot(frame);
             UpdateCurrentStep(snapshot, deltaTime);
 
             Raylib.BeginDrawing();
@@ -63,7 +64,7 @@ internal static class Program
         Raylib.CloseWindow();
     }
 
-    private static void HandleInput(int presetCount)
+    private static void HandleInput()
     {
         if (Raylib.IsKeyPressed(KeyboardKey.Space))
         {
@@ -75,37 +76,16 @@ internal static class Program
             animateGeometry = !animateGeometry;
         }
 
-        if (Raylib.IsKeyPressed(KeyboardKey.R))
-        {
-            sceneTime = 0.0f;
-            stepIndex = 0;
-            stepTimer = 0.0f;
-        }
+        int next = presetIndex;
+        if (Raylib.IsKeyPressed(KeyboardKey.Tab)) next = (presetIndex + 1) % Presets.Count;
+        for (int i = 0; i < Presets.Count; i++)
+            if (Raylib.IsKeyPressed(KeyboardKey.One + i)) next = i;
 
-        if (Raylib.IsKeyPressed(KeyboardKey.Tab))
+        bool reset = Raylib.IsKeyPressed(KeyboardKey.R);
+        if (reset || next != presetIndex)
         {
-            presetIndex = (presetIndex + 1) % presetCount;
-            stepIndex = 0;
-            stepTimer = 0.0f;
-        }
-
-        if (Raylib.IsKeyPressed(KeyboardKey.One))
-        {
-            presetIndex = 0;
-            stepIndex = 0;
-            stepTimer = 0.0f;
-        }
-
-        if (Raylib.IsKeyPressed(KeyboardKey.Two) && presetCount > 1)
-        {
-            presetIndex = 1;
-            stepIndex = 0;
-            stepTimer = 0.0f;
-        }
-
-        if (Raylib.IsKeyPressed(KeyboardKey.Three) && presetCount > 2)
-        {
-            presetIndex = 2;
+            if (reset) sceneTime = 0;
+            presetIndex = next;
             stepIndex = 0;
             stepTimer = 0.0f;
         }
@@ -113,40 +93,32 @@ internal static class Program
         if (Raylib.IsKeyPressed(KeyboardKey.Right))
         {
             animateSteps = false;
-            stepIndex += 1;
+            stepIndex++;
         }
 
         if (Raylib.IsKeyPressed(KeyboardKey.Left))
         {
             animateSteps = false;
-            stepIndex -= 1;
+            stepIndex--;
         }
     }
 
     private static void UpdateCurrentStep(ClipSnapshot snapshot, float deltaTime)
     {
-        int stepCount = Math.Max(snapshot.Steps.Length, 1);
-
-        if (animateSteps && stepCount > 1)
+        if (animateSteps)
         {
             stepTimer += deltaTime;
-
             if (stepTimer >= 0.95f)
             {
                 stepTimer -= 0.95f;
-                stepIndex = (stepIndex + 1) % stepCount;
+                stepIndex++;
             }
         }
 
-        if (stepIndex < 0)
-        {
-            stepIndex = stepCount - 1;
-        }
-
-        if (stepIndex >= stepCount)
-        {
-            stepIndex = 0;
-        }
+        // A moving patch can gain or lose reduction steps.
+        int count = snapshot.Steps.Length;
+        if (stepIndex < 0) stepIndex = count - 1;
+        if (stepIndex >= count) stepIndex = 0;
     }
 
     private static void DrawScene(ClipSnapshot snapshot)
@@ -154,10 +126,10 @@ internal static class Program
         int width = Raylib.GetScreenWidth();
         int height = Raylib.GetScreenHeight();
 
-        const float outerMargin = 24.0f;
-        const float columnGap = 18.0f;
-        const float panelTop = 124.0f;
-        const float panelBottom = 88.0f;
+        const float outerMargin = 20.0f;
+        const float columnGap = 14.0f;
+        const float panelTop = 98.0f;
+        const float panelBottom = 66.0f;
         float panelWidth = (width - outerMargin * 2.0f - columnGap * 2.0f) / 3.0f;
         float panelHeight = height - panelTop - panelBottom;
 
@@ -166,41 +138,33 @@ internal static class Program
         Rectangle rightPanel = new(outerMargin + (panelWidth + columnGap) * 2.0f, panelTop, panelWidth, panelHeight);
 
         ClipStep step = snapshot.Steps[stepIndex];
-        WorldBounds bounds = CollectBounds(snapshot, step);
+        WorldBounds bounds = CollectBounds(snapshot.Frame);
 
-        DrawHeader(snapshot);
+        DrawHeader(Presets[presetIndex]);
 
-        DrawPanel(leftPanel, "Sampled Features");
-        DrawPanel(centerPanel, "Current Step");
-        DrawPanel(rightPanel, "Solver Manifold");
+        DrawPanel(leftPanel, "Input features");
+        DrawPanel(centerPanel, $"Step {stepIndex + 1} of {snapshot.Steps.Length}");
+        DrawPanel(rightPanel, "Solver manifold");
 
-        DrawInputPanel(leftPanel, bounds, snapshot);
-        DrawStepPanel(centerPanel, bounds, snapshot, step);
+        DrawInputPanel(leftPanel, bounds, snapshot.Frame);
+        DrawStepPanel(centerPanel, bounds, snapshot.Frame, step);
         DrawResultPanel(rightPanel, bounds, snapshot);
 
-        DrawFooter(snapshot);
+        DrawFooter();
     }
 
-    private static void DrawHeader(ClipSnapshot snapshot)
+    private static void DrawHeader(ClipPreset preset)
     {
-        Raylib.DrawText(snapshot.PresetName, 28, 18, 34, Ink);
-        Raylib.DrawText(snapshot.Description, 28, 57, 22, Muted);
-
-        string source = "Mirrors the current sampled-feature manifold builder in src/Jitter2/Collision/NarrowPhase/CollisionManifold.cs";
-        Raylib.DrawText(source, 28, 85, 18, Muted);
-
-        string status = $"{ContactManifoldClipDebugger.GetModeLabel(snapshot.Mode)} | {snapshot.Status}";
-        Raylib.DrawText(status, 28, 106, 18, Ink);
+        Raylib.DrawText($"{presetIndex + 1}   {preset.Name}", 24, 20, 32, Ink);
+        Raylib.DrawText(preset.Description, 24, 62, 18, Muted);
     }
 
-    private static void DrawFooter(ClipSnapshot snapshot)
+    private static void DrawFooter()
     {
-        int y = Raylib.GetScreenHeight() - 54;
-        string controls = "Tab/1-3 preset   Left/Right step   Space autoplay steps   A animate geometry   R reset time   Esc quit";
-        string step = $"Step {stepIndex + 1}/{Math.Max(snapshot.Steps.Length, 1)}";
-
-        Raylib.DrawText(controls, 28, y, 18, Muted);
-        Raylib.DrawText(step, Raylib.GetScreenWidth() - 170, y, 18, Ink);
+        int y = Raylib.GetScreenHeight() - 42;
+        string controls = $"Tab / 1-4  Preset     Left / Right  Step     Space  Steps {(animateSteps ? "on" : "off")}" +
+                          $"     A  Motion {(animateGeometry ? "on" : "off")}     R  Reset     Esc  Quit";
+        Raylib.DrawText(controls, 24, y, Raylib.GetScreenWidth() < 1160 ? 16 : 18, Muted);
     }
 
     private static void DrawPanel(Rectangle rect, string title)
@@ -210,101 +174,107 @@ internal static class Program
         Raylib.DrawText(title, (int)rect.X + 16, (int)rect.Y + 12, 24, Ink);
     }
 
-    private static void DrawInputPanel(Rectangle rect, WorldBounds bounds, ClipSnapshot snapshot)
+    private static void DrawInputPanel(Rectangle rect, WorldBounds bounds, ClipFrame frame)
     {
         Rectangle plot = GetPlotRect(rect);
+        DrawGrid(plot, bounds, frame.ZeroDepthX);
+        DrawFeature(plot, bounds, frame.A, SubjectFill, SubjectStroke, 2.4f);
+        DrawFeature(plot, bounds, frame.B, ClipFill, ClipStroke, 2.4f);
+        DrawLegend((int)rect.X + 16, (int)rect.Y + 46, SubjectStroke, "Shape A");
+        DrawLegend((int)rect.X + 132, (int)rect.Y + 46, ClipStroke, "Shape B");
 
-        DrawGrid(plot, bounds);
-        DrawFeature(plot, bounds, snapshot.Left, snapshot.Left.Length > 2, SubjectFill, SubjectStroke, 2.4f);
-        DrawFeature(plot, bounds, snapshot.Right, snapshot.Right.Length > 2, ClipFill, ClipStroke, 2.4f);
-        DrawContacts(plot, bounds, snapshot.RawContacts, RawContactFill, RawContactStroke, false, 5.6f, 2.4f);
-
-        DrawLegend((int)rect.X + 16, (int)rect.Y + 46, SubjectStroke, "shape A");
-        DrawLegend((int)rect.X + 126, (int)rect.Y + 46, ClipStroke, "shape B");
-        DrawLegend((int)rect.X + 236, (int)rect.Y + 46, RawContactStroke, "raw contacts");
+        if (frame.B.Length == 2)
+            DrawCaption(rect, "Shared interval", "Intersect the two segments along their common axis.");
+        else
+            DrawCaption(rect, "Contact patch", "Use B as the reference face. Clip A to its boundary and check the depth of each point.");
     }
 
-    private static void DrawStepPanel(Rectangle rect, WorldBounds bounds, ClipSnapshot snapshot, ClipStep step)
+    private static Rectangle DrawOutlines(Rectangle panel, WorldBounds bounds, ClipFrame frame)
     {
-        Rectangle plot = GetPlotRect(rect);
-        DrawGrid(plot, bounds);
+        Rectangle plot = GetPlotRect(panel);
+        DrawGrid(plot, bounds, frame.ZeroDepthX);
+        DrawFeature(plot, bounds, frame.A, default, Raylib.Fade(SubjectStroke, 0.5f), 1.8f);
+        DrawFeature(plot, bounds, frame.B, default, Raylib.Fade(ClipStroke, 0.5f), 1.8f);
+        return plot;
+    }
 
-        DrawFeature(plot, bounds, snapshot.Left, snapshot.Left.Length > 2,
-            new Color(0, 0, 0, 0), Raylib.Fade(SubjectStroke, 0.55f), 2.0f);
-        DrawFeature(plot, bounds, snapshot.Right, snapshot.Right.Length > 2,
-            new Color(0, 0, 0, 0), Raylib.Fade(ClipStroke, 0.55f), 2.0f);
+    private static void DrawStepPanel(Rectangle rect, WorldBounds bounds, ClipFrame frame, ClipStep step)
+    {
+        Rectangle plot = DrawOutlines(rect, bounds, frame);
+        DrawLegend((int)rect.X + 16, (int)rect.Y + 46, InputStroke, "Input");
+        DrawLegend((int)rect.X + 132, (int)rect.Y + 46, OutputStroke, "Kept");
 
-        if (step.HasSecondaryEdge)
+        DrawFeature(plot, bounds, step.Input, default, InputStroke, 2.6f);
+        if (step.Edge is { } edge)
         {
-            DrawEdge(plot, bounds, step.SecondaryEdgeStart, step.SecondaryEdgeEnd, SecondaryEdge, 4.0f);
+            Vector2 a = WorldToScreen(plot, bounds, edge.Start);
+            Vector2 b = WorldToScreen(plot, bounds, edge.End);
+            Raylib.DrawLineEx(a, b, 5, CurrentEdge);
+            Raylib.DrawCircleV(a, 5, CurrentEdge);
+            Raylib.DrawCircleV(b, 5, CurrentEdge);
         }
 
-        if (step.HasPrimaryEdge)
-        {
-            DrawEdge(plot, bounds, step.PrimaryEdgeStart, step.PrimaryEdgeEnd, CurrentEdge, 4.0f);
-        }
-
-        if (step.ContactSet.Length > 0)
-        {
-            DrawContacts(plot, bounds, step.ContactSet,
-                Raylib.Fade(RawContactFill, 0.95f), RawContactStroke, false, 5.4f, 2.0f);
-        }
-
-        if (step.Probe.Length > 0)
-        {
-            DrawFeature(plot, bounds, step.Probe, step.Probe.Length > 2,
-                new Color(0, 0, 0, 0), InputStroke, 2.6f);
-        }
-
-        if (step.Accepted.Length > 0)
-        {
-            DrawContacts(plot, bounds, step.Accepted, OutputFill, OutputStroke,
-                step.ConnectAccepted, 6.4f, 3.0f);
-        }
-
-        int textX = (int)rect.X + 16;
-        int textY = (int)(rect.Y + rect.Height) - 104;
-        Raylib.DrawText(step.Title, textX, textY, 22, Ink);
-        Raylib.DrawText(step.Summary, textX, textY + 28, 18, Muted);
+        DrawContacts(plot, bounds, step.Output);
+        DrawCaption(rect, step.Title, step.Summary);
     }
 
     private static void DrawResultPanel(Rectangle rect, WorldBounds bounds, ClipSnapshot snapshot)
     {
-        Rectangle plot = GetPlotRect(rect);
-        DrawGrid(plot, bounds);
+        Rectangle plot = DrawOutlines(rect, bounds, snapshot.Frame);
+        DrawLegend((int)rect.X + 16, (int)rect.Y + 46, RawContactStroke, "Candidates");
+        DrawLegend((int)rect.X + 162, (int)rect.Y + 46, OutputStroke, "Selected");
 
-        DrawFeature(plot, bounds, snapshot.Left, snapshot.Left.Length > 2,
-            new Color(0, 0, 0, 0), Raylib.Fade(SubjectStroke, 0.5f), 1.8f);
-        DrawFeature(plot, bounds, snapshot.Right, snapshot.Right.Length > 2,
-            new Color(0, 0, 0, 0), Raylib.Fade(ClipStroke, 0.5f), 1.8f);
-        DrawContacts(plot, bounds, snapshot.RawContacts,
-            Raylib.Fade(RawContactFill, 0.95f), RawContactStroke, false, 5.4f, 2.0f);
-        DrawContacts(plot, bounds, snapshot.Result, OutputFill, OutputStroke, snapshot.Result.Length > 1, 6.8f, 3.0f);
-
-        string label = snapshot.Result.Length switch
-        {
-            0 => "runtime uses the seed pair",
-            1 => "1 solver contact",
-            _ => $"{snapshot.Result.Length} solver contacts"
-        };
-
-        string detail = $"{snapshot.RawContacts.Length} raw candidate(s)";
-
-        Raylib.DrawText(detail, (int)rect.X + 16, (int)(rect.Y + rect.Height) - 82, 18, Muted);
-        Raylib.DrawText(label, (int)rect.X + 16, (int)(rect.Y + rect.Height) - 54, 20, Ink);
+        DrawContacts(plot, bounds, snapshot.Candidates, candidates: true);
+        DrawContacts(plot, bounds, snapshot.Result);
+        string title = snapshot.Result.Length == 0 ? "No feature contacts"
+            : $"{snapshot.Result.Length} of {snapshot.Candidates.Length} selected";
+        DrawCaption(rect, title, snapshot.Status);
     }
 
-    private static void DrawGrid(Rectangle plot, WorldBounds bounds)
+    private static void DrawCaption(Rectangle panel, string title, string text)
+    {
+        int x = (int)panel.X + 16;
+        int y = (int)(panel.Y + panel.Height) - 110;
+        float width = panel.Width - 32;
+        Raylib.DrawText(title, x, y, Raylib.MeasureText(title, 20) > width ? 16 : 20, Ink);
+        y += 28;
+        int size = width < 360 ? 16 : 18;
+        string line = "";
+        foreach (string word in text.Split(' '))
+        {
+            string next = line.Length == 0 ? word : line + " " + word;
+            if (Raylib.MeasureText(next, size) <= width)
+            {
+                line = next;
+                continue;
+            }
+            Raylib.DrawText(line, x, y, size, Muted);
+            y += size + 2;
+            line = word;
+        }
+        Raylib.DrawText(line, x, y, size, Muted);
+    }
+
+    private static void DrawGrid(Rectangle plot, WorldBounds bounds, float? zeroDepthX)
     {
         Raylib.DrawRectangleRounded(plot, 0.02f, 6, new Color(250, 247, 241, 255));
 
-        Vector2 left = WorldToScreen(plot, bounds, new ClipPoint(bounds.MinX, 0.0f));
-        Vector2 right = WorldToScreen(plot, bounds, new ClipPoint(bounds.MaxX, 0.0f));
-        Vector2 top = WorldToScreen(plot, bounds, new ClipPoint(0.0f, bounds.MaxY));
-        Vector2 bottom = WorldToScreen(plot, bounds, new ClipPoint(0.0f, bounds.MinY));
+        Vector2 left = WorldToScreen(plot, bounds, new JVector(bounds.MinX, 0.0f, 0));
+        Vector2 right = WorldToScreen(plot, bounds, new JVector(bounds.MaxX, 0.0f, 0));
+        Vector2 top = WorldToScreen(plot, bounds, new JVector(0.0f, bounds.MaxY, 0));
+        Vector2 bottom = WorldToScreen(plot, bounds, new JVector(0.0f, bounds.MinY, 0));
 
         Raylib.DrawLineEx(left, right, 1.0f, new Color(226, 219, 206, 255));
         Raylib.DrawLineEx(top, bottom, 1.0f, new Color(226, 219, 206, 255));
+
+        if (zeroDepthX is float depthX)
+        {
+            float x = WorldToScreen(plot, bounds, new JVector(depthX, 0, 0)).X;
+            Raylib.DrawRectangleRec(new Rectangle(x, plot.Y, plot.X + plot.Width - x, plot.Height),
+                Raylib.Fade(CurrentEdge, 0.06f));
+            for (float y = plot.Y + 4; y < plot.Y + plot.Height - 8; y += 12)
+                Raylib.DrawLineEx(new Vector2(x, y), new Vector2(x, y + 6), 2, CurrentEdge);
+        }
     }
 
     private static void DrawLegend(int x, int y, Color color, string text)
@@ -315,11 +285,11 @@ internal static class Program
 
     private static Rectangle GetPlotRect(Rectangle panel)
     {
-        return new Rectangle(panel.X + 14.0f, panel.Y + 78.0f, panel.Width - 28.0f, panel.Height - 182.0f);
+        return new Rectangle(panel.X + 14, panel.Y + 76, panel.Width - 28, panel.Height - 202);
     }
 
-    private static void DrawFeature(Rectangle plot, WorldBounds bounds, ClipPoint[] feature,
-        bool closeLoop, Color fill, Color stroke, float thickness)
+    private static void DrawFeature(Rectangle plot, WorldBounds bounds, JVector[] feature,
+        Color fill, Color stroke, float thickness)
     {
         if (feature.Length == 0) return;
 
@@ -330,7 +300,7 @@ internal static class Program
             vertices[i] = WorldToScreen(plot, bounds, feature[i]);
         }
 
-        if (closeLoop && feature.Length >= 3 && fill.A > 0)
+        if (feature.Length >= 3 && fill.A > 0)
         {
             for (int i = 1; i < vertices.Length - 1; i++)
             {
@@ -349,7 +319,7 @@ internal static class Program
             Raylib.DrawLineEx(vertices[i], vertices[i + 1], thickness, stroke);
         }
 
-        if (closeLoop && feature.Length >= 3)
+        if (feature.Length >= 3)
         {
             Raylib.DrawLineEx(vertices[^1], vertices[0], thickness, stroke);
         }
@@ -361,8 +331,7 @@ internal static class Program
         }
     }
 
-    private static void DrawContacts(Rectangle plot, WorldBounds bounds, ClipPoint[] contacts,
-        Color fill, Color stroke, bool connect, float radius, float thickness)
+    private static void DrawContacts(Rectangle plot, WorldBounds bounds, JVector[] contacts, bool candidates = false)
     {
         if (contacts.Length == 0) return;
 
@@ -373,37 +342,37 @@ internal static class Program
             vertices[i] = WorldToScreen(plot, bounds, contacts[i]);
         }
 
-        if (connect && contacts.Length > 1)
+        if (!candidates && contacts.Length > 1)
         {
+            // The solver picks the widest diagonal second. Connect only the
+            // display vertices in winding order, leaving selection order intact.
+            if (contacts.Length == 4)
+            {
+                Vector2 center = (vertices[0] + vertices[1] + vertices[2] + vertices[3]) * 0.25f;
+                float Angle(Vector2 p) => MathF.Atan2(p.Y - center.Y, p.X - center.X);
+                Array.Sort(vertices, (a, b) => Angle(a).CompareTo(Angle(b)));
+            }
             for (int i = 0; i < vertices.Length - 1; i++)
             {
-                Raylib.DrawLineEx(vertices[i], vertices[i + 1], thickness, stroke);
+                Raylib.DrawLineEx(vertices[i], vertices[i + 1], 3, OutputStroke);
             }
 
             if (contacts.Length > 2)
             {
-                Raylib.DrawLineEx(vertices[^1], vertices[0], thickness, stroke);
+                Raylib.DrawLineEx(vertices[^1], vertices[0], 3, OutputStroke);
             }
         }
 
+        float radius = candidates ? 5.4f : 6.8f;
         foreach (Vector2 vertex in vertices)
         {
-            Raylib.DrawCircleV(vertex, radius, fill);
-            Raylib.DrawCircleV(vertex, radius - 1.8f, stroke);
+            Raylib.DrawCircleV(vertex, radius, candidates ? RawContactFill : OutputFill);
+            Raylib.DrawCircleV(vertex, radius - 1.8f, candidates ? RawContactStroke : OutputStroke);
             Raylib.DrawCircleV(vertex, radius - 3.4f, PanelFill);
         }
     }
 
-    private static void DrawEdge(Rectangle plot, WorldBounds bounds, ClipPoint start, ClipPoint end, Color color, float thickness)
-    {
-        Vector2 a = WorldToScreen(plot, bounds, start);
-        Vector2 b = WorldToScreen(plot, bounds, end);
-        Raylib.DrawLineEx(a, b, thickness, color);
-        Raylib.DrawCircleV(a, 5.0f, color);
-        Raylib.DrawCircleV(b, 5.0f, color);
-    }
-
-    private static Vector2 WorldToScreen(Rectangle plot, WorldBounds bounds, ClipPoint point)
+    private static Vector2 WorldToScreen(Rectangle plot, WorldBounds bounds, JVector point)
     {
         float rangeX = MathF.Max(bounds.MaxX - bounds.MinX, 1.0f);
         float rangeY = MathF.Max(bounds.MaxY - bounds.MinY, 1.0f);
@@ -413,33 +382,16 @@ internal static class Program
         float centerY = 0.5f * (bounds.MinY + bounds.MaxY);
 
         return new Vector2(
-            plot.X + plot.Width * 0.5f + (point.X - centerX) * scale,
-            plot.Y + plot.Height * 0.5f - (point.Y - centerY) * scale);
+            plot.X + plot.Width * 0.5f + ((float)point.X - centerX) * scale,
+            plot.Y + plot.Height * 0.5f - ((float)point.Y - centerY) * scale);
     }
 
-    private static WorldBounds CollectBounds(ClipSnapshot snapshot, ClipStep step)
+    private static WorldBounds CollectBounds(ClipFrame frame)
     {
         WorldBounds bounds = new(float.MaxValue, float.MaxValue, float.MinValue, float.MinValue);
 
-        Expand(ref bounds, snapshot.Left);
-        Expand(ref bounds, snapshot.Right);
-        Expand(ref bounds, snapshot.RawContacts);
-        Expand(ref bounds, snapshot.Result);
-        Expand(ref bounds, step.Probe);
-        Expand(ref bounds, step.Accepted);
-        Expand(ref bounds, step.ContactSet);
-
-        if (step.HasPrimaryEdge)
-        {
-            Expand(ref bounds, step.PrimaryEdgeStart);
-            Expand(ref bounds, step.PrimaryEdgeEnd);
-        }
-
-        if (step.HasSecondaryEdge)
-        {
-            Expand(ref bounds, step.SecondaryEdgeStart);
-            Expand(ref bounds, step.SecondaryEdgeEnd);
-        }
+        Expand(ref bounds, frame.A);
+        Expand(ref bounds, frame.B);
 
         if (bounds.MinX == float.MaxValue)
         {
@@ -453,17 +405,17 @@ internal static class Program
         return new WorldBounds(bounds.MinX - pad, bounds.MinY - pad, bounds.MaxX + pad, bounds.MaxY + pad);
     }
 
-    private static void Expand(ref WorldBounds bounds, ClipPoint point)
+    private static void Expand(ref WorldBounds bounds, JVector point)
     {
-        bounds.MinX = MathF.Min(bounds.MinX, point.X);
-        bounds.MinY = MathF.Min(bounds.MinY, point.Y);
-        bounds.MaxX = MathF.Max(bounds.MaxX, point.X);
-        bounds.MaxY = MathF.Max(bounds.MaxY, point.Y);
+        bounds.MinX = MathF.Min(bounds.MinX, (float)point.X);
+        bounds.MinY = MathF.Min(bounds.MinY, (float)point.Y);
+        bounds.MaxX = MathF.Max(bounds.MaxX, (float)point.X);
+        bounds.MaxY = MathF.Max(bounds.MaxY, (float)point.Y);
     }
 
-    private static void Expand(ref WorldBounds bounds, ClipPoint[] points)
+    private static void Expand(ref WorldBounds bounds, JVector[] points)
     {
-        foreach (ClipPoint point in points)
+        foreach (JVector point in points)
         {
             Expand(ref bounds, point);
         }

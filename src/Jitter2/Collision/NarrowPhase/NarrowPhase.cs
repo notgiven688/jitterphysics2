@@ -22,6 +22,7 @@ namespace Jitter2.Collision;
 public static partial class NarrowPhase
 {
     private const Real NumericEpsilon = (Real)1e-16;
+    private const Real DistanceTolerance = (Real)1e-4;
 
     // Contract: GJK- and MPR-based queries report geometric yes/no results; they do not expose
     // an algorithm-failed state. EPA is the only step that may fail to converge. MPR refinement falls back
@@ -716,10 +717,16 @@ public static partial class NarrowPhase
     public static bool Distance<Ta, Tb>(in Ta supportA, in Tb supportB,
         in JQuaternion orientationB, in JVector positionB,
         out JVector pointA, out JVector pointB, out JVector normal, out Real distance)
+        where Ta : ISupportMappable where Tb : ISupportMappable =>
+        DistanceCore(supportA, supportB, orientationB, positionB,
+            DistanceTolerance, out pointA, out pointB, out normal, out distance);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static bool DistanceCore<Ta, Tb>(in Ta supportA, in Tb supportB,
+        in JQuaternion orientationB, in JVector positionB,
+        Real tolerance, out JVector pointA, out JVector pointB, out JVector normal, out Real distance)
         where Ta : ISupportMappable where Tb : ISupportMappable
     {
-        // ..perform overlap test..
-        const Real collideEpsilon = (Real)1e-4;
         const int maxIter = 34;
 
         Unsafe.SkipInit(out SimplexSolverAB simplexSolver);
@@ -734,12 +741,12 @@ public static partial class NarrowPhase
 
         while (iter-- != 0)
         {
-            if (distSq < collideEpsilon * collideEpsilon) goto ret_false;
+            if (distSq < tolerance * tolerance) goto ret_false;
 
             MinkowskiDifference.Support(supportA, supportB, orientationB, positionB, -v, out var w);
 
             Real deltaDist = JVector.Dot(v - w.V, v);
-            if (deltaDist * deltaDist < collideEpsilon * collideEpsilon * distSq)
+            if (deltaDist * deltaDist < tolerance * tolerance * distSq)
             {
                 break;
             }
@@ -782,6 +789,15 @@ public static partial class NarrowPhase
         in JQuaternion orientationA, in JQuaternion orientationB,
         in JVector positionA, in JVector positionB,
         out JVector pointA, out JVector pointB, out JVector normal, out Real distance)
+        where Ta : ISupportMappable where Tb : ISupportMappable =>
+        DistanceCore(supportA, supportB, orientationA, orientationB, positionA, positionB,
+            DistanceTolerance, out pointA, out pointB, out normal, out distance);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static bool DistanceCore<Ta, Tb>(in Ta supportA, in Tb supportB,
+        in JQuaternion orientationA, in JQuaternion orientationB,
+        in JVector positionA, in JVector positionB,
+        Real tolerance, out JVector pointA, out JVector pointB, out JVector normal, out Real distance)
         where Ta : ISupportMappable where Tb : ISupportMappable
     {
         // rotate into the reference frame of bodyA...
@@ -790,7 +806,8 @@ public static partial class NarrowPhase
         JVector.ConjugatedTransform(position, orientationA, out position);
 
         // ...perform distance test...
-        bool result = Distance(supportA, supportB, orientation, position, out pointA, out pointB, out normal, out distance);
+        bool result = DistanceCore(supportA, supportB, orientation, position,
+            tolerance, out pointA, out pointB, out normal, out distance);
 
         // ...rotate back. This approach potentially saves some matrix-vector multiplication when
         // the support function is called multiple times.

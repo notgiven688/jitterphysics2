@@ -32,7 +32,7 @@ public class ContactSubstepTests
             * (penetration - world.ContactSettings.AllowedPenetration);
 
         Assert.That(contact.Contact0.PenaltyBias, Is.EqualTo(expectedBias).Within(Tolerance));
-        Assert.That(JVector.MaxAbs(contact.Contact0.GetRelativePosition2(contact) + (Real)0.5 * JVector.UnitY),
+        Assert.That(JVector.MaxAbs(contact.Contact0.RelativePosition2 + (Real)0.5 * JVector.UnitY),
             Is.LessThan(Tolerance));
 
         contact.Iterate(true);
@@ -68,28 +68,23 @@ public class ContactSubstepTests
         JVector expectedOffset = default;
         int substeps = 0;
         // The offsets fixed before the step stay in use through all of its substeps.
-        world.PreStep += _ => expectedOffset = arbiter!.Handle.Data.Contact0.GetRelativePosition2(arbiter.Handle.Data);
+        world.PreStep += _ => expectedOffset = arbiter!.Handle.Data.Contact0.RelativePosition2;
         world.PostSubStep += _ =>
         {
             substeps++;
             // The solver refreshes the offsets inside the final sweep of the last substep.
             if (substeps % world.SubstepCount == 0) return;
-            Assert.That(JVector.MaxAbs(arbiter!.Handle.Data.Contact0.GetRelativePosition2(arbiter.Handle.Data) - expectedOffset),
+            Assert.That(JVector.MaxAbs(arbiter!.Handle.Data.Contact0.RelativePosition2 - expectedOffset),
                 Is.LessThan(Tolerance));
         };
 
         for (int i = 0; i < 2; i++)
         {
             world.Step((Real)0.01, multiThread);
-            // After solving the offsets are refreshed from the anchors. The second body's offset is
-            // derived along the manifold normal, so the sphere's tangential drift under the fixed
-            // floor point is not part of it; the normal component must be current.
+            // After solving, the lever arm follows the sphere's local anchor, including tangential motion.
             JVector currentOffset = JVector.Transform(point, body.Orientation);
-            JVector refreshed = arbiter!.Handle.Data.Contact0.GetRelativePosition2(arbiter.Handle.Data);
-            Assert.That(MathR.Abs(JVector.Dot(refreshed - currentOffset, JVector.UnitY)), Is.LessThan(Tolerance),
-                "After solving, cached offsets must be current along the normal.");
-            Assert.That(JVector.MaxAbs(refreshed - currentOffset), Is.LessThan(world.ContactSettings.BreakThreshold),
-                "Tangential drift stays within the break threshold.");
+            JVector refreshed = arbiter!.Handle.Data.Contact0.RelativePosition2;
+            Assert.That(JVector.MaxAbs(refreshed - currentOffset), Is.LessThan(Tolerance));
         }
 
         Assert.That(substeps, Is.EqualTo(6));
