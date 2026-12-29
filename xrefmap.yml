@@ -12702,12 +12702,6 @@ references:
   commentId: F:Jitter2.Dynamics.ContactData.Body2
   fullName: Jitter2.Dynamics.ContactData.Body2
   nameWithType: ContactData.Body2
-- uid: Jitter2.Dynamics.ContactData.CenterDelta
-  name: CenterDelta
-  href: api/Jitter2.Dynamics.ContactData.html#Jitter2_Dynamics_ContactData_CenterDelta
-  commentId: F:Jitter2.Dynamics.ContactData.CenterDelta
-  fullName: Jitter2.Dynamics.ContactData.CenterDelta
-  nameWithType: ContactData.CenterDelta
 - uid: Jitter2.Dynamics.ContactData.Contact
   name: ContactData.Contact
   href: api/Jitter2.Dynamics.ContactData.Contact.html
@@ -12720,12 +12714,6 @@ references:
   commentId: F:Jitter2.Dynamics.ContactData.Contact.Bias
   fullName: Jitter2.Dynamics.ContactData.Contact.Bias
   nameWithType: ContactData.Contact.Bias
-- uid: Jitter2.Dynamics.ContactData.Contact.Depth
-  name: Depth
-  href: api/Jitter2.Dynamics.ContactData.Contact.html#Jitter2_Dynamics_ContactData_Contact_Depth
-  commentId: F:Jitter2.Dynamics.ContactData.Contact.Depth
-  fullName: Jitter2.Dynamics.ContactData.Contact.Depth
-  nameWithType: ContactData.Contact.Depth
 - uid: Jitter2.Dynamics.ContactData.Contact.Flag
   name: Flag
   href: api/Jitter2.Dynamics.ContactData.Contact.html#Jitter2_Dynamics_ContactData_Contact_Flag
@@ -12738,6 +12726,12 @@ references:
   commentId: T:Jitter2.Dynamics.ContactData.Contact.Flags
   fullName: Jitter2.Dynamics.ContactData.Contact.Flags
   nameWithType: ContactData.Contact.Flags
+- uid: Jitter2.Dynamics.ContactData.Contact.Flags.AngularCcd
+  name: AngularCcd
+  href: api/Jitter2.Dynamics.ContactData.Contact.Flags.html#Jitter2_Dynamics_ContactData_Contact_Flags_AngularCcd
+  commentId: F:Jitter2.Dynamics.ContactData.Contact.Flags.AngularCcd
+  fullName: Jitter2.Dynamics.ContactData.Contact.Flags.AngularCcd
+  nameWithType: ContactData.Contact.Flags.AngularCcd
 - uid: Jitter2.Dynamics.ContactData.Contact.Flags.NewContact
   name: NewContact
   href: api/Jitter2.Dynamics.ContactData.Contact.Flags.html#Jitter2_Dynamics_ContactData_Contact_Flags_NewContact
@@ -12839,6 +12833,12 @@ references:
   commentId: F:Jitter2.Dynamics.ContactData.Contact.RelativePosition1
   fullName: Jitter2.Dynamics.ContactData.Contact.RelativePosition1
   nameWithType: ContactData.Contact.RelativePosition1
+- uid: Jitter2.Dynamics.ContactData.Contact.RelativePosition2
+  name: RelativePosition2
+  href: api/Jitter2.Dynamics.ContactData.Contact.html#Jitter2_Dynamics_ContactData_Contact_RelativePosition2
+  commentId: F:Jitter2.Dynamics.ContactData.Contact.RelativePosition2
+  fullName: Jitter2.Dynamics.ContactData.Contact.RelativePosition2
+  nameWithType: ContactData.Contact.RelativePosition2
 - uid: Jitter2.Dynamics.ContactData.Contact.TangentImpulse1
   name: TangentImpulse1
   href: api/Jitter2.Dynamics.ContactData.Contact.html#Jitter2_Dynamics_ContactData_Contact_TangentImpulse1

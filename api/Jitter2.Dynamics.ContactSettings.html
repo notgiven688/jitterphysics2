@@ -273,7 +273,8 @@ to one tenth of this value. Default is 0.02.</p>
   <div class="api-description">
 
   <div class="markdown level1 summary"><p>Fraction of the predicted gap that CCD contacts allow to close during one step, from 0 (no closing
-motion) to 1 (allow the full gap to close). Values below 1 leave a small separation margin. Default is 0.9.</p>
+motion) to 1 (allow the full gap to close). For rotating bodies, the solver caps the gap at
+the normal approach speed at impact multiplied by the time to impact. Default is 0.9.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -297,7 +298,7 @@ motion) to 1 (allow the full gap to close). Values below 1 leave a small separat
 
 
 
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/ContactSettings.cs/#L48"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/ContactSettings.cs/#L49"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
   </div>
   </details>
 
@@ -417,7 +418,7 @@ nearly rolled out. CCD contacts do not apply restitution. Default is 1.</p>
 
 
 
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/ContactSettings.cs/#L51"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/ContactSettings.cs/#L52"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
   </div>
   </details>
 

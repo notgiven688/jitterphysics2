@@ -255,7 +255,7 @@ for the precision-dependent tolerance.</p>
 <ul>
 <li><code>CcdIterations</code>: number of collision discovery passes. More passes can find additional collisions but cost more. Default is 4.</li>
 <li><code>CcdVelocityThreshold</code>: pairs below this estimated relative surface speed skip CCD checks. The estimate includes translation and rotation. Default is <code>0.1</code> world units per second.</li>
-<li><code>ContactSettings.CcdRelaxationFactor</code>: fraction of the predicted gap that a contact allows to close during one step. Default is <code>0.9</code>, leaving a small separation margin.</li>
+<li><code>ContactSettings.CcdRelaxationFactor</code> controls how much of the predicted gap can close in one step. The default of <code>0.9</code> leaves a small separation margin. For rotating bodies, Jitter first caps the gap at the normal approach speed at impact multiplied by the time to impact.</li>
 </ul>
 <p>A fixed number of passes cannot guarantee that every collision is found. Joints are solved afterward and can change motion again. Smaller time steps may still be needed.</p>
 <p>CCD contacts do not apply restitution.</p>

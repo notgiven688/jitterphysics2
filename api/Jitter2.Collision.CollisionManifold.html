@@ -150,8 +150,8 @@
 Each shape reports its outermost feature along the collision normal through
 <a class="xref" href="Jitter2.Collision.ISupportFeature.html#Jitter2_Collision_ISupportFeature_SupportFeature_Jitter2_LinearMath_JVector__System_Single_System_Span_Jitter2_LinearMath_JVector__">SupportFeature(in JVector, float, Span&lt;JVector&gt;)</a>: a point, a segment or a polygon. The features
 are clipped against each other in the contact plane and reduced to a small contact set
-suitable for the solver. The narrow phase contributes the normal; its contact pair is kept
-for a contact between faces and serves as the fallback when the features do not overlap.
+suitable for the solver. The narrow phase contributes the normal; its contact pair can fill a
+spare slot between faces and serves as the fallback when the features do not overlap.
 </p>
 <p>
 Shapes that do not override the feature query are sampled through their support mapping by
@@ -197,7 +197,7 @@ Shapes that do not override the feature query are sampled through their support 
 
 
 
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/CollisionManifold.cs/#L62"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/CollisionManifold.cs/#L56"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
   </div>
   </details>
 
@@ -235,7 +235,7 @@ Shapes that do not override the feature query are sampled through their support 
 
 
 
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/CollisionManifold.cs/#L52"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/CollisionManifold.cs/#L50"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
   </div>
   </details>
 
@@ -273,7 +273,7 @@ Shapes that do not override the feature query are sampled through their support 
 
 
 
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/CollisionManifold.cs/#L57"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/CollisionManifold.cs/#L53"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
   </div>
   </details>
 
@@ -326,7 +326,7 @@ Shapes that do not override the feature query are sampled through their support 
     <dd><p>Initial contact point on shape B.</p>
 </dd>
     <dt><code>normal</code> <a class="xref" href="Jitter2.LinearMath.JVector.html">JVector</a></dt>
-    <dd><p>The collision normal (from B to A).</p>
+    <dd><p>The unit collision normal from A to B.</p>
 </dd>
   </dl>
 
@@ -349,7 +349,7 @@ Shapes that do not override the feature query are sampled through their support 
 
 
 
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/CollisionManifold.cs/#L407"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/CollisionManifold.cs/#L432"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
   </div>
   </details>
 
@@ -385,7 +385,7 @@ Shapes that do not override the feature query are sampled through their support 
     <dd><p>Initial contact point on shape B.</p>
 </dd>
     <dt><code>normal</code> <a class="xref" href="Jitter2.LinearMath.JVector.html">JVector</a></dt>
-    <dd><p>The collision normal (from B to A).</p>
+    <dd><p>The unit collision normal from A to B.</p>
 </dd>
   </dl>
 
@@ -408,7 +408,7 @@ Shapes that do not override the feature query are sampled through their support 
 
 
 
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/CollisionManifold.cs/#L602"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/NarrowPhase/CollisionManifold.cs/#L521"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
   </div>
   </details>
 

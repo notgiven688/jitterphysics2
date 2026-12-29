@@ -97,7 +97,7 @@
 
   <h1 id="Jitter2_Dynamics_ContactData_Contact" data-uid="Jitter2.Dynamics.ContactData.Contact" class="text-break">
     <span dir="auto">Struct ContactData.Contact</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L603"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L541"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
@@ -192,45 +192,7 @@ Do not cache or store references to this structure across simulation steps.
 
 
 
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L619"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
-  </div>
-  </details>
-
-
-
-  <details class="api-member">
-  <summary>
-    <h3 id="Jitter2_Dynamics_ContactData_Contact_Depth" data-uid="Jitter2.Dynamics.ContactData.Contact.Depth">Depth</h3>
-  <code>float</code>
-  </summary>
-  <div class="api-description">
-
-  <div class="markdown level1 summary"><p>Separation of the two anchor points along the manifold normal when the offsets were
-fixed; positive when the bodies overlap. The offset from the second body is derived from it.</p>
-</div>
-  <div class="markdown level1 conceptual"></div>
-
-  <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public float Depth</code></pre>
-  </div>
-
-
-
-
-  <h4 class="section">Field Value</h4>
-  <dl class="parameters">
-    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.single">float</a></dt>
-    <dd></dd>
-  </dl>
-
-
-
-
-
-
-
-
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L628"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L559"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
   </div>
   </details>
 
@@ -267,7 +229,7 @@ fixed; positive when the bodies overlap. The offset from the second body is deri
 
 
 
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L652"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L565"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
   </div>
   </details>
 
@@ -304,7 +266,7 @@ fixed; positive when the bodies overlap. The offset from the second body is deri
 
 
 
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L622"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L562"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
   </div>
   </details>
 
@@ -318,7 +280,8 @@ fixed; positive when the bodies overlap. The offset from the second body is deri
   <div class="api-description">
 
   <div class="markdown level1 summary"><p>World-space contact offset from the first body's center of mass used to apply impulses.
-Held fixed during the substeps of a full simulation step.</p>
+For swept contacts this is the offset at the predicted impact. The solver holds
+it fixed across substeps and refreshes it at the final pose after integration.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -343,7 +306,47 @@ public JVector RelativePosition1</code></pre>
 
 
 
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L649"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L587"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
+
+
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Dynamics_ContactData_Contact_RelativePosition2" data-uid="Jitter2.Dynamics.ContactData.Contact.RelativePosition2">RelativePosition2</h3>
+  <code>JVector</code>
+  </summary>
+  <div class="api-description">
+
+  <div class="markdown level1 summary"><p>World-space contact offset from the second body's center of mass used to apply impulses.
+For swept contacts this is the offset at the predicted impact. The solver holds
+it fixed across substeps and refreshes it at the final pose after integration.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">[ReferenceFrame(ReferenceFrame.World)]
+public JVector RelativePosition2</code></pre>
+  </div>
+
+
+
+
+  <h4 class="section">Field Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Jitter2.LinearMath.JVector.html">JVector</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L595"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
   </div>
   </details>
 
@@ -385,7 +388,7 @@ public JVector RelativePosition1</code></pre>
 
 
 
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L692"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L628"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
   </div>
   </details>
 
@@ -423,7 +426,7 @@ public JVector RelativePosition1</code></pre>
 
 
 
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L697"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L633"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
   </div>
   </details>
 
@@ -461,7 +464,7 @@ public JVector RelativePosition1</code></pre>
 
 
 
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L702"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L638"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
   </div>
   </details>
 
@@ -479,21 +482,19 @@ public JVector RelativePosition1</code></pre>
   </summary>
   <div class="api-description">
 
-  <div class="markdown level1 summary"><p>World-space contact offset from the second body's center of mass used to apply impulses.
-It is derived from <a class="xref" href="Jitter2.Dynamics.ContactData.Contact.html#Jitter2_Dynamics_ContactData_Contact_RelativePosition1">RelativePosition1</a>, the manifold's
-<a class="xref" href="Jitter2.Dynamics.ContactData.html#Jitter2_Dynamics_ContactData_CenterDelta">CenterDelta</a> and <a class="xref" href="Jitter2.Dynamics.ContactData.Contact.html#Jitter2_Dynamics_ContactData_Contact_Depth">Depth</a> along the manifold normal,
-and held fixed during the substeps of a full simulation step.</p>
+  <div class="markdown level1 summary"><p>Returns the second lever arm. Equivalent to reading <a class="xref" href="Jitter2.Dynamics.ContactData.Contact.html#Jitter2_Dynamics_ContactData_Contact_RelativePosition2">RelativePosition2</a>.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public readonly JVector GetRelativePosition2(in ContactData manifold)</code></pre>
+    <pre><code class="lang-csharp hljs">[Obsolete(&quot;Use RelativePosition2 instead.&quot;)]
+public readonly JVector GetRelativePosition2(in ContactData manifold)</code></pre>
   </div>
 
   <h4 class="section">Parameters</h4>
   <dl class="parameters">
     <dt><code>manifold</code> <a class="xref" href="Jitter2.Dynamics.ContactData.html">ContactData</a></dt>
-    <dd><p>The manifold this point belongs to.</p>
+    <dd><p>The owning manifold. This parameter is no longer needed.</p>
 </dd>
   </dl>
 
@@ -512,7 +513,7 @@ and held fixed during the substeps of a full simulation step.</p>
 
 
 
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L668"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L608"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
   </div>
   </details>
 
@@ -526,7 +527,7 @@ and held fixed during the substeps of a full simulation step.</p>
   </summary>
   <div class="api-description">
 
-  <div class="markdown level1 summary"><p>Updates this point's local anchors, penetration depth, and the shared manifold basis.</p>
+  <div class="markdown level1 summary"><p>Updates this point's local anchors, impulse offsets, and the shared manifold basis.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -567,7 +568,7 @@ for a new point. Use <a href="https://learn.microsoft.com/dotnet/csharp/language
 
 
 
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L712"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L648"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
   </div>
   </details>
 
@@ -609,7 +610,7 @@ for a new point. Use <a href="https://learn.microsoft.com/dotnet/csharp/language
 
 
 
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L946"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L908"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
   </div>
   </details>
 
@@ -651,7 +652,7 @@ for a new point. Use <a href="https://learn.microsoft.com/dotnet/csharp/language
 
 
 
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L817"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L779"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
   </div>
   </details>
 
@@ -696,7 +697,7 @@ for a new point. Use <a href="https://learn.microsoft.com/dotnet/csharp/language
 
 
 
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L773"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L735"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
   </div>
   </details>
 
@@ -705,7 +706,7 @@ for a new point. Use <a href="https://learn.microsoft.com/dotnet/csharp/language
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L603" class="edit-link">Edit this page</a>
+          <a href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L541" class="edit-link">Edit this page</a>
         </div>
 
 
