@@ -55,20 +55,22 @@ world.Gravity = new JVector(0, 0, -9.81f);  // Z-up convention
 
 ## Tracing and Logging
 
-Use logging to receive engine messages and tracing to investigate performance.
+Use logging to receive engine events and tracing to investigate performance.
 
 ### Logging
 
-To receive `Information`, `Warning`, and `Error` messages, assign a listener:
+Assign a listener to receive a single `LogEvent` value for each event. This example logs only resizes.
 
 ```cs
-Logger.Listener = (level, message) =>
+Logger.Listener = logEvent =>
 {
-    Console.WriteLine($"[{level}] {message}");
+    if (logEvent is LogEvent.DynamicTreeResize or LogEvent.PairHashSetResize)
+        Console.WriteLine(logEvent);
 };
 ```
 
-The engine logs warnings for events such as EPA convergence issues or memory allocation fallbacks.
+Resize events identify the structure that changed and omit its size. The listener is shared by all
+worlds and can run on multiple threads. Set `Logger.Listener` to `null` to stop receiving events.
 
 ### Performance Tracing
 

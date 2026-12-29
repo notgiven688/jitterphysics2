@@ -197,7 +197,7 @@ public sealed unsafe class PartitionedBuffer<T> : IDisposable where T : unmanage
             try { memory = MemoryHelper.AlignedAllocateHeap<T>(size, 64); }
             catch
             {
-                Logger.Warning("Could not allocate aligned memory. Falling back to unaligned memory.");
+                Logger.Log(LogEvent.UnalignedMemoryFallback);
                 aligned64 = false;
             }
         }

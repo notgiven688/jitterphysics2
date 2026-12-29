@@ -452,7 +452,7 @@ public sealed partial class World : IDisposable
     /// </summary>
     public unsafe World()
     {
-        Logger.Information($"Creating new world.");
+        Logger.Log(LogEvent.WorldCreation);
 
         memRigidBodies = new PartitionedBuffer<RigidBodyData>(aligned64: true);
         memContacts = new PartitionedBuffer<ContactData>();

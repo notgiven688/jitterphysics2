@@ -944,7 +944,7 @@ public partial class DynamicTree
         if (nodePointer == nodes.Length)
         {
             Array.Resize(ref nodes, nodes.Length * 2);
-            Logger.Information("{0}: Resized array of tree to {1} elements.", nameof(DynamicTree), nodes.Length);
+            Logger.Log(LogEvent.DynamicTreeResize);
         }
 
         return nodePointer;

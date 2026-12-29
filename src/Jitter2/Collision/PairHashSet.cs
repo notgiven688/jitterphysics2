@@ -180,7 +180,7 @@ internal unsafe class PairHashSet : IEnumerable<PairHashSet.Pair>
     {
         if (Slots.Length == size) return;
 
-        Logger.Information("{0}: Resizing from {1} to {2} elements.", nameof(PairHashSet), Slots.Length, size);
+        Logger.Log(LogEvent.PairHashSetResize);
 
         var newSlots = new Pair[size];
 
