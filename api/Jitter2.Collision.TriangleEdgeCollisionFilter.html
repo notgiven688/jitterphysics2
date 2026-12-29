@@ -110,7 +110,7 @@
   <div class="markdown conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public class TriangleEdgeCollisionFilter : INarrowPhaseFilter</code></pre>
+    <pre><code class="lang-csharp hljs">public class TriangleEdgeCollisionFilter : INarrowPhaseCollector, INarrowPhaseFilter</code></pre>
   </div>
 
 
@@ -127,6 +127,7 @@
   <dl class="typelist implements">
     <dt>Implements</dt>
     <dd>
+      <div><a class="xref" href="Jitter2.Collision.INarrowPhaseCollector.html">INarrowPhaseCollector</a></div>
       <div><a class="xref" href="Jitter2.Collision.INarrowPhaseFilter.html">INarrowPhaseFilter</a></div>
     </dd>
   </dl>
@@ -162,9 +163,11 @@
 
 
   <h2 id="Jitter2_Collision_TriangleEdgeCollisionFilter_remarks">Remarks</h2>
-  <div class="markdown level0 remarks"><p>Adjusts or discards contacts near shared edges using the mesh's neighboring triangles.
-Boundary edges are left unchanged. Contacts directed into the back face within
-<a class="xref" href="Jitter2.Collision.TriangleEdgeCollisionFilter.html#Jitter2_Collision_TriangleEdgeCollisionFilter_AngleThreshold">AngleThreshold</a> of the reversed triangle normal are discarded.</p>
+  <div class="markdown level0 remarks"><p>Through <a class="xref" href="Jitter2.Collision.INarrowPhaseCollector.html">INarrowPhaseCollector</a>, this filter collects discrete hits for each shape against a triangle body.
+Supporting faces take priority over contacts on their edges and vertices.
+Direct calls to <a class="xref" href="Jitter2.Collision.TriangleEdgeCollisionFilter.html#Jitter2_Collision_TriangleEdgeCollisionFilter_Filter_Jitter2_Collision_Shapes_RigidBodyShape_Jitter2_Collision_Shapes_RigidBodyShape_Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__System_Single__">Filter(RigidBodyShape, RigidBodyShape, ref JVector, ref JVector, ref JVector, ref float)</a> and CCD sweeps evaluate one pair at a time.
+The <a class="xref" href="Jitter2.Collision.Shapes.TriangleMesh.html">TriangleMesh</a> defines the surface boundary. Removing a
+shape from a body or rejecting a pair does not change the mesh topology.</p>
 </div>
 
 
@@ -181,8 +184,8 @@ Boundary edges are left unchanged. Contacts directed into the back face within
   </summary>
   <div class="api-description">
 
-  <div class="markdown level1 summary"><p>Gets or sets the angle tolerance for treating neighboring triangles as coplanar
-and for rejecting contacts directed into a triangle's back face.</p>
+  <div class="markdown level1 summary"><p>Gets or sets the angular tolerance for sharp ridges, radial corrections at
+vertices and back-face rejection. The collector tests face support within one degree.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -207,7 +210,7 @@ and for rejecting contacts directed into a triangle's back face.</p>
 
 
 
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/CollisionFilter/TriangleEdgeCollisionFilter.cs/#L68"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/CollisionFilter/TriangleEdgeCollisionFilter.cs/#L60"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
   </div>
   </details>
 
@@ -221,7 +224,7 @@ and for rejecting contacts directed into a triangle's back face.</p>
   </summary>
   <div class="api-description">
 
-  <div class="markdown level1 summary"><p>Gets or sets the distance threshold for edge collision detection, in world units.</p>
+  <div class="markdown level1 summary"><p>Gets or sets how close a point must be to an edge for local correction, in world units.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -250,7 +253,7 @@ legitimate collisions near triangle boundaries.</p>
 
 
 
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/CollisionFilter/TriangleEdgeCollisionFilter.cs/#L41"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/CollisionFilter/TriangleEdgeCollisionFilter.cs/#L34"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
   </div>
   </details>
 
@@ -289,7 +292,7 @@ triangle geometry is always filtered. Defaults to <a href="https://learn.microso
 
 
 
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/CollisionFilter/TriangleEdgeCollisionFilter.cs/#L49"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/CollisionFilter/TriangleEdgeCollisionFilter.cs/#L42"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
   </div>
   </details>
 
@@ -303,7 +306,7 @@ triangle geometry is always filtered. Defaults to <a href="https://learn.microso
   </summary>
   <div class="api-description">
 
-  <div class="markdown level1 summary"><p>Gets or sets the minimum length of the projected collision normal required to keep the contact.</p>
+  <div class="markdown level1 summary"><p>Gets or sets the minimum length of a projected normal for a sharp ridge contact.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -326,15 +329,14 @@ triangle geometry is always filtered. Defaults to <a href="https://learn.microso
 
 
   <h4 class="section" id="Jitter2_Collision_TriangleEdgeCollisionFilter_ProjectionThreshold_remarks">Remarks</h4>
-  <div class="markdown level1 remarks"><p>When the collision normal is projected onto the plane formed by the triangle normal and its
-neighbor's normal, a very short projection indicates the collision is occurring along the
-edge crease itself and is discarded. Lower values allow more edge collisions through;
-higher values are more aggressive at filtering.</p>
+  <div class="markdown level1 remarks"><p>Project the normal onto the plane perpendicular to the shared edge.
+A short projection indicates that the normal points along the edge.
+Higher values reject more of these contacts.</p>
 </div>
 
 
 
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/CollisionFilter/TriangleEdgeCollisionFilter.cs/#L61"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/CollisionFilter/TriangleEdgeCollisionFilter.cs/#L53"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
   </div>
   </details>
 
@@ -352,7 +354,8 @@ higher values are more aggressive at filtering.</p>
   </summary>
   <div class="api-description">
 
-  <div class="markdown level1 summary"><p>Called for each detected collision with its contact data.</p>
+  <div class="markdown level1 summary"><p>Evaluates a single pair without registering or buffering a contact.
+A derived filter can still modify or reject the result of <code>base.Filter</code>.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -387,7 +390,7 @@ the contact response; that is determined by the contact points and normal.</p>
   <h4 class="section">Returns</h4>
   <dl class="parameters">
     <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
-    <dd><p><code>true</code> to keep the collision; <code>false</code> to discard it.</p>
+    <dd><p><code>true</code> to register the contact immediately, <code>false</code> to skip registration.</p>
 </dd>
   </dl>
 
@@ -404,7 +407,7 @@ impact. The solver rotates the offsets from the centers of mass to their impact 
 
 
 
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/CollisionFilter/TriangleEdgeCollisionFilter.cs/#L147"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/CollisionFilter/TriangleEdgeCollisionFilter.cs/#L256"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
   </div>
   </details>
 

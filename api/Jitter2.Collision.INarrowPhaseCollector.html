@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta http-equiv="Content-Security-Policy" content="font-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src 'self'">
+    <meta charset="utf-8">
+      <title>Interface INarrowPhaseCollector | Jitter2 </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Interface INarrowPhaseCollector | Jitter2 ">
+      
+      <meta name="description" content="A narrow phase filter that can defer discrete contacts until all overlapping pairs have been tested. Assign it to .">
+      <link rel="icon" href="../favicon.ico">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/notgiven688/jitterphysics2/new/main/apiSpec/new?filename=Jitter2_Collision_INarrowPhaseCollector.md&amp;value=---%0Auid%3A%20Jitter2.Collision.INarrowPhaseCollector%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="ManagedReference">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../logo.png" alt="">
+            
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="Jitter2.Collision.INarrowPhaseCollector">
+
+
+
+  <h1 id="Jitter2_Collision_INarrowPhaseCollector" data-uid="Jitter2.Collision.INarrowPhaseCollector" class="text-break">
+    <span dir="auto">Interface INarrowPhaseCollector</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/CollisionFilter/INarrowPhaseCollector.cs/#L27"><i class="bi bi-code-slash"></i></a>
+  </h1>
+
+  <div class="facts text-secondary">
+    <dl><dt>Namespace</dt><dd><a class="xref" href="Jitter2.html">Jitter2</a>.<a class="xref" href="Jitter2.Collision.html">Collision</a></dd></dl>
+  <dl><dt>Assembly</dt><dd>Jitter2.dll</dd></dl>
+  </div>
+
+  <div class="markdown summary"><p>A narrow phase filter that can defer discrete contacts until all overlapping
+pairs have been tested. Assign it to <a class="xref" href="Jitter2.World.html#Jitter2_World_NarrowPhaseFilter">NarrowPhaseFilter</a>.</p>
+</div>
+  <div class="markdown conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public interface INarrowPhaseCollector : INarrowPhaseFilter</code></pre>
+  </div>
+
+
+
+
+
+
+
+  <dl class="typelist inheritedMembers">
+    <dt>Inherited Members</dt>
+    <dd>
+    <div>
+      <a class="xref" href="Jitter2.Collision.INarrowPhaseFilter.html#Jitter2_Collision_INarrowPhaseFilter_Filter_Jitter2_Collision_Shapes_RigidBodyShape_Jitter2_Collision_Shapes_RigidBodyShape_Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__System_Single__">INarrowPhaseFilter.Filter(RigidBodyShape, RigidBodyShape, ref JVector, ref JVector, ref JVector, ref float)</a>
+    </div>
+  </dd></dl>
+
+
+
+
+  <h2 id="Jitter2_Collision_INarrowPhaseCollector_remarks">Remarks</h2>
+  <div class="markdown level0 remarks"><p>
+For each discrete hit, <a class="xref" href="Jitter2.Collision.INarrowPhaseFilter.html#Jitter2_Collision_INarrowPhaseFilter_Filter_Jitter2_Collision_Shapes_RigidBodyShape_Jitter2_Collision_Shapes_RigidBodyShape_Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__System_Single__">Filter(RigidBodyShape, RigidBodyShape, ref JVector, ref JVector, ref JVector, ref float)</a> can return
+<a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">true</a> for normal registration or save the hit and return
+<a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">false</a>. Register saved contacts in <a class="xref" href="Jitter2.Collision.INarrowPhaseCollector.html#Jitter2_Collision_INarrowPhaseCollector_Flush_Jitter2_World_">Flush(World)</a>
+using <code>World.RegisterContact</code> with the original shape IDs and body order.
+</p>
+<p>
+The world calls <a class="xref" href="Jitter2.Collision.INarrowPhaseCollector.html#Jitter2_Collision_INarrowPhaseCollector_Begin_Jitter2_World_System_Boolean_">Begin(World, bool)</a> and <a class="xref" href="Jitter2.Collision.INarrowPhaseCollector.html#Jitter2_Collision_INarrowPhaseCollector_Flush_Jitter2_World_">Flush(World)</a> on the stepping
+thread. Filter calls between them may run concurrently. Swept contacts are
+filtered after <a class="xref" href="Jitter2.Collision.INarrowPhaseCollector.html#Jitter2_Collision_INarrowPhaseCollector_Flush_Jitter2_World_">Flush(World)</a> and require an immediate decision.
+Keep separate state for each world if the collector is shared.
+</p>
+</div>
+
+
+  <h2 class="section" id="methods">Methods
+</h2>
+
+
+  <a id="Jitter2_Collision_INarrowPhaseCollector_Begin_" data-uid="Jitter2.Collision.INarrowPhaseCollector.Begin*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Collision_INarrowPhaseCollector_Begin_Jitter2_World_System_Boolean_" data-uid="Jitter2.Collision.INarrowPhaseCollector.Begin(Jitter2.World,System.Boolean)">Begin(World, bool)</h3>
+  <code>void</code>
+  </summary>
+  <div class="api-description">
+
+  <div class="markdown level1 summary"><p>Starts a discrete collision pass. Prepare an empty buffer for this world.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">[CallbackThread(ThreadContext.MainThread)]
+void Begin(World world, bool multiThread)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>world</code> <a class="xref" href="Jitter2.World.html">World</a></dt>
+    <dd><p>The world being stepped.</p>
+</dd>
+    <dt><code>multiThread</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
+    <dd><p>Whether this step uses the worker pool.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/CollisionFilter/INarrowPhaseCollector.cs/#L34"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
+
+
+  <a id="Jitter2_Collision_INarrowPhaseCollector_Flush_" data-uid="Jitter2.Collision.INarrowPhaseCollector.Flush*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Collision_INarrowPhaseCollector_Flush_Jitter2_World_" data-uid="Jitter2.Collision.INarrowPhaseCollector.Flush(Jitter2.World)">Flush(World)</h3>
+  <code>void</code>
+  </summary>
+  <div class="api-description">
+
+  <div class="markdown level1 summary"><p>Called once after all discrete filter calls have finished, even if there
+were no hits. Finish registering contacts before returning.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">[CallbackThread(ThreadContext.MainThread)]
+void Flush(World world)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>world</code> <a class="xref" href="Jitter2.World.html">World</a></dt>
+    <dd><p>The world being stepped.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/CollisionFilter/INarrowPhaseCollector.cs/#L42"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
+
+
+  <a id="Jitter2_Collision_INarrowPhaseCollector_Reset_" data-uid="Jitter2.Collision.INarrowPhaseCollector.Reset*"></a>
+
+  <details class="api-member">
+  <summary>
+    <h3 id="Jitter2_Collision_INarrowPhaseCollector_Reset_Jitter2_World_" data-uid="Jitter2.Collision.INarrowPhaseCollector.Reset(Jitter2.World)">Reset(World)</h3>
+  <code>void</code>
+  </summary>
+  <div class="api-description">
+
+  <div class="markdown level1 summary"><p>Discards pending contacts after an interrupted pass or releases cached
+storage when <a class="xref" href="Jitter2.World.html#Jitter2_World_Trim">Trim()</a> is called. The default does nothing.
+Implementations should avoid throwing so the original exception is preserved.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">[CallbackThread(ThreadContext.MainThread)]
+void Reset(World world)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>world</code> <a class="xref" href="Jitter2.World.html">World</a></dt>
+    <dd><p>The world whose state should be discarded.</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/CollisionFilter/INarrowPhaseCollector.cs/#L51"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+  </div>
+  </details>
+
+
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Collision/CollisionFilter/INarrowPhaseCollector.cs/#L27" class="edit-link">Edit this page</a>
+        </div>
+
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          <nav aria-label="Project links"><a href="https://github.com/notgiven688/jitterphysics2">GitHub</a><a href="https://www.nuget.org/packages/Jitter2">NuGet</a><a href="https://github.com/notgiven688/breakwater">Breakwater demo</a><a href="https://github.com/notgiven688/jitterphysics2/blob/main/LICENSE">MIT License</a></nav>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

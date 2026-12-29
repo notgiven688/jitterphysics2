@@ -1365,6 +1365,54 @@ references:
   isSpec: "True"
   fullName: Jitter2.Collision.IDynamicTreeProxy.WorldBoundingBox
   nameWithType: IDynamicTreeProxy.WorldBoundingBox
+- uid: Jitter2.Collision.INarrowPhaseCollector
+  name: INarrowPhaseCollector
+  href: api/Jitter2.Collision.INarrowPhaseCollector.html
+  commentId: T:Jitter2.Collision.INarrowPhaseCollector
+  fullName: Jitter2.Collision.INarrowPhaseCollector
+  nameWithType: INarrowPhaseCollector
+- uid: Jitter2.Collision.INarrowPhaseCollector.Begin(Jitter2.World,System.Boolean)
+  name: Begin(World, bool)
+  href: api/Jitter2.Collision.INarrowPhaseCollector.html#Jitter2_Collision_INarrowPhaseCollector_Begin_Jitter2_World_System_Boolean_
+  commentId: M:Jitter2.Collision.INarrowPhaseCollector.Begin(Jitter2.World,System.Boolean)
+  name.vb: Begin(World, Boolean)
+  fullName: Jitter2.Collision.INarrowPhaseCollector.Begin(Jitter2.World, bool)
+  fullName.vb: Jitter2.Collision.INarrowPhaseCollector.Begin(Jitter2.World, Boolean)
+  nameWithType: INarrowPhaseCollector.Begin(World, bool)
+  nameWithType.vb: INarrowPhaseCollector.Begin(World, Boolean)
+- uid: Jitter2.Collision.INarrowPhaseCollector.Begin*
+  name: Begin
+  href: api/Jitter2.Collision.INarrowPhaseCollector.html#Jitter2_Collision_INarrowPhaseCollector_Begin_
+  commentId: Overload:Jitter2.Collision.INarrowPhaseCollector.Begin
+  isSpec: "True"
+  fullName: Jitter2.Collision.INarrowPhaseCollector.Begin
+  nameWithType: INarrowPhaseCollector.Begin
+- uid: Jitter2.Collision.INarrowPhaseCollector.Flush(Jitter2.World)
+  name: Flush(World)
+  href: api/Jitter2.Collision.INarrowPhaseCollector.html#Jitter2_Collision_INarrowPhaseCollector_Flush_Jitter2_World_
+  commentId: M:Jitter2.Collision.INarrowPhaseCollector.Flush(Jitter2.World)
+  fullName: Jitter2.Collision.INarrowPhaseCollector.Flush(Jitter2.World)
+  nameWithType: INarrowPhaseCollector.Flush(World)
+- uid: Jitter2.Collision.INarrowPhaseCollector.Flush*
+  name: Flush
+  href: api/Jitter2.Collision.INarrowPhaseCollector.html#Jitter2_Collision_INarrowPhaseCollector_Flush_
+  commentId: Overload:Jitter2.Collision.INarrowPhaseCollector.Flush
+  isSpec: "True"
+  fullName: Jitter2.Collision.INarrowPhaseCollector.Flush
+  nameWithType: INarrowPhaseCollector.Flush
+- uid: Jitter2.Collision.INarrowPhaseCollector.Reset(Jitter2.World)
+  name: Reset(World)
+  href: api/Jitter2.Collision.INarrowPhaseCollector.html#Jitter2_Collision_INarrowPhaseCollector_Reset_Jitter2_World_
+  commentId: M:Jitter2.Collision.INarrowPhaseCollector.Reset(Jitter2.World)
+  fullName: Jitter2.Collision.INarrowPhaseCollector.Reset(Jitter2.World)
+  nameWithType: INarrowPhaseCollector.Reset(World)
+- uid: Jitter2.Collision.INarrowPhaseCollector.Reset*
+  name: Reset
+  href: api/Jitter2.Collision.INarrowPhaseCollector.html#Jitter2_Collision_INarrowPhaseCollector_Reset_
+  commentId: Overload:Jitter2.Collision.INarrowPhaseCollector.Reset
+  isSpec: "True"
+  fullName: Jitter2.Collision.INarrowPhaseCollector.Reset
+  nameWithType: INarrowPhaseCollector.Reset
 - uid: Jitter2.Collision.INarrowPhaseFilter
   name: INarrowPhaseFilter
   href: api/Jitter2.Collision.INarrowPhaseFilter.html
@@ -3850,6 +3898,22 @@ references:
   isSpec: "True"
   fullName: Jitter2.Collision.Shapes.TriangleMesh.DegenerateTriangleException.Triangle
   nameWithType: TriangleMesh.DegenerateTriangleException.Triangle
+- uid: Jitter2.Collision.Shapes.TriangleMesh.DisconnectTriangle(System.Int32)
+  name: DisconnectTriangle(int)
+  href: api/Jitter2.Collision.Shapes.TriangleMesh.html#Jitter2_Collision_Shapes_TriangleMesh_DisconnectTriangle_System_Int32_
+  commentId: M:Jitter2.Collision.Shapes.TriangleMesh.DisconnectTriangle(System.Int32)
+  name.vb: DisconnectTriangle(Integer)
+  fullName: Jitter2.Collision.Shapes.TriangleMesh.DisconnectTriangle(int)
+  fullName.vb: Jitter2.Collision.Shapes.TriangleMesh.DisconnectTriangle(Integer)
+  nameWithType: TriangleMesh.DisconnectTriangle(int)
+  nameWithType.vb: TriangleMesh.DisconnectTriangle(Integer)
+- uid: Jitter2.Collision.Shapes.TriangleMesh.DisconnectTriangle*
+  name: DisconnectTriangle
+  href: api/Jitter2.Collision.Shapes.TriangleMesh.html#Jitter2_Collision_Shapes_TriangleMesh_DisconnectTriangle_
+  commentId: Overload:Jitter2.Collision.Shapes.TriangleMesh.DisconnectTriangle
+  isSpec: "True"
+  fullName: Jitter2.Collision.Shapes.TriangleMesh.DisconnectTriangle
+  nameWithType: TriangleMesh.DisconnectTriangle
 - uid: Jitter2.Collision.Shapes.TriangleMesh.Indices
   name: Indices
   href: api/Jitter2.Collision.Shapes.TriangleMesh.html#Jitter2_Collision_Shapes_TriangleMesh_Indices

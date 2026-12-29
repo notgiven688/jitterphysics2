@@ -165,6 +165,11 @@ The <code>TriangleShape</code> is constructed with a <code>TriangleMesh</code> a
 <pre><code class="lang-cs">public TriangleShape(TriangleMesh mesh, int index)
 </code></pre>
 <p>The mesh records which triangles share edges. <code>TriangleEdgeCollisionFilter</code>, enabled by default, uses this information to reduce snagging when bodies slide across those edges.</p>
+<p>To open a hole between simulation steps, remove the collision shape from the body and disconnect its triangle from its neighbors.</p>
+<pre><code class="lang-cs">body.RemoveShape(triangle, MassInertiaUpdateMode.Preserve);
+triangle.Mesh.DisconnectTriangle(triangle.Index);
+</code></pre>
+<p><code>DisconnectTriangle</code> clears the neighbor links in both directions. The triangle remains in the mesh at its original index. All bodies sharing the mesh see the change, so use a separate mesh for each independently editable surface.</p>
 <h3 id="softbodyshape">SoftBodyShape</h3>
 <p>A soft-body segment, triangle or tetrahedron uses a separate rigid body for each vertex. Its geometry changes as those bodies move. Add it to a <code>SoftBody</code>, rather than attaching it to one rigid body. See <a href="softbodies.html">Soft Bodies</a>.</p>
 <h2 id="debug-drawing">Debug drawing</h2>

@@ -283,7 +283,7 @@ calls can run concurrently, so the filter must be thread-safe.</p>
 
 
 
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.Detect.cs/#L80"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.Detect.cs/#L81"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
   </div>
   </details>
 
@@ -332,7 +332,7 @@ cost. No finite number guarantees that every collision is found. Applies to bodi
   </dl>
 
 
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.Ccd.cs/#L61"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.Ccd.cs/#L64"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
   </div>
   </details>
 
@@ -374,7 +374,7 @@ public float CcdRelaxationFactor { get; set; }</code></pre>
 
 
 
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.Detect.cs/#L107"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.Detect.cs/#L108"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
   </div>
   </details>
 
@@ -417,7 +417,7 @@ slow-moving pairs.</p>
 
 
 
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.Detect.cs/#L122"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.Detect.cs/#L123"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
   </div>
   </details>
 
@@ -589,7 +589,7 @@ sphere, capsule or cylinder rolling on that point alone slows down. See <a class
 
 
 
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.Detect.cs/#L92"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.Detect.cs/#L93"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
   </div>
   </details>
 
@@ -666,7 +666,7 @@ Default value: (0, -9.81, 0).</p>
 
 
 
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L987"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L988"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
   </div>
   </details>
 
@@ -742,12 +742,13 @@ Defaults to <a class="xref" href="Jitter2.Collision.TriangleEdgeCollisionFilter.
 
   <h4 class="section" id="Jitter2_World_NarrowPhaseFilter_remarks">Remarks</h4>
   <div class="markdown level1 remarks"><p>Called after a collision is detected. With multithreaded stepping, calls can run
-concurrently, so the filter must be thread-safe.</p>
+concurrently, so the filter must be thread-safe. A filter implementing
+<a class="xref" href="Jitter2.Collision.INarrowPhaseCollector.html">INarrowPhaseCollector</a> can defer discrete contacts.</p>
 </div>
 
 
 
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.Detect.cs/#L71"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.Detect.cs/#L72"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
   </div>
   </details>
 
@@ -825,7 +826,7 @@ which can require more solver iterations to achieve the same stability.</p>
 
 
 
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.Detect.cs/#L99"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.Detect.cs/#L100"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
   </div>
   </details>
 
@@ -1213,7 +1214,7 @@ by calling its <code>Initialize</code> method.</p>
   </dl>
 
 
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L879"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L880"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
   </div>
   </details>
 
@@ -1258,7 +1259,7 @@ by calling its <code>Initialize</code> method.</p>
   </dl>
 
 
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L967"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L968"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
   </div>
   </details>
 
@@ -1341,7 +1342,7 @@ become invalid. Calling <a class="xref" href="Jitter2.World.html#Jitter2_World_D
 
 
 
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L1001"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L1002"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
   </div>
   </details>
 
@@ -1393,7 +1394,7 @@ forces and torques on the island's dynamic and kinematic bodies.</p>
   </dl>
 
 
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L841"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L842"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
   </div>
   </details>
 
@@ -1446,14 +1447,15 @@ forces and torques on the island's dynamic and kinematic bodies.</p>
 For arbiters created by the engine, <code class="paramref">id0</code> &lt; <code class="paramref">id1</code> holds
 for <a class="xref" href="Jitter2.Collision.Shapes.RigidBodyShape.html">RigidBodyShape</a>s.</p>
 <p>
-May run concurrently with contact creation and registration. Finish these calls before
-stepping or modifying the world, including removing arbiters, bodies, or shapes.
+May run concurrently with contact creation and registration. Finish the lookup before
+stepping the world or returning from a collision detection callback. Do not modify the
+world or remove arbiters, bodies or shapes during the lookup.
 </p>
 </div>
 
 
 
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.Detect.cs/#L341"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.Detect.cs/#L372"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
   </div>
   </details>
 
@@ -1507,15 +1509,17 @@ or creates a new one if none exists.</p>
 and body order when registering contacts for this pair.</p>
 <p>
 Contact creation and registration calls may run concurrently with each other.
-Finish all such calls before stepping the world, removing arbiters, or adding, removing,
-or changing simulation objects. Do not overlap them with <a class="xref" href="Jitter2.World.html#Jitter2_World_Clear">Clear()</a> or <a class="xref" href="Jitter2.World.html#Jitter2_World_Dispose">Dispose()</a>.
+Finish them before stepping the world or, inside a collision detection callback such as
+<a class="xref" href="Jitter2.Collision.INarrowPhaseCollector.html#Jitter2_Collision_INarrowPhaseCollector_Flush_Jitter2_World_">Flush(World)</a>, before returning from the callback.
+Do not remove arbiters, change simulation objects, call <a class="xref" href="Jitter2.World.html#Jitter2_World_Clear">Clear()</a> or
+<a class="xref" href="Jitter2.World.html#Jitter2_World_Dispose">Dispose()</a> while these calls are in progress.
 </p>
 <p>The IDs identify an ordered pair: keep their order consistent between calls.</p>
 </div>
 
 
 
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.Detect.cs/#L372"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.Detect.cs/#L405"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
   </div>
   </details>
 
@@ -1568,8 +1572,10 @@ contact solution (see <a class="xref" href="Jitter2.Dynamics.ContactData.SolveMo
   <h4 class="section" id="Jitter2_World_RegisterContact_Jitter2_Dynamics_Arbiter_Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_Dynamics_ContactData_SolveMode__remarks">Remarks</h4>
   <div class="markdown level1 remarks"><p>
 Contact creation and registration calls may run concurrently with each other.
-Finish all such calls before stepping the world, removing arbiters, or adding, removing,
-or changing simulation objects. Do not overlap them with <a class="xref" href="Jitter2.World.html#Jitter2_World_Clear">Clear()</a> or <a class="xref" href="Jitter2.World.html#Jitter2_World_Dispose">Dispose()</a>.
+Finish them before stepping the world or, inside a collision detection callback such as
+<a class="xref" href="Jitter2.Collision.INarrowPhaseCollector.html#Jitter2_Collision_INarrowPhaseCollector_Flush_Jitter2_World_">Flush(World)</a>, before returning from the callback.
+Do not remove arbiters, change simulation objects, call <a class="xref" href="Jitter2.World.html#Jitter2_World_Clear">Clear()</a> or
+<a class="xref" href="Jitter2.World.html#Jitter2_World_Dispose">Dispose()</a> while these calls are in progress.
 </p>
 <p>
 Do not pass an arbiter after it has been removed from the world; removed arbiters may be recycled.
@@ -1578,7 +1584,7 @@ Do not pass an arbiter after it has been removed from the world; removed arbiter
 
 
 
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.Detect.cs/#L213"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.Detect.cs/#L239"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
   </div>
   </details>
 
@@ -1636,15 +1642,17 @@ contact solution (see <a class="xref" href="Jitter2.Dynamics.ContactData.SolveMo
   <h4 class="section" id="Jitter2_World_RegisterContact_System_UInt64_System_UInt64_Jitter2_Dynamics_RigidBody_Jitter2_Dynamics_RigidBody_Jitter2_LinearMath_JVector__Jitter2_Collision_CollisionManifold__Jitter2_Dynamics_ContactData_SolveMode__remarks">Remarks</h4>
   <div class="markdown level1 remarks"><p>
 Contact creation and registration calls may run concurrently with each other.
-Finish all such calls before stepping the world, removing arbiters, or adding, removing,
-or changing simulation objects. Do not overlap them with <a class="xref" href="Jitter2.World.html#Jitter2_World_Clear">Clear()</a> or <a class="xref" href="Jitter2.World.html#Jitter2_World_Dispose">Dispose()</a>.
+Finish them before stepping the world or, inside a collision detection callback such as
+<a class="xref" href="Jitter2.Collision.INarrowPhaseCollector.html#Jitter2_Collision_INarrowPhaseCollector_Flush_Jitter2_World_">Flush(World)</a>, before returning from the callback.
+Do not remove arbiters, change simulation objects, call <a class="xref" href="Jitter2.World.html#Jitter2_World_Clear">Clear()</a> or
+<a class="xref" href="Jitter2.World.html#Jitter2_World_Dispose">Dispose()</a> while these calls are in progress.
 </p>
 <p>The IDs identify an ordered pair: keep their order consistent between calls.</p>
 </div>
 
 
 
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.Detect.cs/#L260"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.Detect.cs/#L288"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
   </div>
   </details>
 
@@ -1704,15 +1712,17 @@ contact solution (see <a class="xref" href="Jitter2.Dynamics.ContactData.SolveMo
   <h4 class="section" id="Jitter2_World_RegisterContact_System_UInt64_System_UInt64_Jitter2_Dynamics_RigidBody_Jitter2_Dynamics_RigidBody_Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_LinearMath_JVector__Jitter2_Dynamics_ContactData_SolveMode__remarks">Remarks</h4>
   <div class="markdown level1 remarks"><p>
 Contact creation and registration calls may run concurrently with each other.
-Finish all such calls before stepping the world, removing arbiters, or adding, removing,
-or changing simulation objects. Do not overlap them with <a class="xref" href="Jitter2.World.html#Jitter2_World_Clear">Clear()</a> or <a class="xref" href="Jitter2.World.html#Jitter2_World_Dispose">Dispose()</a>.
+Finish them before stepping the world or, inside a collision detection callback such as
+<a class="xref" href="Jitter2.Collision.INarrowPhaseCollector.html#Jitter2_Collision_INarrowPhaseCollector_Flush_Jitter2_World_">Flush(World)</a>, before returning from the callback.
+Do not remove arbiters, change simulation objects, call <a class="xref" href="Jitter2.World.html#Jitter2_World_Clear">Clear()</a> or
+<a class="xref" href="Jitter2.World.html#Jitter2_World_Dispose">Dispose()</a> while these calls are in progress.
 </p>
 <p>The IDs identify an ordered pair: keep their order consistent between calls.</p>
 </div>
 
 
 
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.Detect.cs/#L316"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.Detect.cs/#L346"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
   </div>
   </details>
 
@@ -1763,7 +1773,7 @@ or changing simulation objects. Do not overlap them with <a class="xref" href="J
   </dl>
 
 
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L676"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L677"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
   </div>
   </details>
 
@@ -1817,7 +1827,7 @@ or changing simulation objects. Do not overlap them with <a class="xref" href="J
   </dl>
 
 
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L637"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L638"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
   </div>
   </details>
 
@@ -1871,7 +1881,7 @@ and constraints.</p>
   </dl>
 
 
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L572"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/World.cs/#L573"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
   </div>
   </details>
 

@@ -307,6 +307,20 @@
     },
     {
       "type": "ManagedReference",
+      "source_relative_path": "api/Jitter2.Collision.INarrowPhaseCollector.yml",
+      "output": {
+        ".html": {
+          "relative_path": "api/Jitter2.Collision.INarrowPhaseCollector.html"
+        }
+      },
+      "version": "",
+      "Uid": null,
+      "IsMRef": true,
+      "Title": "Jitter2.Collision.INarrowPhaseCollector",
+      "Summary": "<p sourcefile=\"api/Jitter2.Collision.INarrowPhaseCollector.yml\" sourcestartlinenumber=\"1\">A narrow phase filter that can defer discrete contacts until all overlapping\npairs have been tested. Assign it to <xref href=\"Jitter2.World.NarrowPhaseFilter\" data-throw-if-not-resolved=\"false\"></xref>.</p>\n"
+    },
+    {
+      "type": "ManagedReference",
       "source_relative_path": "api/Jitter2.Collision.INarrowPhaseFilter.yml",
       "output": {
         ".html": {
