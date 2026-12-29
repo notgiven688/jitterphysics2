@@ -14,11 +14,11 @@ public enum LogEvent
     /// <summary>A world is being created.</summary>
     WorldCreation,
 
-    /// <summary>The broad phase is resizing its set of potential collision pairs.</summary>
-    PairHashSetResize,
+    /// <summary>The broad phase has installed the new slot array for potential collision pairs.</summary>
+    PairHashSetResized,
 
-    /// <summary>The dynamic tree grew its node array.</summary>
-    DynamicTreeResize,
+    /// <summary>The dynamic tree has finished growing its node array.</summary>
+    DynamicTreeResized,
 
     /// <summary>EPA reached its iteration limit without converging.</summary>
     EpaIterationLimitReached,

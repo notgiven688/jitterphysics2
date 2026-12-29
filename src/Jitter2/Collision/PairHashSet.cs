@@ -180,8 +180,6 @@ internal unsafe class PairHashSet : IEnumerable<PairHashSet.Pair>
     {
         if (Slots.Length == size) return;
 
-        Logger.Log(LogEvent.PairHashSetResize);
-
         var newSlots = new Pair[size];
 
         foreach (var pair in Slots)
@@ -195,6 +193,7 @@ internal unsafe class PairHashSet : IEnumerable<PairHashSet.Pair>
         }
 
         Volatile.Write(ref Slots, newSlots);
+        Logger.Log(LogEvent.PairHashSetResized);
     }
 
     private static int FindSlot(Pair[] slots, int hash, long id)

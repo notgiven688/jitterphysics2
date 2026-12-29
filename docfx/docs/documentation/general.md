@@ -64,13 +64,14 @@ Assign a listener to receive a single `LogEvent` value for each event. This exam
 ```cs
 Logger.Listener = logEvent =>
 {
-    if (logEvent is LogEvent.DynamicTreeResize or LogEvent.PairHashSetResize)
+    if (logEvent is LogEvent.DynamicTreeResized or LogEvent.PairHashSetResized)
         Console.WriteLine(logEvent);
 };
 ```
 
-Resize events identify the structure that changed and omit its size. The listener is shared by all
-worlds and can run on multiple threads. Set `Logger.Listener` to `null` to stop receiving events.
+Both events fire after the new array is in place. They identify the structure that changed and
+omit its size. The listener is shared by all worlds and can run on multiple threads.
+Set `Logger.Listener` to `null` to stop receiving events.
 
 ### Performance Tracing
 

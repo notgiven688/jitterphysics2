@@ -944,7 +944,7 @@ public partial class DynamicTree
         if (nodePointer == nodes.Length)
         {
             Array.Resize(ref nodes, nodes.Length * 2);
-            Logger.Log(LogEvent.DynamicTreeResize);
+            Logger.Log(LogEvent.DynamicTreeResized);
         }
 
         return nodePointer;
