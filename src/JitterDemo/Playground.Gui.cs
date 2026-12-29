@@ -162,6 +162,11 @@ public partial class Playground
 
     private void HandleShortcuts()
     {
+        if (Camera is BuggyCamera buggy && Keyboard.KeyPressBegin(Keyboard.Key.V))
+        {
+            ClearGrab();
+            buggy.Following = !buggy.Following;
+        }
         if (Keyboard.KeyPressBegin(Keyboard.Key.M)) multiThread = !multiThread;
         if (Keyboard.KeyPressBegin(Keyboard.Key.Space)) ShootPrimitive();
         if (Keyboard.KeyPressBegin(Keyboard.Key.K)) paused = !paused;
@@ -251,9 +256,13 @@ public partial class Playground
         if (!string.IsNullOrEmpty(CurrentScene.Demo.Controls))
             ui.Label(CurrentScene.Demo.Controls, color: AccentInk, maxWidth: ui.AvailableWidth, wrap: TextWrapMode.WordWrap);
         ui.Separator();
-        TableRow(ui, "Move camera", "W A S D");
-        TableRow(ui, "Move faster", "Shift");
-        TableRow(ui, "Look around", "Right drag");
+        if (Camera is BuggyCamera { Following: true }) TableRow(ui, "Orbit buggy", "Right drag");
+        else
+        {
+            TableRow(ui, "Move camera", "W A S D");
+            TableRow(ui, "Move faster", "Shift");
+            TableRow(ui, "Look around", "Right drag");
+        }
         TableRow(ui, "Grab a body", "Left drag");
         TableRow(ui, "Adjust grab distance", "Scroll");
         TableRow(ui, "Launch a cube", "Space");

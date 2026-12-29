@@ -158,13 +158,16 @@ public partial class Playground
             if (fits) c.DrawText(action, x + keyWidth + 6, y, 17, new Color(198, 208, 222));
             x += keyWidth + 30 + actionWidth;
         }
-        Hint("WASD", "Move");
-        Hint("RMB", "Look");
+        bool following = Camera is BuggyCamera { Following: true };
+        if (Camera is BuggyCamera) Hint("V", following ? "Free camera" : "Chase camera");
+        if (!following) Hint("WASD", "Move");
+        Hint("RMB", following ? "Orbit" : "Look");
         Hint("LMB", "Grab");
         Hint(grabbing ? "Wheel" : "Space", grabbing ? "Distance" : "Launch cube");
         switch (CurrentScene.Demo)
         {
             case Demo01 or Demo06: Hint("Arrows", "Drive"); break;
+            case Demo40: Hint("Arrows", "Drive"); Hint("Ctrl", "Brake"); Hint("R", "Restart"); break;
             case Demo05: Hint("Arrows", "Walk"); Hint("Ctrl", "Jump"); break;
             case Demo30: Hint("O / P", "Change cast"); break;
             case Demo31: Hint("B", "Break"); break;
