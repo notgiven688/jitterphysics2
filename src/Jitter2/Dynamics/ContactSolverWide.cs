@@ -236,6 +236,7 @@ internal sealed unsafe class ContactSolverWide
             if ((occupiedSlots & (1u << slot)) == 0) continue;
             ref ContactWide point = ref points[slot];
             Vector3Wide localPosition1 = default, localPosition2 = default;
+            Wide impactLimit = new(Real.MinValue);
             Wide active = default, warmNormal = default, warmTangent1 = default, warmTangent2 = default;
 
             for (int lane = 0; lane < Count; lane++)
@@ -252,8 +253,8 @@ internal sealed unsafe class ContactSolverWide
                 SetLane(ref active, lane, 1);
 
                 ContactData.Contact.Flags flags = contact.Flag;
-                // Only a contact created in this step carries a restitution bias.
-                if ((flags & ContactData.Contact.Flags.NewContact) != 0) SetLane(ref point.Bias, lane, contact.Bias);
+                if ((flags & ContactData.Contact.Flags.AngularCcd) != 0) SetLane(ref impactLimit, lane, contact.Bias);
+                else if ((flags & ContactData.Contact.Flags.NewContact) != 0) SetLane(ref point.Bias, lane, contact.Bias);
                 if ((flags & ContactData.Contact.Flags.SkipWarmStart) == 0)
                 {
                     SetLane(ref warmNormal, lane, contact.AccumulatedNormal);
@@ -272,7 +273,7 @@ internal sealed unsafe class ContactSolverWide
             Vector3Wide current2 = orientation2.Transform(localPosition2) + position2;
             Wide penetration = Vector3Wide.Dot(current1 - current2, normal);
             point.Bias = WideMath.ConditionalSelect(WideMath.LessThan(penetration, -breakThreshold),
-                (penetration * inverseStepDt) * ccdRelaxation, point.Bias);
+                WideMath.Max(impactLimit, (penetration * inverseStepDt) * ccdRelaxation), point.Bias);
             Wide penaltyBias = WideMath.Min(
                 biasFactor * WideMath.Max(Wide.Zero, penetration - allowedPenetration), maximumBias);
             point.BiasedTarget = WideMath.ConditionalSelect(WideMath.GreaterThan(penaltyBias, Wide.Zero),

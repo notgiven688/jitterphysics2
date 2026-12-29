@@ -43,7 +43,8 @@ public struct ContactSettings
 
     /// <summary>
     /// Fraction of the predicted gap that CCD contacts allow to close during one step, from 0 (no closing
-    /// motion) to 1 (allow the full gap to close). Values below 1 leave a small separation margin. Default is 0.9.
+    /// motion) to 1 (allow the full gap to close). For rotating bodies, the solver caps the gap at
+    /// the normal approach speed at impact multiplied by the time to impact. Default is 0.9.
     /// </summary>
     public Real CcdRelaxationFactor;
 

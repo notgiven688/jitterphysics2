@@ -2,6 +2,64 @@ namespace JitterTests.Behavior;
 
 public class CcdLeverArmTests
 {
+    // Near the end of the arc, the tip approaches the wall much more slowly
+    // than it did at the start. The sweep must still stop it crossing the wall.
+    [TestCase(false, 1)]
+    [TestCase(true, 1)]
+    [TestCase(false, 4)]
+    [TestCase(true, 4)]
+    public void RotatingBar_StopsBeforeCrossingTheWall(bool barFirst, int substeps)
+    {
+        using World world = new() { Gravity = JVector.Zero, SubstepCount = substeps };
+        var bar = world.CreateRigidBody();
+        var wall = world.CreateRigidBody();
+        wall.MotionType = MotionType.Static;
+        wall.Position = new JVector((Real)1.8, 0, 0);
+        if (barFirst) bar.AddShape(new BoxShape(4, (Real)0.2, (Real)0.2));
+        wall.AddShape(new BoxShape((Real)0.1, 10, 10));
+        if (!barFirst) bar.AddShape(new BoxShape(4, (Real)0.2, (Real)0.2));
+        bar.Orientation = JQuaternion.CreateRotationZ(MathR.PI / 2);
+        bar.AngularVelocity = new JVector(0, 0, -150);
+        bar.EnableCcd = true;
+        bar.Damping = (0, 0);
+        bar.Friction = bar.Restitution = wall.Friction = wall.Restitution = 0;
+
+        world.Step((Real)0.01, false);
+
+        bar.Shapes[0].CalculateBoundingBox(bar.Orientation, bar.Position, out var end);
+        Real wallFace = wall.Position.X - (Real)0.05;
+        Assert.That(end.Max.X, Is.LessThanOrEqualTo(wallFace + world.ContactSettings.AllowedPenetration));
+        Assert.That(bar.AngularVelocity.Z, Is.GreaterThan(-149));
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public void SpinningSphere_ClosesOnlyTheAllowedFractionOfTheGap(bool sphereFirst)
+    {
+        using World world = new() { Gravity = JVector.Zero };
+        world.ContactSettings.CcdRelaxationFactor = (Real)0.5;
+        var floor = world.CreateRigidBody();
+        var sphere = world.CreateRigidBody();
+        floor.MotionType = MotionType.Static;
+        if (sphereFirst) sphere.AddShape(new SphereShape((Real)0.5));
+        floor.AddShape(new BoxShape(10, 1, 10));
+        if (!sphereFirst) sphere.AddShape(new SphereShape((Real)0.5));
+        floor.Position = new JVector(0, (Real)(-0.5), 0);
+        sphere.Position = new JVector(0, (Real)0.55, 0);
+        sphere.Velocity = new JVector(0, -10, 0);
+        sphere.AngularVelocity = new JVector(0, 0, 120);
+        sphere.EnableCcd = true;
+        sphere.Damping = (0, 0);
+        sphere.Friction = sphere.Restitution = floor.Friction = floor.Restitution = 0;
+
+        world.Step((Real)0.01, false);
+
+        // The material point that hits the floor started well above the
+        // bottom of the sphere. Spin cannot change the geometric gap of 0.05.
+        Assert.That(sphere.Position.Y, Is.EqualTo((Real)0.525).Within((Real)0.0002));
+        Assert.That(sphere.AngularVelocity.Z, Is.EqualTo(120).Within((Real)0.01));
+    }
+
     [TestCase(false)]
     [TestCase(true)]
     public void SpinningCylinder_LandingIsNearlyTorqueFree(bool wheelFirst)

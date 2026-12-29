@@ -225,7 +225,7 @@ public sealed partial class World
             {
                 if (!PersistentContactManifold) arbiter.Handle.Data.UsageMask = 0;
                 arbiter.Handle.Data.ResetMode(removeFlags);
-                arbiter.Handle.Data.AddContactCore(point1, point2, normal, impactTime);
+                arbiter.Handle.Data.AddContactCore(point1, point2, normal, impactTime, timeStep.InverseStepDt);
             }
             finally
             {

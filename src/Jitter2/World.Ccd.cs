@@ -249,7 +249,7 @@ public sealed partial class World
         {
             // Persistence controls caching between frames. Even without it, retain this step's
             // discovered points and impulses instead of clearing them in RegisterContact.
-            arbiter.Handle.Data.AddContactCore(hitPointA, hitPointB, hitNormal, firstTime);
+            arbiter.Handle.Data.AddContactCore(hitPointA, hitPointB, hitNormal, firstTime, timeStep.InverseStepDt);
         }
         else
         {

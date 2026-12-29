@@ -324,9 +324,10 @@ public struct ContactData
     /// <param name="point2">Contact point on the second body in world space.</param>
     /// <param name="normal">Unit contact normal pointing from the first body toward the second.</param>
     public void AddContact(in JVector point1, in JVector point2, in JVector normal) =>
-        AddContactCore(point1, point2, normal, 0);
+        AddContactCore(point1, point2, normal, 0, 0);
 
-    internal unsafe void AddContactCore(in JVector point1, in JVector point2, in JVector normal, Real impactTime)
+    internal unsafe void AddContactCore(in JVector point1, in JVector point2, in JVector normal,
+        Real impactTime, Real inverseStepDt)
     {
         ref var body = ref Body1.Data;
         JVector arm = point1 - body.Position;
@@ -348,7 +349,7 @@ public struct ContactData
         ref Contact contact = ref GetContact(ref this, slot);
         uint mask = 1u << slot;
         contact.InitializeCore((ContactData*)Unsafe.AsPointer(ref this), arm, anchor, point2,
-            normal, (used & mask) == 0, impactTime);
+            normal, (used & mask) == 0, impactTime, inverseStepDt);
         UsageMask |= mask;
     }
 
@@ -550,6 +551,8 @@ public struct ContactData
             NewContact = 1 << 1,
             /// <summary>Skips replaying the accumulated impulse on the next preparation only.</summary>
             SkipWarmStart = 1 << 2,
+            /// <summary>The impact velocity limits closing motion for the rest of this step.</summary>
+            AngularCcd = 1 << 3,
         }
 
         /// <summary>Velocity bias for restitution or predicted separation.</summary>
@@ -647,12 +650,12 @@ public struct ContactData
         {
             ref var body = ref cd->Body1.Data;
             JVector arm = point1 - body.Position;
-            InitializeCore(cd, arm, JVector.ConjugatedTransform(arm, body.Orientation), point2, n, newContact, 0);
+            InitializeCore(cd, arm, JVector.ConjugatedTransform(arm, body.Orientation), point2, n, newContact, 0, 0);
         }
 
         [MethodImpl(MethodImplOptions.AggressiveOptimization)]
         internal unsafe void InitializeCore(ContactData* cd, in JVector arm1, in JVector anchor1,
-            in JVector point2, in JVector n, bool newContact, Real impactTime)
+            in JVector point2, in JVector n, bool newContact, Real impactTime, Real inverseStepDt)
         {
             Debug.Assert(Math.Abs(n.LengthSquared() - (Real)1.0) < 1e-3);
 
@@ -666,7 +669,9 @@ public struct ContactData
 
             // Sweep returns both anchors at the initial poses. Keep those anchors
             // for separation, but evaluate velocity and torque at this point's impact.
-            if (impactTime > 0)
+            bool angularSweep = impactTime > 0 &&
+                (b1.AngularVelocity != JVector.Zero || b2.AngularVelocity != JVector.Zero);
+            if (angularSweep)
             {
                 RelativePosition1 = JVector.Transform(arm1,
                     MathHelper.RotationQuaternion(b1.AngularVelocity, impactTime));
@@ -678,7 +683,10 @@ public struct ContactData
             {
                 Flag = Flags.NewContact;
                 ResetImpulse();
+            }
 
+            if (newContact || angularSweep)
+            {
                 // Linear-only contacts also omit rotation from restitution and the friction basis.
                 JVector dv = b2.Velocity - b1.Velocity;
                 if (cd->Mode == SolveMode.None || (cd->Mode & SolveMode.Angular) != 0)
@@ -690,8 +698,16 @@ public struct ContactData
                 Real relNormalVel = JVector.Dot(dv, n);
                 Bias = 0;
 
-                // Fake restitution
-                if (relNormalVel < -cd->settings->RestitutionThreshold)
+                if (angularSweep)
+                {
+                    // Extrapolate the normal velocity at impact back to the start.
+                    // On a curved path the actual initial gap can be larger than
+                    // this distance, allowing the entire impact to go unopposed.
+                    Real travel = MathR.Min(0, relNormalVel) * impactTime;
+                    Bias = travel * inverseStepDt * cd->settings->CcdRelaxationFactor;
+                    Flag |= Flags.AngularCcd;
+                }
+                else if (impactTime == 0 && relNormalVel < -cd->settings->RestitutionThreshold)
                 {
                     Bias = -cd->Restitution * relNormalVel;
                 }
@@ -723,6 +739,7 @@ public struct ContactData
             ref var b2 = ref cd->Body2.Data;
 
             // Solving has finished. Refresh the world-space offsets at the final poses.
+            Flag &= ~Flags.AngularCcd;
             JVector.Transform(Position1, b1.Orientation, out RelativePosition1);
             JVector.Add(RelativePosition1, b1.Position, out JVector p1);
 
@@ -789,20 +806,21 @@ public struct ContactData
             if ((cd->Mode & SolveMode.LinearBody2) != 0) inverseMassVector += b2.InverseMassVector;
             Real inverseMass = inverseMassVector.X;
 
-            if ((Flag & Flags.NewContact) == 0)
-            {
-                Bias = 0;
-            }
-
             JVector.Add(currentRelativePosition1, b1.Position, out JVector p1);
             JVector.Add(currentRelativePosition2, b2.Position, out JVector p2);
             JVector.Subtract(p1, p2, out JVector dist);
             Real penetration = JVector.Dot(dist, normal);
 
+            bool angularSweep = (Flag & Flags.AngularCcd) != 0;
             if (penetration < -cd->settings->BreakThreshold)
             {
-                // The contact points are still separated.
-                Bias = penetration * timeStep.InverseStepDt * cd->settings->CcdRelaxationFactor;
+                // Later sweeps and substeps can tighten the impact limit as the gap closes.
+                Real gapBias = penetration * timeStep.InverseStepDt * cd->settings->CcdRelaxationFactor;
+                Bias = angularSweep ? MathR.Max(Bias, gapBias) : gapBias;
+            }
+            else if (angularSweep || (Flag & Flags.NewContact) == 0)
+            {
+                Bias = 0;
             }
 
             Flag &= ~Flags.NewContact;

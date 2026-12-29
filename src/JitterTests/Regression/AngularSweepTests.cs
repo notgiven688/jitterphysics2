@@ -90,6 +90,40 @@ public class AngularSweepTests
         Assert.That(MathR.Abs(local.Z), Is.LessThanOrEqualTo((Real)0.10001));
     }
 
+    // At this lateral offset, GJK used to stop just outside the sweep tolerance,
+    // with an axis that could not separate the start of the next time interval.
+    [TestCase(false)]
+    [TestCase(true)]
+    public void SpinningWheelHitsRampAtLateralOffset(bool flip)
+    {
+        const Real radius = (Real)0.47, slope = (Real)0.1, speed = 60;
+        var ramp = new TriangleShape(new TriangleMesh(
+            [new(0, 0, -2), new(0, 0, 2), new(2, 2 * slope, flip ? 2 : -2)], [0, 1, 2]), 0);
+        CylinderShape wheel = new((Real)0.4, radius);
+        JQuaternion orientation = JQuaternion.CreateRotationX(MathR.PI / 2);
+        JVector position = new((Real)(-0.18), radius, (Real)0.05);
+        JVector velocity = speed * JVector.UnitX, spin = -speed / radius * JVector.UnitZ;
+
+        var result = NarrowPhase.Sweep(ramp, wheel, JQuaternion.Identity, orientation,
+            JVector.Zero, position, JVector.Zero, velocity, JVector.Zero, spin,
+            3, (Real)0.7, (Real)0.01, out JVector a, out JVector b, out JVector normal, out Real time);
+
+        Assert.That(result, Is.EqualTo(NarrowPhase.SweepStatus.Hit));
+        // Rotation about the axle leaves the distance to the ramp unchanged.
+        JVector up = JVector.Normalize(new JVector(-slope, 1, 0));
+        Assert.That(JVector.Dot(position + time * velocity, up) - radius,
+            Is.InRange((Real)(-1e-6), (Real)1.01e-4));
+        Assert.That(JVector.Dot(normal, up), Is.GreaterThan((Real)0.99999));
+        AssertContact(a, b, normal, time, JVector.Zero, position, JVector.Zero, velocity, JVector.Zero, spin);
+
+        // Ending just outside the contact tolerance must still prove separation.
+        Real end = (JVector.Dot(position, up) - radius - (Real)1.1e-4) / -JVector.Dot(velocity, up);
+        result = NarrowPhase.Sweep(ramp, wheel, JQuaternion.Identity, orientation,
+            JVector.Zero, position, JVector.Zero, velocity, JVector.Zero, spin,
+            3, (Real)0.7, end, out _, out _, out _, out _);
+        Assert.That(result, Is.EqualTo(NarrowPhase.SweepStatus.Miss));
+    }
+
     [Test]
     public void RotatingRodThatNeverReachesWallIsAMiss()
     {

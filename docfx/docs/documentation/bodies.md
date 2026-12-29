@@ -239,7 +239,7 @@ Three world settings control the cost and behavior:
 
 - `CcdIterations`: number of collision discovery passes. More passes can find additional collisions but cost more. Default is 4.
 - `CcdVelocityThreshold`: pairs below this estimated relative surface speed skip CCD checks. The estimate includes translation and rotation. Default is `0.1` world units per second.
-- `ContactSettings.CcdRelaxationFactor`: fraction of the predicted gap that a contact allows to close during one step. Default is `0.9`, leaving a small separation margin.
+- `ContactSettings.CcdRelaxationFactor` controls how much of the predicted gap can close in one step. The default of `0.9` leaves a small separation margin. For rotating bodies, Jitter first caps the gap at the normal approach speed at impact multiplied by the time to impact.
 
 A fixed number of passes cannot guarantee that every collision is found. Joints are solved afterward and can change motion again. Smaller time steps may still be needed.
 
