@@ -21,6 +21,19 @@ public class Camera
 
     public bool IgnoreMouseInput { get; set; }
     public bool IgnoreKeyboardInput { get; set; }
+    public float MouseSensitivity { get; set; } = 0.006f;
+
+    protected void LookAround(Mouse mouse, bool active)
+    {
+        if (active && !IgnoreMouseInput)
+        {
+            Phi -= mouse.DeltaPosition.X * MouseSensitivity;
+            Theta += mouse.DeltaPosition.Y * MouseSensitivity;
+        }
+
+        // Keep the camera from flipping at the poles.
+        Theta = Math.Clamp(Theta, 0.1, Math.PI - 0.1);
+    }
 
     public virtual void Update(Keyboard keyboard, Mouse mouse, float aspect, float elapsed) { }
 
@@ -39,22 +52,13 @@ public class Camera
     }
 }
 
-public sealed class FreeCamera : Camera
+public class FreeCamera : Camera
 {
     public float MoveSpeed { get; set; } = 10f;
-    public float MouseSensitivity { get; set; } = 0.006f;
 
     public override void Update(Keyboard keyboard, Mouse mouse, float aspect, float elapsed)
     {
-        if (!IgnoreMouseInput && mouse.IsButtonDown(Mouse.Button.Right))
-        {
-            Phi -= mouse.DeltaPosition.X * MouseSensitivity;
-            Theta += mouse.DeltaPosition.Y * MouseSensitivity;
-        }
-
-        // Keep the camera from flipping at the poles.
-        if (Theta > Math.PI - 0.1) Theta = Math.PI - 0.1;
-        if (Theta < 0.1) Theta = 0.1;
+        LookAround(mouse, mouse.IsButtonDown(Mouse.Button.Right));
 
         Vector3 right = Vector3.Normalize(Vector3.Cross(Vector3.UnitY, Direction));
         Vector3 movement = Vector3.Zero;

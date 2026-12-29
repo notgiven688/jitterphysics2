@@ -47,7 +47,10 @@ public sealed partial class World
         }
     }
 
-    internal bool IsDiscoveringCcdContacts { get; private set; }
+    // Discovery runs at the initial poses. Only the ordered filter callbacks
+    // have a predicted impact time. Outside discovery the value is null.
+    internal Real? CcdImpactTime { get; private set; }
+    internal bool IsDiscoveringCcdContacts => CcdImpactTime.HasValue;
 
     /// <summary>
     /// Number of continuous collision detection (CCD) passes per step. Default is 4.
@@ -85,7 +88,7 @@ public sealed partial class World
     {
         if (ccdBodies.Count == 0) return;
 
-        IsDiscoveringCcdContacts = true;
+        CcdImpactTime = 0;
         try
         {
             for (int pass = 0; pass < ccdIterations; pass++)
@@ -147,7 +150,7 @@ public sealed partial class World
             // These impulses are already in the velocities. The regular solver must retain them
             // as its accumulated solution without applying them a second time during preparation.
             foreach (Arbiter arbiter in ccdContacts) arbiter.Handle.Data.SkipWarmStart();
-            IsDiscoveringCcdContacts = false;
+            CcdImpactTime = null;
             for (int i = ccdBodies.Count - 1; i >= 0; i--)
             {
                 RigidBody body = ccdBodies[i];
@@ -228,9 +231,14 @@ public sealed partial class World
             if (hit.Time > firstTime || (hit.Time == firstTime && hit.Candidate.ShapeId >= firstCandidateId)) continue;
 
             JVector pointA = hit.PointA, pointB = hit.PointB, normal = hit.Normal;
-            Real penetration = JVector.Dot(normal, pointA - pointB) * ContactSettings.CcdRelaxationFactor;
-            if (NarrowPhaseFilter != null &&
-                !NarrowPhaseFilter.Filter(a, b, ref pointA, ref pointB, ref normal, ref penetration)) continue;
+            if (NarrowPhaseFilter != null)
+            {
+                Real penetration = JVector.Dot(normal, pointA - pointB) * ContactSettings.CcdRelaxationFactor;
+                CcdImpactTime = hit.Time;
+                bool keep = NarrowPhaseFilter.Filter(a, b, ref pointA, ref pointB, ref normal, ref penetration);
+                CcdImpactTime = 0;
+                if (!keep) continue;
+            }
             if (knownPair != null && !IsNewCcdPoint(knownPair, pointA)) continue;
 
             firstTime = hit.Time;

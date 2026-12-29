@@ -43,7 +43,8 @@ public partial class Playground
         new(new Demo33(), "Constraints", new(-8, 8, 7), new(-8, 4, -8)),
         new(new Demo34(), "Constraints", new(10, 8, 14), new(3, 4, 0)),
         new(new Demo37(), "Constraints", new(6, 6, 13), new(0, 3, 0)),
-        new(new Demo38(), "Soft bodies", new(3, 9, 18), new(0, 4, 0))
+        new(new Demo38(), "Soft bodies", new(3, 9, 18), new(0, 4, 0)),
+        new(new Demo40(), "Vehicles", new(4.35f, 1.60f, 3.65f), new(0, 0.91f, 8))
     ];
 
     private int selectedDemoIndex = -1;

@@ -66,7 +66,8 @@ public sealed partial class World
     /// </summary>
     /// <remarks>
     /// Called after a collision is detected. With multithreaded stepping, calls can run
-    /// concurrently, so the filter must be thread-safe.
+    /// concurrently, so the filter must be thread-safe. A filter implementing
+    /// <see cref="INarrowPhaseCollector"/> can defer discrete contacts.
     /// </remarks>
     public INarrowPhaseFilter? NarrowPhaseFilter { get; set; } = new TriangleEdgeCollisionFilter();
 
@@ -121,6 +122,30 @@ public sealed partial class World
     /// </remarks>
     public Real CcdVelocityThreshold { get; set; } = (Real)0.1;
 
+    private INarrowPhaseFilter? discreteFilter;
+
+    private void DetectOverlaps(bool multiThread)
+    {
+        // Use the same filter for the whole pass, including both collector callbacks.
+        discreteFilter = NarrowPhaseFilter;
+        var collector = discreteFilter as INarrowPhaseCollector;
+        try
+        {
+            collector?.Begin(this, multiThread);
+            DynamicTree.EnumerateOverlaps(detect, multiThread);
+            collector?.Flush(this);
+        }
+        catch
+        {
+            collector?.Reset(this);
+            throw;
+        }
+        finally
+        {
+            discreteFilter = null;
+        }
+    }
+
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void Detect(IDynamicTreeProxy proxyA, IDynamicTreeProxy proxyB)
     {
@@ -159,8 +184,6 @@ public sealed partial class World
 
         if (b1.MotionType != MotionType.Dynamic && b2.MotionType != MotionType.Dynamic) return;
 
-        INarrowPhaseFilter? narrowPhaseFilter = NarrowPhaseFilter;
-
         var colliding = NarrowPhase.MprEpa(sA, sB, b1.Orientation, b2.Orientation, b1.Position, b2.Position,
             out JVector pA, out JVector pB, out JVector normal, out var penetration);
 
@@ -169,24 +192,25 @@ public sealed partial class World
             return;
         }
 
-        if (narrowPhaseFilter != null)
-        {
-            if (!narrowPhaseFilter.Filter(sA, sB, ref pA, ref pB, ref normal, ref penetration))
-            {
-                return;
-            }
-        }
+        if (discreteFilter != null &&
+            !discreteFilter.Filter(sA, sB, ref pA, ref pB, ref normal, ref penetration)) return;
 
+        RegisterDetectedContact(sA, sB, pA, pB, normal);
+    }
+
+    internal void RegisterDetectedContact(RigidBodyShape sA, RigidBodyShape sB,
+        in JVector pA, in JVector pB, in JVector normal)
+    {
         if (EnableAuxiliaryContactPoints)
         {
             Unsafe.SkipInit(out CollisionManifold manifold);
             manifold.BuildManifold(sA, sB, pA, pB, normal);
 
-            RegisterContact(sA.ShapeId, sB.ShapeId, bodyA, bodyB, normal, ref manifold);
+            RegisterContact(sA.ShapeId, sB.ShapeId, sA.RigidBody, sB.RigidBody, normal, ref manifold);
         }
         else
         {
-            RegisterContact(sA.ShapeId, sB.ShapeId, bodyA, bodyB, pA, pB, normal);
+            RegisterContact(sA.ShapeId, sB.ShapeId, sA.RigidBody, sB.RigidBody, pA, pB, normal);
         }
     }
 
@@ -196,8 +220,10 @@ public sealed partial class World
     /// <remarks>
     /// <para>
     /// Contact creation and registration calls may run concurrently with each other.
-    /// Finish all such calls before stepping the world, removing arbiters, or adding, removing,
-    /// or changing simulation objects. Do not overlap them with <see cref="Clear"/> or <see cref="Dispose"/>.
+    /// Finish them before stepping the world or, inside a collision detection callback such as
+    /// <see cref="INarrowPhaseCollector.Flush"/>, before returning from the callback.
+    /// Do not remove arbiters, change simulation objects, call <see cref="Clear"/> or
+    /// <see cref="Dispose"/> while these calls are in progress.
     /// </para>
     /// <para>
     /// Do not pass an arbiter after it has been removed from the world; removed arbiters may be recycled.
@@ -241,8 +267,10 @@ public sealed partial class World
     /// <remarks>
     /// <para>
     /// Contact creation and registration calls may run concurrently with each other.
-    /// Finish all such calls before stepping the world, removing arbiters, or adding, removing,
-    /// or changing simulation objects. Do not overlap them with <see cref="Clear"/> or <see cref="Dispose"/>.
+    /// Finish them before stepping the world or, inside a collision detection callback such as
+    /// <see cref="INarrowPhaseCollector.Flush"/>, before returning from the callback.
+    /// Do not remove arbiters, change simulation objects, call <see cref="Clear"/> or
+    /// <see cref="Dispose"/> while these calls are in progress.
     /// </para>
     ///
     /// <para>The IDs identify an ordered pair: keep their order consistent between calls.</para>
@@ -296,8 +324,10 @@ public sealed partial class World
     /// <remarks>
     /// <para>
     /// Contact creation and registration calls may run concurrently with each other.
-    /// Finish all such calls before stepping the world, removing arbiters, or adding, removing,
-    /// or changing simulation objects. Do not overlap them with <see cref="Clear"/> or <see cref="Dispose"/>.
+    /// Finish them before stepping the world or, inside a collision detection callback such as
+    /// <see cref="INarrowPhaseCollector.Flush"/>, before returning from the callback.
+    /// Do not remove arbiters, change simulation objects, call <see cref="Clear"/> or
+    /// <see cref="Dispose"/> while these calls are in progress.
     /// </para>
     ///
     /// <para>The IDs identify an ordered pair: keep their order consistent between calls.</para>
@@ -334,8 +364,9 @@ public sealed partial class World
     /// For arbiters created by the engine, <paramref name="id0"/> &lt; <paramref name="id1"/> holds
     /// for <see cref="RigidBodyShape"/>s.
     /// <para>
-    /// May run concurrently with contact creation and registration. Finish these calls before
-    /// stepping or modifying the world, including removing arbiters, bodies, or shapes.
+    /// May run concurrently with contact creation and registration. Finish the lookup before
+    /// stepping the world or returning from a collision detection callback. Do not modify the
+    /// world or remove arbiters, bodies or shapes during the lookup.
     /// </para>
     /// </remarks>
     public bool GetArbiter(ulong id0, ulong id1, [MaybeNullWhen(false)] out Arbiter arbiter)
@@ -358,8 +389,10 @@ public sealed partial class World
     ///
     /// <para>
     /// Contact creation and registration calls may run concurrently with each other.
-    /// Finish all such calls before stepping the world, removing arbiters, or adding, removing,
-    /// or changing simulation objects. Do not overlap them with <see cref="Clear"/> or <see cref="Dispose"/>.
+    /// Finish them before stepping the world or, inside a collision detection callback such as
+    /// <see cref="INarrowPhaseCollector.Flush"/>, before returning from the callback.
+    /// Do not remove arbiters, change simulation objects, call <see cref="Clear"/> or
+    /// <see cref="Dispose"/> while these calls are in progress.
     /// </para>
     ///
     /// <para>The IDs identify an ordered pair: keep their order consistent between calls.</para>

@@ -12,7 +12,10 @@ namespace Jitter2.Collision;
 /// <summary>
 /// Allows detected contacts to be modified or discarded before they affect the bodies.
 /// </summary>
-/// <remarks>Assign an implementation to <see cref="World.NarrowPhaseFilter"/>.</remarks>
+/// <remarks>
+/// Assign an implementation to <see cref="World.NarrowPhaseFilter"/>.
+/// Implement <see cref="INarrowPhaseCollector"/> to compare hits across shape pairs.
+/// </remarks>
 public interface INarrowPhaseFilter
 {
     /// <summary>
@@ -30,7 +33,7 @@ public interface INarrowPhaseFilter
     /// shape B along this direction and shape A against it.</param>
     /// <param name="penetration">Signed penetration depth. Changing this value alone does not change
     /// the contact response; that is determined by the contact points and normal.</param>
-    /// <returns><c>true</c> to keep the collision; <c>false</c> to discard it.</returns>
+    /// <returns><c>true</c> to register the contact immediately, <c>false</c> to skip registration.</returns>
     [CallbackThread(ThreadContext.Any)]
     bool Filter(RigidBodyShape shapeA, RigidBodyShape shapeB,
         ref JVector pointA, ref JVector pointB,
