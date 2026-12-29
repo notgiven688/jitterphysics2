@@ -170,7 +170,7 @@ public sealed partial class World
 
             // Perform narrow phase detection.
             Tracer.ProfileBegin(TraceName.NarrowPhase);
-            DynamicTree.EnumerateOverlaps(detect, multiThread);
+            DetectOverlaps(multiThread);
             DiscoverCcdContacts(multiThread);
             Tracer.ProfileEnd(TraceName.NarrowPhase);
             SetTime(Timings.NarrowPhase);

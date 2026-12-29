@@ -530,6 +530,7 @@ public sealed partial class World : IDisposable
         ccdBodySet.TrimExcess();
         ccdQueries.Clear();
         ccdQueries.TrimExcess();
+        (NarrowPhaseFilter as INarrowPhaseCollector)?.Reset(this);
 
         deferredArbiters.Trim();
         brokenArbiters.Trim();
