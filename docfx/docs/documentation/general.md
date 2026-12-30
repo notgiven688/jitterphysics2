@@ -41,7 +41,7 @@ Float and double builds do not produce identical results, and results may change
 Soft bodies are not deterministic. Several of their shapes add contacts to the same arbiter, in an order that differs from run to run.
 
 > [!NOTE]
-> Cross-platform determinism is tested in CI on Linux x64, Windows x64, and macOS arm64. These tests support the claim for the configurations they cover; they cannot establish it for every possible scene or platform.
+> CI tests determinism on Linux x64 and Windows x64 in both single and double precision. These tests cover specific scenes and platforms.
 
 ## Coordinate System
 
