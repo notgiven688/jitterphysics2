@@ -23,7 +23,7 @@ internal sealed class BuggyCamera(RigidBody body) : FreeCamera
             LookAround(mouse, true);
         else if (body.Velocity.LengthSquared() > 0.25f)
         {
-            // Keep the 100 Hz chase response when a frame spans several physics steps.
+            // Scale camera smoothing with elapsed time to keep the same response at lower frame rates.
             double ticks = elapsed / Playground.PhysicsTimestep;
             JVector back = JVector.Transform(JVector.UnitZ, body.Orientation);
             double turn = Math.Atan2(back.X, back.Z) - Phi;

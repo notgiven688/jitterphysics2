@@ -1,5 +1,4 @@
 using System;
-using System.Diagnostics;
 using Jitter2;
 using Jitter2.Collision;
 using Jitter2.Collision.Shapes;
@@ -38,8 +37,6 @@ public partial class Playground : RenderWindow
     private readonly World world;
 
     internal const float PhysicsTimestep = 1f / 100f;
-    private const int MaxStepsPerFrame = 8;
-    private double nextStepTime;
     private bool multiThread = true;
     private RigidBodyShape? floorShape;
 
@@ -66,7 +63,6 @@ public partial class Playground : RenderWindow
 
     private void ResetScene()
     {
-        nextStepTime = 0;
         worldLabels.Clear();
         floorShape = null;
         world.Clear();
@@ -204,34 +200,12 @@ public partial class Playground : RenderWindow
 
         // Step while the GPU renders the frame.
         GLDevice.Flush();
-        if (paused || CurrentScene.Demo is not Demo40)
+        if (!paused || singleStep)
         {
-            nextStepTime = 0;
-            if (!paused || singleStep) StepPhysics();
-            return;
+            CurrentScene.Demo.BeforeStep();
+            world.Step(PhysicsTimestep, multiThread);
+            SamplePhysics();
+            singleStep = false;
         }
-
-        // Keep the buggy running at 100 Hz even when rendering falls behind.
-        // Ignore time spent loading a scene or paused.
-        if (nextStepTime == 0) nextStepTime = Time;
-        long start = Stopwatch.GetTimestamp();
-        for (int i = 0; i < MaxStepsPerFrame && nextStepTime <= Time; i++)
-        {
-            StepPhysics();
-            nextStepTime += PhysicsTimestep;
-            // Limit catch-up work to one frame budget.
-            if (Stopwatch.GetElapsedTime(start).TotalSeconds >= PhysicsTimestep) break;
-        }
-
-        // Drop excess time after a long stall instead of building up a backlog.
-        if (nextStepTime <= Time) nextStepTime = Time + PhysicsTimestep;
-    }
-
-    private void StepPhysics()
-    {
-        CurrentScene.Demo.BeforeStep();
-        world.Step(PhysicsTimestep, multiThread);
-        SamplePhysics();
-        singleStep = false;
     }
 }
