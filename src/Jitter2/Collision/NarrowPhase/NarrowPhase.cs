@@ -75,7 +75,7 @@ public static partial class NarrowPhase
                 if (expansion != ConvexPolytope.AddVertexResult.Added) return false;
             }
 
-            Logger.Warning("{0}: EPA, Could not converge within {1} iterations.", nameof(NarrowPhase), maxIter);
+            Logger.Log(LogEvent.EpaIterationLimitReached);
 
             return false;
 
@@ -409,7 +409,7 @@ public static partial class NarrowPhase
             point1 = point2 = normal = JVector.Zero;
             penetration = (Real)0.0;
 
-            Logger.Warning("{0}: EPA, Could not converge within {1} iterations.", nameof(NarrowPhase), maxIter);
+            Logger.Log(LogEvent.EpaIterationLimitReached);
 
             return false;
 
