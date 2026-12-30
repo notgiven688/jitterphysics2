@@ -1,5 +1,15 @@
 # Changelog
 
+### Jitter 2.16.0 (2026-12-30)
+
+- Improved contact manifold generation. Contact points are clipped to the overlapping features of both shapes, fixing incorrect contacts near ledges and improving stability on slightly tilted surfaces.
+- Improved triangle mesh collisions. `TriangleEdgeCollisionFilter` now considers contacts across neighboring triangles, reducing bouncing and snagging on internal edges while preserving exposed edges and corners.
+- Improved continuous collision detection (CCD) for rotating bodies, small gaps, and grazing impacts. Contacts now store both lever arms at the predicted time of impact.
+- Added `INarrowPhaseCollector`, allowing narrow phase filters to collect and compare contacts across shape pairs before registering them.
+- Added `TriangleMesh.DisconnectTriangle` to disconnect individual triangles without renumbering the mesh.
+- **Breaking Change** — Removed `ContactData.CenterDelta` and `ContactData.Contact.Depth`. `Contact.GetRelativePosition2` is obsolete. Use `Contact.RelativePosition2` instead.
+- **Breaking Change** — Simplified logging. `Logger.Listener` now receives a single `LogEvent` enum value. Removed `Logger.LogLevel` and the message formatting methods.
+
 ### Jitter 2.15.1 (2026-12-13)
 
 - Improved broadphase performance and fixed pair pruning and recovery after filter exceptions.
