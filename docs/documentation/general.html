@@ -124,15 +124,18 @@
 <pre><code class="lang-cs">world.Gravity = new JVector(0, 0, -9.81f);  // Z-up convention
 </code></pre>
 <h2 id="tracing-and-logging">Tracing and Logging</h2>
-<p>Use logging to receive engine messages and tracing to investigate performance.</p>
+<p>Use logging to receive engine events and tracing to investigate performance.</p>
 <h3 id="logging">Logging</h3>
-<p>To receive <code>Information</code>, <code>Warning</code>, and <code>Error</code> messages, assign a listener:</p>
-<pre><code class="lang-cs">Logger.Listener = (level, message) =&gt;
+<p>Assign a listener to receive a single <code>LogEvent</code> value for each event. This example logs only resizes.</p>
+<pre><code class="lang-cs">Logger.Listener = logEvent =&gt;
 {
-    Console.WriteLine($&quot;[{level}] {message}&quot;);
+    if (logEvent is LogEvent.DynamicTreeResized or LogEvent.PairHashSetResized)
+        Console.WriteLine(logEvent);
 };
 </code></pre>
-<p>The engine logs warnings for events such as EPA convergence issues or memory allocation fallbacks.</p>
+<p>Both events fire after the new array is in place. They identify the structure that changed and
+omit its size. The listener is shared by all worlds and can run on multiple threads.
+Set <code>Logger.Listener</code> to <code>null</code> to stop receiving events.</p>
 <h3 id="performance-tracing">Performance Tracing</h3>
 <p>Build Jitter2 with the <code>PROFILE</code> symbol to record how long collision detection, constraint solving, and other parts of each step take.</p>
 <p>To export the recorded data:</p>

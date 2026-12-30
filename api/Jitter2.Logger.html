@@ -7,7 +7,7 @@
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
       <meta name="title" content="Class Logger | Jitter2 ">
       
-      <meta name="description" content="Provides logging functionality.">
+      <meta name="description" content="Reports diagnostic events from all worlds.">
       <link rel="icon" href="../favicon.ico">
       <link rel="stylesheet" href="../public/docfx.min.css">
       <link rel="stylesheet" href="../public/main.css">
@@ -97,7 +97,7 @@
 
   <h1 id="Jitter2_Logger" data-uid="Jitter2.Logger" class="text-break">
     <span dir="auto">Class Logger</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Logger.cs/#L14"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Logger.cs/#L40"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
@@ -105,7 +105,7 @@
   <dl><dt>Assembly</dt><dd>Jitter2.dll</dd></dl>
   </div>
 
-  <div class="markdown summary"><p>Provides logging functionality.</p>
+  <div class="markdown summary"><p>Reports diagnostic events from all worlds.</p>
 </div>
   <div class="markdown conceptual"></div>
 
@@ -166,16 +166,16 @@
   <details class="api-member">
   <summary>
     <h3 id="Jitter2_Logger_Listener" data-uid="Jitter2.Logger.Listener">Listener</h3>
-  <code>Action&lt;Logger.LogLevel, string&gt;</code>
+  <code>Action&lt;LogEvent&gt;</code>
   </summary>
   <div class="api-description">
 
-  <div class="markdown level1 summary"><p>Gets or sets a listener which receives log messages.</p>
+  <div class="markdown level1 summary"><p>Gets or sets the listener for engine events.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static Action&lt;Logger.LogLevel, string&gt;? Listener { get; set; }</code></pre>
+    <pre><code class="lang-csharp hljs">public static Action&lt;LogEvent&gt;? Listener { get; set; }</code></pre>
   </div>
 
 
@@ -184,389 +184,16 @@
 
   <h4 class="section">Property Value</h4>
   <dl class="parameters">
-    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.action-2">Action</a>&lt;<a class="xref" href="Jitter2.Logger.html">Logger</a>.<a class="xref" href="Jitter2.Logger.LogLevel.html">LogLevel</a>, <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a>&gt;</dt>
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.action-1">Action</a>&lt;<a class="xref" href="Jitter2.LogEvent.html">LogEvent</a>&gt;</dt>
     <dd></dd>
   </dl>
 
 
 
 
-
-
-
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Logger.cs/#L19"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
-  </div>
-  </details>
-
-
-  <h2 class="section" id="methods">Methods
-</h2>
-
-
-  <a id="Jitter2_Logger_Error_" data-uid="Jitter2.Logger.Error*"></a>
-
-  <details class="api-member">
-  <summary>
-    <h3 id="Jitter2_Logger_Error_System_ReadOnlySpan_System_Char__" data-uid="Jitter2.Logger.Error(System.ReadOnlySpan{System.Char})">Error(scoped ReadOnlySpan&lt;char&gt;)</h3>
-  <code>void</code>
-  </summary>
-  <div class="api-description">
-
-  <div class="markdown level1 summary"><p>Logs an error message.</p>
+  <h4 class="section" id="Jitter2_Logger_Listener_remarks">Remarks</h4>
+  <div class="markdown level1 remarks"><p>The listener runs on the reporting thread and may be called concurrently.</p>
 </div>
-  <div class="markdown level1 conceptual"></div>
-
-  <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static void Error(scoped ReadOnlySpan&lt;char&gt; format)</code></pre>
-  </div>
-
-  <h4 class="section">Parameters</h4>
-  <dl class="parameters">
-    <dt><code>format</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.readonlyspan-1">ReadOnlySpan</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.char">char</a>&gt;</dt>
-    <dd><p>The message to log.</p>
-</dd>
-  </dl>
-
-
-
-
-
-
-
-
-
-
-
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Logger.cs/#L65"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
-  </div>
-  </details>
-
-
-
-  <details class="api-member">
-  <summary>
-    <h3 id="Jitter2_Logger_Error__1_System_ReadOnlySpan_System_Char____0_" data-uid="Jitter2.Logger.Error``1(System.ReadOnlySpan{System.Char},``0)">Error&lt;T1&gt;(scoped ReadOnlySpan&lt;char&gt;, T1)</h3>
-  <code>void</code>
-  </summary>
-  <div class="api-description">
-
-  <div class="markdown level1 summary"><p>Logs an error message.</p>
-</div>
-  <div class="markdown level1 conceptual"></div>
-
-  <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static void Error&lt;T1&gt;(scoped ReadOnlySpan&lt;char&gt; format, T1 arg1)</code></pre>
-  </div>
-
-  <h4 class="section">Parameters</h4>
-  <dl class="parameters">
-    <dt><code>format</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.readonlyspan-1">ReadOnlySpan</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.char">char</a>&gt;</dt>
-    <dd><p>The message to log.</p>
-</dd>
-    <dt><code>arg1</code> <span class="xref">T1</span></dt>
-    <dd></dd>
-  </dl>
-
-
-  <h4 class="section">Type Parameters</h4>
-  <dl class="parameters">
-    <dt><code>T1</code></dt>
-    <dd></dd>
-  </dl>
-
-
-
-
-
-
-
-
-
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Logger.cs/#L68"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
-  </div>
-  </details>
-
-
-
-  <details class="api-member">
-  <summary>
-    <h3 id="Jitter2_Logger_Error__2_System_ReadOnlySpan_System_Char____0___1_" data-uid="Jitter2.Logger.Error``2(System.ReadOnlySpan{System.Char},``0,``1)">Error&lt;T1, T2&gt;(scoped ReadOnlySpan&lt;char&gt;, T1, T2)</h3>
-  <code>void</code>
-  </summary>
-  <div class="api-description">
-
-  <div class="markdown level1 summary"><p>Logs an error message.</p>
-</div>
-  <div class="markdown level1 conceptual"></div>
-
-  <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static void Error&lt;T1, T2&gt;(scoped ReadOnlySpan&lt;char&gt; format, T1 arg1, T2 arg2)</code></pre>
-  </div>
-
-  <h4 class="section">Parameters</h4>
-  <dl class="parameters">
-    <dt><code>format</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.readonlyspan-1">ReadOnlySpan</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.char">char</a>&gt;</dt>
-    <dd><p>The message to log.</p>
-</dd>
-    <dt><code>arg1</code> <span class="xref">T1</span></dt>
-    <dd></dd>
-    <dt><code>arg2</code> <span class="xref">T2</span></dt>
-    <dd></dd>
-  </dl>
-
-
-  <h4 class="section">Type Parameters</h4>
-  <dl class="parameters">
-    <dt><code>T1</code></dt>
-    <dd></dd>
-    <dt><code>T2</code></dt>
-    <dd></dd>
-  </dl>
-
-
-
-
-
-
-
-
-
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Logger.cs/#L71"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
-  </div>
-  </details>
-
-
-
-  <details class="api-member">
-  <summary>
-    <h3 id="Jitter2_Logger_Error__3_System_ReadOnlySpan_System_Char____0___1___2_" data-uid="Jitter2.Logger.Error``3(System.ReadOnlySpan{System.Char},``0,``1,``2)">Error&lt;T1, T2, T3&gt;(scoped ReadOnlySpan&lt;char&gt;, T1, T2, T3)</h3>
-  <code>void</code>
-  </summary>
-  <div class="api-description">
-
-  <div class="markdown level1 summary"><p>Logs an error message.</p>
-</div>
-  <div class="markdown level1 conceptual"></div>
-
-  <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static void Error&lt;T1, T2, T3&gt;(scoped ReadOnlySpan&lt;char&gt; format, T1 arg1, T2 arg2, T3 arg3)</code></pre>
-  </div>
-
-  <h4 class="section">Parameters</h4>
-  <dl class="parameters">
-    <dt><code>format</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.readonlyspan-1">ReadOnlySpan</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.char">char</a>&gt;</dt>
-    <dd><p>The message to log.</p>
-</dd>
-    <dt><code>arg1</code> <span class="xref">T1</span></dt>
-    <dd></dd>
-    <dt><code>arg2</code> <span class="xref">T2</span></dt>
-    <dd></dd>
-    <dt><code>arg3</code> <span class="xref">T3</span></dt>
-    <dd></dd>
-  </dl>
-
-
-  <h4 class="section">Type Parameters</h4>
-  <dl class="parameters">
-    <dt><code>T1</code></dt>
-    <dd></dd>
-    <dt><code>T2</code></dt>
-    <dd></dd>
-    <dt><code>T3</code></dt>
-    <dd></dd>
-  </dl>
-
-
-
-
-
-
-
-
-
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Logger.cs/#L74"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
-  </div>
-  </details>
-
-
-  <a id="Jitter2_Logger_Information_" data-uid="Jitter2.Logger.Information*"></a>
-
-  <details class="api-member">
-  <summary>
-    <h3 id="Jitter2_Logger_Information_System_ReadOnlySpan_System_Char__" data-uid="Jitter2.Logger.Information(System.ReadOnlySpan{System.Char})">Information(scoped ReadOnlySpan&lt;char&gt;)</h3>
-  <code>void</code>
-  </summary>
-  <div class="api-description">
-
-  <div class="markdown level1 summary"><p>Logs an informational message.</p>
-</div>
-  <div class="markdown level1 conceptual"></div>
-
-  <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static void Information(scoped ReadOnlySpan&lt;char&gt; format)</code></pre>
-  </div>
-
-  <h4 class="section">Parameters</h4>
-  <dl class="parameters">
-    <dt><code>format</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.readonlyspan-1">ReadOnlySpan</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.char">char</a>&gt;</dt>
-    <dd><p>The message to log.</p>
-</dd>
-  </dl>
-
-
-
-
-
-
-
-
-
-
-
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Logger.cs/#L35"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
-  </div>
-  </details>
-
-
-
-  <details class="api-member">
-  <summary>
-    <h3 id="Jitter2_Logger_Information__1_System_ReadOnlySpan_System_Char____0_" data-uid="Jitter2.Logger.Information``1(System.ReadOnlySpan{System.Char},``0)">Information&lt;T1&gt;(scoped ReadOnlySpan&lt;char&gt;, T1)</h3>
-  <code>void</code>
-  </summary>
-  <div class="api-description">
-
-  <div class="markdown level1 summary"><p>Logs an informational message.</p>
-</div>
-  <div class="markdown level1 conceptual"></div>
-
-  <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static void Information&lt;T1&gt;(scoped ReadOnlySpan&lt;char&gt; format, T1 arg1)</code></pre>
-  </div>
-
-  <h4 class="section">Parameters</h4>
-  <dl class="parameters">
-    <dt><code>format</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.readonlyspan-1">ReadOnlySpan</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.char">char</a>&gt;</dt>
-    <dd><p>The message to log.</p>
-</dd>
-    <dt><code>arg1</code> <span class="xref">T1</span></dt>
-    <dd></dd>
-  </dl>
-
-
-  <h4 class="section">Type Parameters</h4>
-  <dl class="parameters">
-    <dt><code>T1</code></dt>
-    <dd></dd>
-  </dl>
-
-
-
-
-
-
-
-
-
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Logger.cs/#L38"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
-  </div>
-  </details>
-
-
-
-  <details class="api-member">
-  <summary>
-    <h3 id="Jitter2_Logger_Information__2_System_ReadOnlySpan_System_Char____0___1_" data-uid="Jitter2.Logger.Information``2(System.ReadOnlySpan{System.Char},``0,``1)">Information&lt;T1, T2&gt;(scoped ReadOnlySpan&lt;char&gt;, T1, T2)</h3>
-  <code>void</code>
-  </summary>
-  <div class="api-description">
-
-  <div class="markdown level1 summary"><p>Logs an informational message.</p>
-</div>
-  <div class="markdown level1 conceptual"></div>
-
-  <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static void Information&lt;T1, T2&gt;(scoped ReadOnlySpan&lt;char&gt; format, T1 arg1, T2 arg2)</code></pre>
-  </div>
-
-  <h4 class="section">Parameters</h4>
-  <dl class="parameters">
-    <dt><code>format</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.readonlyspan-1">ReadOnlySpan</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.char">char</a>&gt;</dt>
-    <dd><p>The message to log.</p>
-</dd>
-    <dt><code>arg1</code> <span class="xref">T1</span></dt>
-    <dd></dd>
-    <dt><code>arg2</code> <span class="xref">T2</span></dt>
-    <dd></dd>
-  </dl>
-
-
-  <h4 class="section">Type Parameters</h4>
-  <dl class="parameters">
-    <dt><code>T1</code></dt>
-    <dd></dd>
-    <dt><code>T2</code></dt>
-    <dd></dd>
-  </dl>
-
-
-
-
-
-
-
-
-
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Logger.cs/#L41"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
-  </div>
-  </details>
-
-
-
-  <details class="api-member">
-  <summary>
-    <h3 id="Jitter2_Logger_Information__3_System_ReadOnlySpan_System_Char____0___1___2_" data-uid="Jitter2.Logger.Information``3(System.ReadOnlySpan{System.Char},``0,``1,``2)">Information&lt;T1, T2, T3&gt;(scoped ReadOnlySpan&lt;char&gt;, T1, T2, T3)</h3>
-  <code>void</code>
-  </summary>
-  <div class="api-description">
-
-  <div class="markdown level1 summary"><p>Logs an informational message.</p>
-</div>
-  <div class="markdown level1 conceptual"></div>
-
-  <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static void Information&lt;T1, T2, T3&gt;(scoped ReadOnlySpan&lt;char&gt; format, T1 arg1, T2 arg2, T3 arg3)</code></pre>
-  </div>
-
-  <h4 class="section">Parameters</h4>
-  <dl class="parameters">
-    <dt><code>format</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.readonlyspan-1">ReadOnlySpan</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.char">char</a>&gt;</dt>
-    <dd><p>The message to log.</p>
-</dd>
-    <dt><code>arg1</code> <span class="xref">T1</span></dt>
-    <dd></dd>
-    <dt><code>arg2</code> <span class="xref">T2</span></dt>
-    <dd></dd>
-    <dt><code>arg3</code> <span class="xref">T3</span></dt>
-    <dd></dd>
-  </dl>
-
-
-  <h4 class="section">Type Parameters</h4>
-  <dl class="parameters">
-    <dt><code>T1</code></dt>
-    <dd></dd>
-    <dt><code>T2</code></dt>
-    <dd></dd>
-    <dt><code>T3</code></dt>
-    <dd></dd>
-  </dl>
-
-
-
-
-
-
 
 
 
@@ -575,197 +202,11 @@
   </details>
 
 
-  <a id="Jitter2_Logger_Warning_" data-uid="Jitter2.Logger.Warning*"></a>
-
-  <details class="api-member">
-  <summary>
-    <h3 id="Jitter2_Logger_Warning_System_ReadOnlySpan_System_Char__" data-uid="Jitter2.Logger.Warning(System.ReadOnlySpan{System.Char})">Warning(scoped ReadOnlySpan&lt;char&gt;)</h3>
-  <code>void</code>
-  </summary>
-  <div class="api-description">
-
-  <div class="markdown level1 summary"><p>Logs a warning message.</p>
-</div>
-  <div class="markdown level1 conceptual"></div>
-
-  <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static void Warning(scoped ReadOnlySpan&lt;char&gt; format)</code></pre>
-  </div>
-
-  <h4 class="section">Parameters</h4>
-  <dl class="parameters">
-    <dt><code>format</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.readonlyspan-1">ReadOnlySpan</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.char">char</a>&gt;</dt>
-    <dd><p>The message to log.</p>
-</dd>
-  </dl>
-
-
-
-
-
-
-
-
-
-
-
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Logger.cs/#L50"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
-  </div>
-  </details>
-
-
-
-  <details class="api-member">
-  <summary>
-    <h3 id="Jitter2_Logger_Warning__1_System_ReadOnlySpan_System_Char____0_" data-uid="Jitter2.Logger.Warning``1(System.ReadOnlySpan{System.Char},``0)">Warning&lt;T1&gt;(scoped ReadOnlySpan&lt;char&gt;, T1)</h3>
-  <code>void</code>
-  </summary>
-  <div class="api-description">
-
-  <div class="markdown level1 summary"><p>Logs a warning message.</p>
-</div>
-  <div class="markdown level1 conceptual"></div>
-
-  <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static void Warning&lt;T1&gt;(scoped ReadOnlySpan&lt;char&gt; format, T1 arg1)</code></pre>
-  </div>
-
-  <h4 class="section">Parameters</h4>
-  <dl class="parameters">
-    <dt><code>format</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.readonlyspan-1">ReadOnlySpan</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.char">char</a>&gt;</dt>
-    <dd><p>The message to log.</p>
-</dd>
-    <dt><code>arg1</code> <span class="xref">T1</span></dt>
-    <dd></dd>
-  </dl>
-
-
-  <h4 class="section">Type Parameters</h4>
-  <dl class="parameters">
-    <dt><code>T1</code></dt>
-    <dd></dd>
-  </dl>
-
-
-
-
-
-
-
-
-
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Logger.cs/#L53"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
-  </div>
-  </details>
-
-
-
-  <details class="api-member">
-  <summary>
-    <h3 id="Jitter2_Logger_Warning__2_System_ReadOnlySpan_System_Char____0___1_" data-uid="Jitter2.Logger.Warning``2(System.ReadOnlySpan{System.Char},``0,``1)">Warning&lt;T1, T2&gt;(scoped ReadOnlySpan&lt;char&gt;, T1, T2)</h3>
-  <code>void</code>
-  </summary>
-  <div class="api-description">
-
-  <div class="markdown level1 summary"><p>Logs a warning message.</p>
-</div>
-  <div class="markdown level1 conceptual"></div>
-
-  <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static void Warning&lt;T1, T2&gt;(scoped ReadOnlySpan&lt;char&gt; format, T1 arg1, T2 arg2)</code></pre>
-  </div>
-
-  <h4 class="section">Parameters</h4>
-  <dl class="parameters">
-    <dt><code>format</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.readonlyspan-1">ReadOnlySpan</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.char">char</a>&gt;</dt>
-    <dd><p>The message to log.</p>
-</dd>
-    <dt><code>arg1</code> <span class="xref">T1</span></dt>
-    <dd></dd>
-    <dt><code>arg2</code> <span class="xref">T2</span></dt>
-    <dd></dd>
-  </dl>
-
-
-  <h4 class="section">Type Parameters</h4>
-  <dl class="parameters">
-    <dt><code>T1</code></dt>
-    <dd></dd>
-    <dt><code>T2</code></dt>
-    <dd></dd>
-  </dl>
-
-
-
-
-
-
-
-
-
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Logger.cs/#L56"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
-  </div>
-  </details>
-
-
-
-  <details class="api-member">
-  <summary>
-    <h3 id="Jitter2_Logger_Warning__3_System_ReadOnlySpan_System_Char____0___1___2_" data-uid="Jitter2.Logger.Warning``3(System.ReadOnlySpan{System.Char},``0,``1,``2)">Warning&lt;T1, T2, T3&gt;(scoped ReadOnlySpan&lt;char&gt;, T1, T2, T3)</h3>
-  <code>void</code>
-  </summary>
-  <div class="api-description">
-
-  <div class="markdown level1 summary"><p>Logs a warning message.</p>
-</div>
-  <div class="markdown level1 conceptual"></div>
-
-  <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public static void Warning&lt;T1, T2, T3&gt;(scoped ReadOnlySpan&lt;char&gt; format, T1 arg1, T2 arg2, T3 arg3)</code></pre>
-  </div>
-
-  <h4 class="section">Parameters</h4>
-  <dl class="parameters">
-    <dt><code>format</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.readonlyspan-1">ReadOnlySpan</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.char">char</a>&gt;</dt>
-    <dd><p>The message to log.</p>
-</dd>
-    <dt><code>arg1</code> <span class="xref">T1</span></dt>
-    <dd></dd>
-    <dt><code>arg2</code> <span class="xref">T2</span></dt>
-    <dd></dd>
-    <dt><code>arg3</code> <span class="xref">T3</span></dt>
-    <dd></dd>
-  </dl>
-
-
-  <h4 class="section">Type Parameters</h4>
-  <dl class="parameters">
-    <dt><code>T1</code></dt>
-    <dd></dd>
-    <dt><code>T2</code></dt>
-    <dd></dd>
-    <dt><code>T3</code></dt>
-    <dd></dd>
-  </dl>
-
-
-
-
-
-
-
-
-
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Logger.cs/#L59"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
-  </div>
-  </details>
-
-
 
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Logger.cs/#L14" class="edit-link">Edit this page</a>
+          <a href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Logger.cs/#L40" class="edit-link">Edit this page</a>
         </div>
 
 

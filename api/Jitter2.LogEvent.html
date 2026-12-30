@@ -3,11 +3,11 @@
   <head>
     <meta http-equiv="Content-Security-Policy" content="font-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src 'self'">
     <meta charset="utf-8">
-      <title>Enum Logger.LogLevel | Jitter2 </title>
+      <title>Enum LogEvent | Jitter2 </title>
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <meta name="title" content="Enum Logger.LogLevel | Jitter2 ">
+      <meta name="title" content="Enum LogEvent | Jitter2 ">
       
-      <meta name="description" content="Defines the severity levels for logging messages.">
+      <meta name="description" content="Identifies a diagnostic event reported by the engine.">
       <link rel="icon" href="../favicon.ico">
       <link rel="stylesheet" href="../public/docfx.min.css">
       <link rel="stylesheet" href="../public/main.css">
@@ -17,7 +17,7 @@
       <meta name="docfx:rel" content="../">
       
       
-      <meta name="docfx:docurl" content="https://github.com/notgiven688/jitterphysics2/new/main/apiSpec/new?filename=Jitter2_Logger_LogLevel.md&amp;value=---%0Auid%3A%20Jitter2.Logger.LogLevel%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">
+      <meta name="docfx:docurl" content="https://github.com/notgiven688/jitterphysics2/new/main/apiSpec/new?filename=Jitter2_LogEvent.md&amp;value=---%0Auid%3A%20Jitter2.LogEvent%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">
       <meta name="loc:inThisArticle" content="In this article">
       <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
       <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
@@ -91,14 +91,14 @@
           <nav id="breadcrumb"></nav>
         </div>
 
-        <article data-uid="Jitter2.Logger.LogLevel">
+        <article data-uid="Jitter2.LogEvent">
 
 
 
 
-  <h1 id="Jitter2_Logger_LogLevel" data-uid="Jitter2.Logger.LogLevel" class="text-break">
-    <span dir="auto">Enum Logger.LogLevel</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Logger.cs/#L24"><i class="bi bi-code-slash"></i></a>
+  <h1 id="Jitter2_LogEvent" data-uid="Jitter2.LogEvent" class="text-break">
+    <span dir="auto">Enum LogEvent</span>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Logger.cs/#L12"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
@@ -106,12 +106,12 @@
   <dl><dt>Assembly</dt><dd>Jitter2.dll</dd></dl>
   </div>
 
-  <div class="markdown summary"><p>Defines the severity levels for logging messages.</p>
+  <div class="markdown summary"><p>Identifies a diagnostic event reported by the engine.</p>
 </div>
   <div class="markdown conceptual"></div>
 
   <div class="codewrapper">
-    <pre><code class="lang-csharp hljs">public enum Logger.LogLevel</code></pre>
+    <pre><code class="lang-csharp hljs">public enum LogEvent</code></pre>
   </div>
 
 
@@ -125,15 +125,35 @@
   <h2 id="fields">Fields
 </h2>
   <dl class="parameters">
-    <dt id="Jitter2_Logger_LogLevel_Error"><code>Error = 2</code></dt>
+    <dt id="Jitter2_LogEvent_ConeLimitInitialAngleBelowMinimum"><code>ConeLimitInitialAngleBelowMinimum = 5</code></dt>
   
-  <dd></dd>
-    <dt id="Jitter2_Logger_LogLevel_Information"><code>Information = 0</code></dt>
+  <dd><p>A single-axis cone limit starts at zero tilt, below the specified minimum.
+Use the two-axis overload to specify a nonzero initial angle.</p>
+</dd>
+    <dt id="Jitter2_LogEvent_DynamicTreeResized"><code>DynamicTreeResized = 2</code></dt>
   
-  <dd></dd>
-    <dt id="Jitter2_Logger_LogLevel_Warning"><code>Warning = 1</code></dt>
+  <dd><p>The dynamic tree has finished growing its node array.</p>
+</dd>
+    <dt id="Jitter2_LogEvent_EpaIterationLimitReached"><code>EpaIterationLimitReached = 3</code></dt>
   
-  <dd></dd>
+  <dd><p>EPA reached its iteration limit without converging.</p>
+</dd>
+    <dt id="Jitter2_LogEvent_PairHashSetResized"><code>PairHashSetResized = 1</code></dt>
+  
+  <dd><p>The broad phase has installed the new slot array for potential collision pairs.</p>
+</dd>
+    <dt id="Jitter2_LogEvent_ProfilingEnabled"><code>ProfilingEnabled = 6</code></dt>
+  
+  <dd><p>Performance tracing is enabled in this build.</p>
+</dd>
+    <dt id="Jitter2_LogEvent_UnalignedMemoryFallback"><code>UnalignedMemoryFallback = 4</code></dt>
+  
+  <dd><p>Aligned allocation failed. The buffer will use unaligned memory.</p>
+</dd>
+    <dt id="Jitter2_LogEvent_WorldCreation"><code>WorldCreation = 0</code></dt>
+  
+  <dd><p>A world is being created.</p>
+</dd>
   </dl>
 
 
@@ -141,7 +161,7 @@
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Logger.cs/#L24" class="edit-link">Edit this page</a>
+          <a href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Logger.cs/#L12" class="edit-link">Edit this page</a>
         </div>
 
 

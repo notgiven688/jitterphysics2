@@ -2043,17 +2043,17 @@
     },
     {
       "type": "ManagedReference",
-      "source_relative_path": "api/Jitter2.Logger.LogLevel.yml",
+      "source_relative_path": "api/Jitter2.LogEvent.yml",
       "output": {
         ".html": {
-          "relative_path": "api/Jitter2.Logger.LogLevel.html"
+          "relative_path": "api/Jitter2.LogEvent.html"
         }
       },
       "version": "",
       "Uid": null,
       "IsMRef": true,
-      "Title": "Jitter2.Logger.LogLevel",
-      "Summary": "<p sourcefile=\"api/Jitter2.Logger.LogLevel.yml\" sourcestartlinenumber=\"1\">Defines the severity levels for logging messages.</p>\n"
+      "Title": "Jitter2.LogEvent",
+      "Summary": "<p sourcefile=\"api/Jitter2.LogEvent.yml\" sourcestartlinenumber=\"1\">Identifies a diagnostic event reported by the engine.</p>\n"
     },
     {
       "type": "ManagedReference",
@@ -2067,7 +2067,7 @@
       "Uid": null,
       "IsMRef": true,
       "Title": "Jitter2.Logger",
-      "Summary": "<p sourcefile=\"api/Jitter2.Logger.yml\" sourcestartlinenumber=\"1\">Provides logging functionality.</p>\n"
+      "Summary": "<p sourcefile=\"api/Jitter2.Logger.yml\" sourcestartlinenumber=\"1\">Reports diagnostic events from all worlds.</p>\n"
     },
     {
       "type": "ManagedReference",

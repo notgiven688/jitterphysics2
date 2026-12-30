@@ -18573,98 +18573,60 @@ references:
   isSpec: "True"
   fullName: Jitter2.LinearMath.MathHelper.UnsafeIsZero
   nameWithType: MathHelper.UnsafeIsZero
+- uid: Jitter2.LogEvent
+  name: LogEvent
+  href: api/Jitter2.LogEvent.html
+  commentId: T:Jitter2.LogEvent
+  fullName: Jitter2.LogEvent
+  nameWithType: LogEvent
+- uid: Jitter2.LogEvent.ConeLimitInitialAngleBelowMinimum
+  name: ConeLimitInitialAngleBelowMinimum
+  href: api/Jitter2.LogEvent.html#Jitter2_LogEvent_ConeLimitInitialAngleBelowMinimum
+  commentId: F:Jitter2.LogEvent.ConeLimitInitialAngleBelowMinimum
+  fullName: Jitter2.LogEvent.ConeLimitInitialAngleBelowMinimum
+  nameWithType: LogEvent.ConeLimitInitialAngleBelowMinimum
+- uid: Jitter2.LogEvent.DynamicTreeResized
+  name: DynamicTreeResized
+  href: api/Jitter2.LogEvent.html#Jitter2_LogEvent_DynamicTreeResized
+  commentId: F:Jitter2.LogEvent.DynamicTreeResized
+  fullName: Jitter2.LogEvent.DynamicTreeResized
+  nameWithType: LogEvent.DynamicTreeResized
+- uid: Jitter2.LogEvent.EpaIterationLimitReached
+  name: EpaIterationLimitReached
+  href: api/Jitter2.LogEvent.html#Jitter2_LogEvent_EpaIterationLimitReached
+  commentId: F:Jitter2.LogEvent.EpaIterationLimitReached
+  fullName: Jitter2.LogEvent.EpaIterationLimitReached
+  nameWithType: LogEvent.EpaIterationLimitReached
+- uid: Jitter2.LogEvent.PairHashSetResized
+  name: PairHashSetResized
+  href: api/Jitter2.LogEvent.html#Jitter2_LogEvent_PairHashSetResized
+  commentId: F:Jitter2.LogEvent.PairHashSetResized
+  fullName: Jitter2.LogEvent.PairHashSetResized
+  nameWithType: LogEvent.PairHashSetResized
+- uid: Jitter2.LogEvent.ProfilingEnabled
+  name: ProfilingEnabled
+  href: api/Jitter2.LogEvent.html#Jitter2_LogEvent_ProfilingEnabled
+  commentId: F:Jitter2.LogEvent.ProfilingEnabled
+  fullName: Jitter2.LogEvent.ProfilingEnabled
+  nameWithType: LogEvent.ProfilingEnabled
+- uid: Jitter2.LogEvent.UnalignedMemoryFallback
+  name: UnalignedMemoryFallback
+  href: api/Jitter2.LogEvent.html#Jitter2_LogEvent_UnalignedMemoryFallback
+  commentId: F:Jitter2.LogEvent.UnalignedMemoryFallback
+  fullName: Jitter2.LogEvent.UnalignedMemoryFallback
+  nameWithType: LogEvent.UnalignedMemoryFallback
+- uid: Jitter2.LogEvent.WorldCreation
+  name: WorldCreation
+  href: api/Jitter2.LogEvent.html#Jitter2_LogEvent_WorldCreation
+  commentId: F:Jitter2.LogEvent.WorldCreation
+  fullName: Jitter2.LogEvent.WorldCreation
+  nameWithType: LogEvent.WorldCreation
 - uid: Jitter2.Logger
   name: Logger
   href: api/Jitter2.Logger.html
   commentId: T:Jitter2.Logger
   fullName: Jitter2.Logger
   nameWithType: Logger
-- uid: Jitter2.Logger.Error(System.ReadOnlySpan{System.Char})
-  name: Error(scoped ReadOnlySpan<char>)
-  href: api/Jitter2.Logger.html#Jitter2_Logger_Error_System_ReadOnlySpan_System_Char__
-  commentId: M:Jitter2.Logger.Error(System.ReadOnlySpan{System.Char})
-  name.vb: Error(ReadOnlySpan(Of Char))
-  fullName: Jitter2.Logger.Error(scoped System.ReadOnlySpan<char>)
-  fullName.vb: Jitter2.Logger.Error(System.ReadOnlySpan(Of Char))
-  nameWithType: Logger.Error(scoped ReadOnlySpan<char>)
-  nameWithType.vb: Logger.Error(ReadOnlySpan(Of Char))
-- uid: Jitter2.Logger.Error*
-  name: Error
-  href: api/Jitter2.Logger.html#Jitter2_Logger_Error_
-  commentId: Overload:Jitter2.Logger.Error
-  isSpec: "True"
-  fullName: Jitter2.Logger.Error
-  nameWithType: Logger.Error
-- uid: Jitter2.Logger.Error``1(System.ReadOnlySpan{System.Char},``0)
-  name: Error<T1>(scoped ReadOnlySpan<char>, T1)
-  href: api/Jitter2.Logger.html#Jitter2_Logger_Error__1_System_ReadOnlySpan_System_Char____0_
-  commentId: M:Jitter2.Logger.Error``1(System.ReadOnlySpan{System.Char},``0)
-  name.vb: Error(Of T1)(ReadOnlySpan(Of Char), T1)
-  fullName: Jitter2.Logger.Error<T1>(scoped System.ReadOnlySpan<char>, T1)
-  fullName.vb: Jitter2.Logger.Error(Of T1)(System.ReadOnlySpan(Of Char), T1)
-  nameWithType: Logger.Error<T1>(scoped ReadOnlySpan<char>, T1)
-  nameWithType.vb: Logger.Error(Of T1)(ReadOnlySpan(Of Char), T1)
-- uid: Jitter2.Logger.Error``2(System.ReadOnlySpan{System.Char},``0,``1)
-  name: Error<T1, T2>(scoped ReadOnlySpan<char>, T1, T2)
-  href: api/Jitter2.Logger.html#Jitter2_Logger_Error__2_System_ReadOnlySpan_System_Char____0___1_
-  commentId: M:Jitter2.Logger.Error``2(System.ReadOnlySpan{System.Char},``0,``1)
-  name.vb: Error(Of T1, T2)(ReadOnlySpan(Of Char), T1, T2)
-  fullName: Jitter2.Logger.Error<T1, T2>(scoped System.ReadOnlySpan<char>, T1, T2)
-  fullName.vb: Jitter2.Logger.Error(Of T1, T2)(System.ReadOnlySpan(Of Char), T1, T2)
-  nameWithType: Logger.Error<T1, T2>(scoped ReadOnlySpan<char>, T1, T2)
-  nameWithType.vb: Logger.Error(Of T1, T2)(ReadOnlySpan(Of Char), T1, T2)
-- uid: Jitter2.Logger.Error``3(System.ReadOnlySpan{System.Char},``0,``1,``2)
-  name: Error<T1, T2, T3>(scoped ReadOnlySpan<char>, T1, T2, T3)
-  href: api/Jitter2.Logger.html#Jitter2_Logger_Error__3_System_ReadOnlySpan_System_Char____0___1___2_
-  commentId: M:Jitter2.Logger.Error``3(System.ReadOnlySpan{System.Char},``0,``1,``2)
-  name.vb: Error(Of T1, T2, T3)(ReadOnlySpan(Of Char), T1, T2, T3)
-  fullName: Jitter2.Logger.Error<T1, T2, T3>(scoped System.ReadOnlySpan<char>, T1, T2, T3)
-  fullName.vb: Jitter2.Logger.Error(Of T1, T2, T3)(System.ReadOnlySpan(Of Char), T1, T2, T3)
-  nameWithType: Logger.Error<T1, T2, T3>(scoped ReadOnlySpan<char>, T1, T2, T3)
-  nameWithType.vb: Logger.Error(Of T1, T2, T3)(ReadOnlySpan(Of Char), T1, T2, T3)
-- uid: Jitter2.Logger.Information(System.ReadOnlySpan{System.Char})
-  name: Information(scoped ReadOnlySpan<char>)
-  href: api/Jitter2.Logger.html#Jitter2_Logger_Information_System_ReadOnlySpan_System_Char__
-  commentId: M:Jitter2.Logger.Information(System.ReadOnlySpan{System.Char})
-  name.vb: Information(ReadOnlySpan(Of Char))
-  fullName: Jitter2.Logger.Information(scoped System.ReadOnlySpan<char>)
-  fullName.vb: Jitter2.Logger.Information(System.ReadOnlySpan(Of Char))
-  nameWithType: Logger.Information(scoped ReadOnlySpan<char>)
-  nameWithType.vb: Logger.Information(ReadOnlySpan(Of Char))
-- uid: Jitter2.Logger.Information*
-  name: Information
-  href: api/Jitter2.Logger.html#Jitter2_Logger_Information_
-  commentId: Overload:Jitter2.Logger.Information
-  isSpec: "True"
-  fullName: Jitter2.Logger.Information
-  nameWithType: Logger.Information
-- uid: Jitter2.Logger.Information``1(System.ReadOnlySpan{System.Char},``0)
-  name: Information<T1>(scoped ReadOnlySpan<char>, T1)
-  href: api/Jitter2.Logger.html#Jitter2_Logger_Information__1_System_ReadOnlySpan_System_Char____0_
-  commentId: M:Jitter2.Logger.Information``1(System.ReadOnlySpan{System.Char},``0)
-  name.vb: Information(Of T1)(ReadOnlySpan(Of Char), T1)
-  fullName: Jitter2.Logger.Information<T1>(scoped System.ReadOnlySpan<char>, T1)
-  fullName.vb: Jitter2.Logger.Information(Of T1)(System.ReadOnlySpan(Of Char), T1)
-  nameWithType: Logger.Information<T1>(scoped ReadOnlySpan<char>, T1)
-  nameWithType.vb: Logger.Information(Of T1)(ReadOnlySpan(Of Char), T1)
-- uid: Jitter2.Logger.Information``2(System.ReadOnlySpan{System.Char},``0,``1)
-  name: Information<T1, T2>(scoped ReadOnlySpan<char>, T1, T2)
-  href: api/Jitter2.Logger.html#Jitter2_Logger_Information__2_System_ReadOnlySpan_System_Char____0___1_
-  commentId: M:Jitter2.Logger.Information``2(System.ReadOnlySpan{System.Char},``0,``1)
-  name.vb: Information(Of T1, T2)(ReadOnlySpan(Of Char), T1, T2)
-  fullName: Jitter2.Logger.Information<T1, T2>(scoped System.ReadOnlySpan<char>, T1, T2)
-  fullName.vb: Jitter2.Logger.Information(Of T1, T2)(System.ReadOnlySpan(Of Char), T1, T2)
-  nameWithType: Logger.Information<T1, T2>(scoped ReadOnlySpan<char>, T1, T2)
-  nameWithType.vb: Logger.Information(Of T1, T2)(ReadOnlySpan(Of Char), T1, T2)
-- uid: Jitter2.Logger.Information``3(System.ReadOnlySpan{System.Char},``0,``1,``2)
-  name: Information<T1, T2, T3>(scoped ReadOnlySpan<char>, T1, T2, T3)
-  href: api/Jitter2.Logger.html#Jitter2_Logger_Information__3_System_ReadOnlySpan_System_Char____0___1___2_
-  commentId: M:Jitter2.Logger.Information``3(System.ReadOnlySpan{System.Char},``0,``1,``2)
-  name.vb: Information(Of T1, T2, T3)(ReadOnlySpan(Of Char), T1, T2, T3)
-  fullName: Jitter2.Logger.Information<T1, T2, T3>(scoped System.ReadOnlySpan<char>, T1, T2, T3)
-  fullName.vb: Jitter2.Logger.Information(Of T1, T2, T3)(System.ReadOnlySpan(Of Char), T1, T2, T3)
-  nameWithType: Logger.Information<T1, T2, T3>(scoped ReadOnlySpan<char>, T1, T2, T3)
-  nameWithType.vb: Logger.Information(Of T1, T2, T3)(ReadOnlySpan(Of Char), T1, T2, T3)
 - uid: Jitter2.Logger.Listener
   name: Listener
   href: api/Jitter2.Logger.html#Jitter2_Logger_Listener
@@ -18678,73 +18640,6 @@ references:
   isSpec: "True"
   fullName: Jitter2.Logger.Listener
   nameWithType: Logger.Listener
-- uid: Jitter2.Logger.LogLevel
-  name: Logger.LogLevel
-  href: api/Jitter2.Logger.LogLevel.html
-  commentId: T:Jitter2.Logger.LogLevel
-  fullName: Jitter2.Logger.LogLevel
-  nameWithType: Logger.LogLevel
-- uid: Jitter2.Logger.LogLevel.Error
-  name: Error
-  href: api/Jitter2.Logger.LogLevel.html#Jitter2_Logger_LogLevel_Error
-  commentId: F:Jitter2.Logger.LogLevel.Error
-  fullName: Jitter2.Logger.LogLevel.Error
-  nameWithType: Logger.LogLevel.Error
-- uid: Jitter2.Logger.LogLevel.Information
-  name: Information
-  href: api/Jitter2.Logger.LogLevel.html#Jitter2_Logger_LogLevel_Information
-  commentId: F:Jitter2.Logger.LogLevel.Information
-  fullName: Jitter2.Logger.LogLevel.Information
-  nameWithType: Logger.LogLevel.Information
-- uid: Jitter2.Logger.LogLevel.Warning
-  name: Warning
-  href: api/Jitter2.Logger.LogLevel.html#Jitter2_Logger_LogLevel_Warning
-  commentId: F:Jitter2.Logger.LogLevel.Warning
-  fullName: Jitter2.Logger.LogLevel.Warning
-  nameWithType: Logger.LogLevel.Warning
-- uid: Jitter2.Logger.Warning(System.ReadOnlySpan{System.Char})
-  name: Warning(scoped ReadOnlySpan<char>)
-  href: api/Jitter2.Logger.html#Jitter2_Logger_Warning_System_ReadOnlySpan_System_Char__
-  commentId: M:Jitter2.Logger.Warning(System.ReadOnlySpan{System.Char})
-  name.vb: Warning(ReadOnlySpan(Of Char))
-  fullName: Jitter2.Logger.Warning(scoped System.ReadOnlySpan<char>)
-  fullName.vb: Jitter2.Logger.Warning(System.ReadOnlySpan(Of Char))
-  nameWithType: Logger.Warning(scoped ReadOnlySpan<char>)
-  nameWithType.vb: Logger.Warning(ReadOnlySpan(Of Char))
-- uid: Jitter2.Logger.Warning*
-  name: Warning
-  href: api/Jitter2.Logger.html#Jitter2_Logger_Warning_
-  commentId: Overload:Jitter2.Logger.Warning
-  isSpec: "True"
-  fullName: Jitter2.Logger.Warning
-  nameWithType: Logger.Warning
-- uid: Jitter2.Logger.Warning``1(System.ReadOnlySpan{System.Char},``0)
-  name: Warning<T1>(scoped ReadOnlySpan<char>, T1)
-  href: api/Jitter2.Logger.html#Jitter2_Logger_Warning__1_System_ReadOnlySpan_System_Char____0_
-  commentId: M:Jitter2.Logger.Warning``1(System.ReadOnlySpan{System.Char},``0)
-  name.vb: Warning(Of T1)(ReadOnlySpan(Of Char), T1)
-  fullName: Jitter2.Logger.Warning<T1>(scoped System.ReadOnlySpan<char>, T1)
-  fullName.vb: Jitter2.Logger.Warning(Of T1)(System.ReadOnlySpan(Of Char), T1)
-  nameWithType: Logger.Warning<T1>(scoped ReadOnlySpan<char>, T1)
-  nameWithType.vb: Logger.Warning(Of T1)(ReadOnlySpan(Of Char), T1)
-- uid: Jitter2.Logger.Warning``2(System.ReadOnlySpan{System.Char},``0,``1)
-  name: Warning<T1, T2>(scoped ReadOnlySpan<char>, T1, T2)
-  href: api/Jitter2.Logger.html#Jitter2_Logger_Warning__2_System_ReadOnlySpan_System_Char____0___1_
-  commentId: M:Jitter2.Logger.Warning``2(System.ReadOnlySpan{System.Char},``0,``1)
-  name.vb: Warning(Of T1, T2)(ReadOnlySpan(Of Char), T1, T2)
-  fullName: Jitter2.Logger.Warning<T1, T2>(scoped System.ReadOnlySpan<char>, T1, T2)
-  fullName.vb: Jitter2.Logger.Warning(Of T1, T2)(System.ReadOnlySpan(Of Char), T1, T2)
-  nameWithType: Logger.Warning<T1, T2>(scoped ReadOnlySpan<char>, T1, T2)
-  nameWithType.vb: Logger.Warning(Of T1, T2)(ReadOnlySpan(Of Char), T1, T2)
-- uid: Jitter2.Logger.Warning``3(System.ReadOnlySpan{System.Char},``0,``1,``2)
-  name: Warning<T1, T2, T3>(scoped ReadOnlySpan<char>, T1, T2, T3)
-  href: api/Jitter2.Logger.html#Jitter2_Logger_Warning__3_System_ReadOnlySpan_System_Char____0___1___2_
-  commentId: M:Jitter2.Logger.Warning``3(System.ReadOnlySpan{System.Char},``0,``1,``2)
-  name.vb: Warning(Of T1, T2, T3)(ReadOnlySpan(Of Char), T1, T2, T3)
-  fullName: Jitter2.Logger.Warning<T1, T2, T3>(scoped System.ReadOnlySpan<char>, T1, T2, T3)
-  fullName.vb: Jitter2.Logger.Warning(Of T1, T2, T3)(System.ReadOnlySpan(Of Char), T1, T2, T3)
-  nameWithType: Logger.Warning<T1, T2, T3>(scoped ReadOnlySpan<char>, T1, T2, T3)
-  nameWithType.vb: Logger.Warning(Of T1, T2, T3)(ReadOnlySpan(Of Char), T1, T2, T3)
 - uid: Jitter2.Parallelization
   name: Jitter2.Parallelization
   href: api/Jitter2.Parallelization.html
