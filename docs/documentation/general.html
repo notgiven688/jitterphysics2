@@ -116,7 +116,7 @@
 <p>Soft bodies are not deterministic. Several of their shapes add contacts to the same arbiter, in an order that differs from run to run.</p>
 <div class="NOTE">
 <h5>Note</h5>
-<p>Cross-platform determinism is tested in CI on Linux x64, Windows x64, and macOS arm64. These tests support the claim for the configurations they cover; they cannot establish it for every possible scene or platform.</p>
+<p>CI tests determinism on Linux x64 and Windows x64 in both single and double precision. These tests cover specific scenes and platforms.</p>
 </div>
 <h2 id="coordinate-system">Coordinate System</h2>
 <p>Jitter2's vector and rotation math uses a right-handed coordinate system. You can choose which axis points up.</p>
