@@ -15,7 +15,7 @@ internal static class BuggyRenderer
 
     public static void Draw(Playground pg, Buggy buggy)
     {
-        var boxes = pg.GetDrawable<BeveledCubeDrawable>();
+        var boxes = pg.Cubes;
         var cylinders = pg.Cylinders;
         var tires = pg.GetDrawable<BuggyTire>();
         var springs = pg.GetDrawable<BuggySpring>();

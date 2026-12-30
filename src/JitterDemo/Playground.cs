@@ -19,7 +19,6 @@ public class RigidBodyTag(bool doNotDraw = true)
 // Built-in primitive drawables. Subclassing is the simplest way to key them in
 // the RenderWindow's Type-based registry and to configure per-shape material bits.
 public sealed class CubeDrawable() : InstancedDrawable(Mesh.Cube());
-internal sealed class BeveledCubeDrawable() : InstancedDrawable(Mesh.Cube(bevel: true));
 public sealed class SphereDrawable() : InstancedDrawable(Mesh.Sphere(32));
 public sealed class ConeDrawable() : InstancedDrawable(Mesh.Cone());
 public sealed class CylinderDrawable() : InstancedDrawable(Mesh.Cylinder());
@@ -45,7 +44,6 @@ public partial class Playground : RenderWindow
     private RigidBodyShape? floorShape;
 
     private CubeDrawable cubes = null!;
-    private BeveledCubeDrawable beveledCubes = null!;
     private SphereDrawable spheres = null!;
     private ConeDrawable cones = null!;
     private CylinderDrawable cylinders = null!;
@@ -95,7 +93,6 @@ public partial class Playground : RenderWindow
         base.Load();
 
         cubes = GetDrawable<CubeDrawable>();
-        beveledCubes = GetDrawable<BeveledCubeDrawable>();
         spheres = GetDrawable<SphereDrawable>();
         cones = GetDrawable<ConeDrawable>();
         cylinders = GetDrawable<CylinderDrawable>();
@@ -134,10 +131,7 @@ public partial class Playground : RenderWindow
         switch (shape)
         {
             case BoxShape s:
-                // Distant boxes and the voxel terrain use the simpler twelve-triangle mesh.
-                Vector3 center = new(mat.M14, mat.M24, mat.M34);
-                InstancedDrawable boxes = (center - Camera.Position).LengthSquared() < 36 * 36 ? beveledCubes : cubes;
-                boxes.Push(mat.Scale(s.Size.X, s.Size.Y, s.Size.Z), color);
+                cubes.Push(mat.Scale(s.Size.X, s.Size.Y, s.Size.Z), color);
                 break;
             case SphereShape s:
                 spheres.Push(mat.Scale(s.Radius * 2, s.Radius * 2, s.Radius * 2), color);
