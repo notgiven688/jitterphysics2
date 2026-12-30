@@ -7,7 +7,6 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Threading;
 
 namespace Jitter2.DataStructures;
@@ -63,7 +62,6 @@ internal class SlimBag<T> : IEnumerable<T>
     private readonly int initialSize;
     private T[] array;
     private int counter;
-    private int nullOut;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="SlimBag{T}"/> class with a specified initial size.
@@ -77,13 +75,7 @@ internal class SlimBag<T> : IEnumerable<T>
         rwLock = resizeLock ?? new();
         this.initialSize = initialSize;
         array = new T[initialSize];
-        nullOut = 0;
     }
-
-    /// <summary>
-    /// Gets the length of the internal array.
-    /// </summary>
-    public int InternalSize => array.Length;
 
     /// <summary>
     /// Shrinks the internal storage to the smallest retained capacity that can hold the current elements.
@@ -101,7 +93,6 @@ internal class SlimBag<T> : IEnumerable<T>
         if (newSize >= array.Length) return false;
 
         Array.Resize(ref array, newSize);
-        nullOut = int.Min(nullOut, counter);
         return true;
     }
 
@@ -111,26 +102,6 @@ internal class SlimBag<T> : IEnumerable<T>
     public Span<T> AsSpan()
     {
         return new Span<T>(array, 0, counter);
-    }
-
-    /// <summary>
-    /// Adds a range of elements to the <see cref="SlimBag{T}"/>.
-    /// </summary>
-    /// <param name="list">The collection of elements to add.</param>
-    public void AddRange(IEnumerable<T> list)
-    {
-        ArgumentNullException.ThrowIfNull(list);
-
-        if (list is ICollection<T> collection)
-        {
-            EnsureCapacity(checked(counter + collection.Count));
-        }
-        else if (list is IReadOnlyCollection<T> readOnlyCollection)
-        {
-            EnsureCapacity(checked(counter + readOnlyCollection.Count));
-        }
-
-        foreach (T elem in list) Add(elem);
     }
 
     /// <summary>
@@ -216,17 +187,9 @@ internal class SlimBag<T> : IEnumerable<T>
     }
 
     /// <summary>
-    /// Gets or sets the number of elements contained in the <see cref="SlimBag{T}"/>.
+    /// Gets the number of elements contained in the <see cref="SlimBag{T}"/>.
     /// </summary>
-    public int Count
-    {
-        get => counter;
-        set
-        {
-            Debug.Assert(value <= counter);
-            counter = value;
-        }
-    }
+    public int Count => counter;
 
     /// <summary>
     /// Gets the element at the specified index. Note that index should be smaller
@@ -242,21 +205,6 @@ internal class SlimBag<T> : IEnumerable<T>
     public void Clear()
     {
         counter = 0;
-    }
-
-    /// <summary>
-    /// Nulls out one stale array slot per call to allow garbage collection of removed elements.
-    /// </summary>
-    /// <remarks>
-    /// Updates the observed high-water mark of <see cref="Count"/> and clears one stale slot
-    /// when the current count is below that mark. Call this method while the bag is populated,
-    /// before it shrinks, so later calls can clear the previously used range one slot at a time.
-    /// </remarks>
-    public void TrackAndNullOutOne()
-    {
-        nullOut = Math.Max(nullOut, counter);
-        if (nullOut <= counter) return;
-        array[--nullOut] = default!;
     }
 
     public Enumerator GetEnumerator() => new Enumerator(this);

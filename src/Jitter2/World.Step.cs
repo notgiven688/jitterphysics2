@@ -31,10 +31,9 @@ public sealed partial class World
 {
     private static readonly Lock MultiThreadStepLock = new();
 
-    // Note: A SlimBag of the reference type 'Arbiter' does not introduce GC problems (not setting
-    // all elements to null when clearing) since the references for Arbiters are pooled anyway.
-    private readonly SlimBag<Arbiter> deferredArbiters = [];
     private readonly SlimBag<JHandle<ContactData>> brokenArbiters = [];
+    // Contact creation already serializes appends under the memContacts lock.
+    private readonly List<Arbiter> deferredArbiters = [];
     private readonly List<Arbiter> dispatchArbiters = [];
     private readonly List<Arbiter> retiredArbiters = [];
 
@@ -410,7 +409,7 @@ public sealed partial class World
         {
             try
             {
-                if (solveMode == SolveMode.Deterministic) deferredArbiters.AsSpan().Sort(compareArbiters);
+                if (solveMode == SolveMode.Deterministic) deferredArbiters.Sort(compareArbiters);
 
                 foreach (var arb in deferredArbiters)
                 {

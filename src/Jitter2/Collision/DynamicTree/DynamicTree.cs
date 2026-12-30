@@ -1119,69 +1119,6 @@ public partial class DynamicTree
         return grandParent;
     }
 
-    private readonly PriorityQueue<int, double> priorityQueue = new();
-
-    /// <summary>
-    /// Finds the exact best insertion point for <paramref name="node"/> in the BVH,
-    /// starting from <paramref name="where"/>, using a priority-queue driven
-    /// Surface Area Heuristic (SAH) search. This method guarantees the same
-    /// result as a brute-force search, unlike the faster greedy version <see cref="FindBestGreedy"/>.
-    /// </summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
-    private int FindBest(int node, int where)
-    {
-        ref Node nb = ref nodes[node];
-
-        double rootMergedArea = TreeBox.MergedSurface(nodes[where].ExpandedBox, nb.ExpandedBox);
-
-        double bestCost = double.MaxValue;
-        int currentBest = where;
-
-        // value = node index, priority = full cost at that node
-        priorityQueue.Enqueue(where, rootMergedArea);
-
-        while (priorityQueue.TryDequeue(out int currentIndex, out double cost))
-        {
-            ref Node cn = ref nodes[currentIndex];
-
-            // Reconstruct inherited cost *before* this node:
-            // cost = inhCostBefore + SA(merge(node, nb))
-            double mergedHere = TreeBox.MergedSurface(cn.ExpandedBox, nb.ExpandedBox);
-            double inhCostBeforeNode = cost - mergedHere;
-
-            // Prune: even the lower bound is already worse than best
-            if (inhCostBeforeNode > bestCost)
-                continue;
-
-            // This node is a candidate insertion position
-            if (cost < bestCost)
-            {
-                bestCost = cost;
-                currentBest = currentIndex;
-            }
-
-            if (cn.IsLeaf) continue;
-
-            double oldSurface = cn.ExpandedBox.GetSurfaceArea();
-
-            // Inherited cost *after* this node
-            double inhCostAfterNode = cost - oldSurface;
-
-            // Expand to children
-            double leftMerged = TreeBox.MergedSurface(nodes[cn.Left].ExpandedBox, nb.ExpandedBox);
-            double rightMerged = TreeBox.MergedSurface(nodes[cn.Right].ExpandedBox, nb.ExpandedBox);
-
-            double leftCost = inhCostAfterNode + leftMerged;
-            double rightCost = inhCostAfterNode + rightMerged;
-
-            // Store only index + full cost; inhCost will be reconstructed on pop
-            priorityQueue.Enqueue(cn.Left, leftCost);
-            priorityQueue.Enqueue(cn.Right, rightCost);
-        }
-
-        return currentBest;
-    }
-
     [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
     private int FindBestGreedy(int node, int where, int preferredSibling = NullNode)
     {
@@ -1339,53 +1276,6 @@ public partial class DynamicTree
         return bestSibling;
     }
 
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
-    private int FindBestHeuristic(int node, int where)
-    {
-        ref TreeBox nodeTreeBox = ref nodes[node].ExpandedBox;
-
-        while (!nodes[where].IsLeaf)
-        {
-            int left = nodes[where].Left;
-            int right = nodes[where].Right;
-
-            double cost = 2.0d * nodes[where].ExpandedBox.GetSurfaceArea();
-
-            double leftCost, rightCost;
-
-            if (nodes[left].IsLeaf)
-            {
-                // cost of additional node
-                leftCost = TreeBox.MergedSurface(nodes[left].ExpandedBox, nodeTreeBox);
-            }
-            else
-            {
-                // cost of descending
-                double oldArea = nodes[left].ExpandedBox.GetSurfaceArea();
-                double newArea = TreeBox.MergedSurface(nodes[left].ExpandedBox, nodeTreeBox);
-                leftCost = newArea - oldArea;
-            }
-
-            if (nodes[right].IsLeaf)
-            {
-                rightCost = TreeBox.MergedSurface(nodes[right].ExpandedBox, nodeTreeBox);
-            }
-            else
-            {
-                double oldArea = nodes[right].ExpandedBox.GetSurfaceArea();
-                double newArea = TreeBox.MergedSurface(nodes[right].ExpandedBox, nodeTreeBox);
-                rightCost = newArea - oldArea;
-            }
-
-            if (cost < leftCost && cost < rightCost) break;
-
-            where = leftCost < rightCost ? left : right;
-        }
-
-        return where;
-    }
-
     private void InsertLeaf(int node, int where, bool balance = false, int preferredSibling = NullNode)
     {
         if (root == NullNode)
@@ -1441,4 +1331,117 @@ public partial class DynamicTree
         if (balance) RefitAndBalanceAncestors(newParent);
         else RefitAncestors(newParent);
     }
+
+    #region Alternative insertion algorithms (for reference)
+
+    // The tree uses FindBestGreedy for all insertions. These two alternatives show
+    // how an exact search and a simpler greedy heuristic choose a sibling.
+
+    /// <summary>
+    /// Finds the exact best insertion point for <paramref name="node"/> in the BVH,
+    /// starting from <paramref name="where"/>, using a priority-queue driven
+    /// Surface Area Heuristic (SAH) search. This method guarantees the same
+    /// result as a brute-force search, unlike the faster greedy version <see cref="FindBestGreedy"/>.
+    /// </summary>
+    private int FindBest(int node, int where)
+    {
+        PriorityQueue<int, double> priorityQueue = new();
+        ref Node nb = ref nodes[node];
+
+        double rootMergedArea = TreeBox.MergedSurface(nodes[where].ExpandedBox, nb.ExpandedBox);
+
+        double bestCost = double.MaxValue;
+        int currentBest = where;
+
+        // value = node index, priority = full cost at that node
+        priorityQueue.Enqueue(where, rootMergedArea);
+
+        while (priorityQueue.TryDequeue(out int currentIndex, out double cost))
+        {
+            ref Node cn = ref nodes[currentIndex];
+
+            // Reconstruct inherited cost *before* this node:
+            // cost = inhCostBefore + SA(merge(node, nb))
+            double mergedHere = TreeBox.MergedSurface(cn.ExpandedBox, nb.ExpandedBox);
+            double inhCostBeforeNode = cost - mergedHere;
+
+            // Prune: even the lower bound is already worse than best
+            if (inhCostBeforeNode > bestCost)
+                continue;
+
+            // This node is a candidate insertion position
+            if (cost < bestCost)
+            {
+                bestCost = cost;
+                currentBest = currentIndex;
+            }
+
+            if (cn.IsLeaf) continue;
+
+            double oldSurface = cn.ExpandedBox.GetSurfaceArea();
+
+            // Inherited cost *after* this node
+            double inhCostAfterNode = cost - oldSurface;
+
+            // Expand to children
+            double leftMerged = TreeBox.MergedSurface(nodes[cn.Left].ExpandedBox, nb.ExpandedBox);
+            double rightMerged = TreeBox.MergedSurface(nodes[cn.Right].ExpandedBox, nb.ExpandedBox);
+
+            double leftCost = inhCostAfterNode + leftMerged;
+            double rightCost = inhCostAfterNode + rightMerged;
+
+            // Store only index + full cost; inhCost will be reconstructed on pop
+            priorityQueue.Enqueue(cn.Left, leftCost);
+            priorityQueue.Enqueue(cn.Right, rightCost);
+        }
+
+        return currentBest;
+    }
+
+    private int FindBestHeuristic(int node, int where)
+    {
+        ref TreeBox nodeTreeBox = ref nodes[node].ExpandedBox;
+
+        while (!nodes[where].IsLeaf)
+        {
+            int left = nodes[where].Left;
+            int right = nodes[where].Right;
+
+            double cost = 2.0d * nodes[where].ExpandedBox.GetSurfaceArea();
+
+            double leftCost, rightCost;
+
+            if (nodes[left].IsLeaf)
+            {
+                // cost of additional node
+                leftCost = TreeBox.MergedSurface(nodes[left].ExpandedBox, nodeTreeBox);
+            }
+            else
+            {
+                // cost of descending
+                double oldArea = nodes[left].ExpandedBox.GetSurfaceArea();
+                double newArea = TreeBox.MergedSurface(nodes[left].ExpandedBox, nodeTreeBox);
+                leftCost = newArea - oldArea;
+            }
+
+            if (nodes[right].IsLeaf)
+            {
+                rightCost = TreeBox.MergedSurface(nodes[right].ExpandedBox, nodeTreeBox);
+            }
+            else
+            {
+                double oldArea = nodes[right].ExpandedBox.GetSurfaceArea();
+                double newArea = TreeBox.MergedSurface(nodes[right].ExpandedBox, nodeTreeBox);
+                rightCost = newArea - oldArea;
+            }
+
+            if (cost < leftCost && cost < rightCost) break;
+
+            where = leftCost < rightCost ? left : right;
+        }
+
+        return where;
+    }
+
+    #endregion
 }

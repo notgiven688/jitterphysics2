@@ -528,11 +528,14 @@ public sealed partial class World : IDisposable
         islands.Trim();
         ccdBodies.TrimExcess();
         ccdBodySet.TrimExcess();
+        ccdShapes.TrimExcess();
         ccdQueries.Clear();
         ccdQueries.TrimExcess();
+        ccdContacts.TrimExcess();
+        ccdPairs.TrimExcess();
         (NarrowPhaseFilter as INarrowPhaseCollector)?.Reset(this);
 
-        deferredArbiters.Trim();
+        deferredArbiters.TrimExcess();
         brokenArbiters.Trim();
         dispatchArbiters.TrimExcess();
         retiredArbiters.TrimExcess();
@@ -685,16 +688,7 @@ public sealed partial class World : IDisposable
         ActivateBodyNextStep(arbiter.Body1);
         ActivateBodyNextStep(arbiter.Body2);
 
-        bool pending = false;
-        for (int i = 0; i < deferredArbiters.Count; i++)
-        {
-            if (deferredArbiters[i] != arbiter) continue;
-            deferredArbiters.RemoveAt(i);
-            pending = true;
-            break;
-        }
-
-        if (!pending) IslandHelper.ArbiterRemoved(islands, islandPool, arbiter);
+        if (!RemoveDeferredArbiter(arbiter)) IslandHelper.ArbiterRemoved(islands, islandPool, arbiter);
         arbiters.Remove(arbiter.Handle.Data.Key);
 
         brokenArbiters.Remove(arbiter.Handle);
@@ -702,6 +696,17 @@ public sealed partial class World : IDisposable
         memContacts.Free(arbiter.Handle);
 
         ReturnArbiter(arbiter);
+    }
+
+    private bool RemoveDeferredArbiter(Arbiter arbiter)
+    {
+        int index = deferredArbiters.IndexOf(arbiter);
+        if (index < 0) return false;
+
+        int last = deferredArbiters.Count - 1;
+        if (index != last) deferredArbiters[index] = deferredArbiters[last];
+        deferredArbiters.RemoveAt(last);
+        return true;
     }
 
     internal void RemoveDeferredArbitersForShape(RigidBody body, ulong shapeId)

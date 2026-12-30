@@ -475,7 +475,7 @@ public sealed partial class World
             {
                 lock (memContacts)
                 {
-                    deferredArbiters.Remove(arbiter);
+                    RemoveDeferredArbiter(arbiter);
 
                     if (!arbiter.Handle.IsZero)
                     {

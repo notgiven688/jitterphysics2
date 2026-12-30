@@ -34,7 +34,7 @@ public class ArbiterCreationTests
 
         Assert.That(duplicates, Is.Zero);
         Assert.That(buffer.Count, Is.EqualTo(pairCount));
-        Assert.That(GetField<SlimBag<Arbiter>>(world, "deferredArbiters"),
+        Assert.That(GetField<IEnumerable<Arbiter>>(world, "deferredArbiters"),
             Is.EquivalentTo(expected));
 
         for (int i = 0; i < pairCount; i++)
@@ -94,9 +94,29 @@ public class ArbiterCreationTests
         world.GetOrCreateArbiter(1, 2, body1, body2, out var arbiter);
         world.Remove(arbiter);
 
-        Assert.That(GetField<SlimBag<Arbiter>>(world, "deferredArbiters"), Is.Empty);
+        Assert.That(GetField<IEnumerable<Arbiter>>(world, "deferredArbiters"), Is.Empty);
         Assert.DoesNotThrow(() => world.Step((Real)(1.0 / 60.0), multiThread: false));
         Assert.That(beginCount, Is.Zero);
+    }
+
+    [TestCase(SolveMode.Regular)]
+    [TestCase(SolveMode.Deterministic)]
+    public void RemovingPendingArbiter_PreservesDispatchOrder(SolveMode mode)
+    {
+        using var world = new World { SolveMode = mode };
+        var a = world.CreateRigidBody();
+        var b = world.CreateRigidBody();
+        var started = new List<Arbiter>();
+        a.BeginCollide += started.Add;
+        world.GetOrCreateArbiter(1, 2, a, b, out var first);
+        world.GetOrCreateArbiter(3, 4, a, b, out var second);
+        world.GetOrCreateArbiter(5, 6, a, b, out var last);
+
+        world.Remove(first);
+        world.Step((Real)0.01, multiThread: false);
+
+        // The last arbiter takes the vacant slot before deterministic sorting.
+        Assert.That(started, Is.EqualTo(mode == SolveMode.Regular ? new[] { last, second } : new[] { second, last }));
     }
 
     [Test]
@@ -116,7 +136,7 @@ public class ArbiterCreationTests
 
         Assert.That(world.GetArbiter(1, 2, out _), Is.False);
         Assert.That(world.GetArbiter(3, 4, out _), Is.False);
-        Assert.That(GetField<SlimBag<Arbiter>>(world, "deferredArbiters"), Is.EquivalentTo(new[] { surviving }));
+        Assert.That(GetField<IEnumerable<Arbiter>>(world, "deferredArbiters"), Is.EquivalentTo(new[] { surviving }));
         Assert.DoesNotThrow(() => world.Step((Real)(1.0 / 60.0), multiThread: false));
         Assert.That(survivingBegins, Is.EqualTo(1));
     }
@@ -141,7 +161,7 @@ public class ArbiterCreationTests
             body1.RemoveShape(shape1, MassInertiaUpdateMode.Preserve);
 
         Assert.That(world.GetArbiter(shape1.ShapeId, shape2.ShapeId, out _), Is.False);
-        Assert.That(GetField<SlimBag<Arbiter>>(world, "deferredArbiters"), Is.Empty);
+        Assert.That(GetField<IEnumerable<Arbiter>>(world, "deferredArbiters"), Is.Empty);
         Assert.DoesNotThrow(() => world.Step((Real)(1.0 / 60.0), multiThread: false));
     }
 
@@ -206,7 +226,7 @@ public class ArbiterCreationTests
         var body2 = world.CreateRigidBody();
 
         // Fault stimulus only: this is not a contract to validate null bodies.
-        // Init fails after allocation but before the arbiter enters the deferred bag.
+        // Init fails after allocation but before the arbiter enters the deferred list.
         Assert.Throws<NullReferenceException>(() =>
             world.GetOrCreateArbiter(1, 2, body1, null!, out _));
 
@@ -302,7 +322,7 @@ public class ArbiterCreationTests
         Assert.That(buffer.GetIndex(live!.Handle), Is.Zero);
         Assert.That(live.Handle.Data.Key, Is.EqualTo(liveKey));
         Assert.That(live.Handle.Data.Friction, Is.EqualTo((Real)7.5));
-        Assert.That(GetField<SlimBag<Arbiter>>(world, "deferredArbiters"), Is.EquivalentTo(new[] { live }));
+        Assert.That(GetField<IEnumerable<Arbiter>>(world, "deferredArbiters"), Is.EquivalentTo(new[] { live }));
         Assert.That(world.GetArbiter(1, 2, out _), Is.False);
         Assert.That(world.GetArbiter(liveKey.Key1, liveKey.Key2, out var found), Is.True);
         Assert.That(found, Is.SameAs(live));
@@ -312,7 +332,7 @@ public class ArbiterCreationTests
     {
         Assert.That(world.GetArbiter(1, 2, out _), Is.False);
         Assert.That(GetField<PartitionedBuffer<ContactData>>(world, "memContacts").Count, Is.Zero);
-        Assert.That(GetField<SlimBag<Arbiter>>(world, "deferredArbiters"), Is.Empty);
+        Assert.That(GetField<IEnumerable<Arbiter>>(world, "deferredArbiters"), Is.Empty);
         var arbiterPool = GetField<Stack<Arbiter>>(world, "arbiterPool");
         Assert.That(arbiterPool, Has.Count.EqualTo(1));
         Arbiter recycled = arbiterPool.Peek();

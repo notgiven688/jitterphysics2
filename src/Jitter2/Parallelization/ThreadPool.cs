@@ -10,7 +10,6 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Runtime.ExceptionServices;
 using System.Threading;
-using Jitter2.DataStructures;
 using Jitter2.Unmanaged;
 
 namespace Jitter2.Parallelization;
@@ -89,17 +88,27 @@ public sealed class ThreadPool
     private interface ITask
     {
         public void Perform();
+        public void Recycle();
     }
 
     private sealed class Task<T> : ITask
     {
+        private static readonly Stack<Task<T>> pool = new(32);
+
         public Action<T> Action = null!;
         public T Parameter = default!;
 
+        public static Task<T> GetFree() => pool.TryPop(out var task) ? task : new Task<T>();
+
+        public void Recycle()
+        {
+            Action = null!;
+            Parameter = default!;
+            pool.Push(this);
+        }
+
         public void Perform()
         {
-            _counter = _total;
-
             Tracer.ProfileBegin(Action);
             try
             {
@@ -109,23 +118,6 @@ public sealed class ThreadPool
             {
                 Tracer.ProfileEnd(Action);
             }
-        }
-
-        private static readonly List<Task<T>> pool = new(32);
-
-        private static int _counter;
-        private static int _total;
-
-        public static Task<T> GetFree()
-        {
-            if (_counter == 0)
-            {
-                _counter++;
-                _total++;
-                pool.Add(new Task<T>());
-            }
-
-            return pool[^_counter--];
         }
     }
 
@@ -137,7 +129,7 @@ public sealed class ThreadPool
     private readonly ManualResetEventSlim mainResetEvent;
     private Thread[] threads = [];
 
-    private readonly SlimBag<ITask> taskList = [];
+    private readonly List<ITask> taskList = [];
 
     private ConcurrentQueue<ITask>[] queues = [];
 
@@ -422,7 +414,6 @@ public sealed class ThreadPool
         participants = Math.Clamp(participants, 1, threadCount);
         if (participants > parkedFrom) UnparkWorkers();
 
-        Interlocked.Exchange(ref capturedException, null);
         workerLoop = action;
         Volatile.Write(ref workerLoopsLeft.Value, participants);
         long ticket = (((workerLoopTicket >> 32) + 1) << 32) | (uint)participants;
@@ -439,7 +430,7 @@ public sealed class ThreadPool
         PerformWorkerLoop(0);
         while (Volatile.Read(ref workerLoopsLeft.Value) > 0) Thread.SpinWait(1);
         workerLoop = null;
-        Volatile.Read(ref capturedException)?.Throw();
+        Interlocked.Exchange(ref capturedException, null)?.Throw();
     }
 
     private void Park(long ticket)
@@ -490,8 +481,6 @@ public sealed class ThreadPool
         ResumeWorkers();
         UnparkWorkers();
 
-        Interlocked.Exchange(ref capturedException, null);
-
         int totalTasks = taskList.Count;
         int queueCount = ThreadCount;
         Volatile.Write(ref tasksLeft.Value, totalTasks);
@@ -500,8 +489,6 @@ public sealed class ThreadPool
         {
             queues[i % queueCount].Enqueue(taskList[i]);
         }
-
-        taskList.Clear();
 
         // Process the main thread's queue first.
         var myQueue = queues[0];
@@ -525,7 +512,11 @@ public sealed class ThreadPool
             Thread.SpinWait(1);
         }
 
-        var exception = Volatile.Read(ref capturedException);
+        // Only the submitting thread touches the pools, once every worker is done with its task.
+        for (int i = 0; i < totalTasks; i++) taskList[i].Recycle();
+        taskList.RemoveRange(0, totalTasks);
+
+        var exception = Interlocked.Exchange(ref capturedException, null);
         if (exception != null)
         {
             PauseWorkers();

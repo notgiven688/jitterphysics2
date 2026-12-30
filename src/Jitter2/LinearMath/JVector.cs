@@ -16,9 +16,6 @@ namespace Jitter2.LinearMath;
 [StructLayout(LayoutKind.Explicit, Size = 3 * sizeof(Real))]
 public partial struct JVector(Real x, Real y, Real z) : IEquatable<JVector>, IFormattable
 {
-    internal static JVector InternalZero;
-    internal static JVector Arbitrary;
-
     [FieldOffset(0 * sizeof(Real))] public Real X = x;
     [FieldOffset(1 * sizeof(Real))] public Real Y = y;
     [FieldOffset(2 * sizeof(Real))] public Real Z = z;
@@ -53,8 +50,6 @@ public partial struct JVector(Real x, Real y, Real z) : IEquatable<JVector>, IFo
         UnitZ = new JVector(0, 0, 1);
         MinValue = new JVector(Real.MinValue);
         MaxValue = new JVector(Real.MaxValue);
-        Arbitrary = new JVector(1, 1, 1);
-        InternalZero = Zero;
     }
 
     [Obsolete($"Do not use any longer.", true)]

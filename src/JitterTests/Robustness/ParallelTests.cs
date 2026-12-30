@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using Jitter2.Unmanaged;
 using Parallel = Jitter2.Parallelization.Parallel;
 using ReaderWriterLock = Jitter2.Parallelization.ReaderWriterLock;
@@ -91,6 +92,38 @@ public class ParallelTests
         {
             threadPool.ChangeThreadCount(originalThreadCount);
         }
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    [NonParallelizable]
+    public static void ThreadPool_ReleasesCallbackAndParameterAfterExecution(bool fail)
+    {
+        var (callback, parameter) = RunTask(fail);
+
+        GC.Collect();
+        Assert.That(callback.IsAlive, Is.False);
+        Assert.That(parameter.IsAlive, Is.False);
+    }
+
+    // Keep the task's local references off the stack during collection.
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static (WeakReference Callback, WeakReference Parameter) RunTask(bool fail)
+    {
+        var pool = ThreadPool.Instance;
+        var parameter = new object();
+        Action<object> callback = value =>
+        {
+            // A retained exception would also keep the parameter alive.
+            if (fail) throw new InvalidOperationException { Data = { ["parameter"] = value } };
+        };
+
+        pool.AddTask(callback, parameter);
+        if (fail) Assert.Throws<InvalidOperationException>(pool.Execute);
+        else pool.Execute();
+        pool.PauseWorkers();
+
+        return (new WeakReference(callback), new WeakReference(parameter));
     }
 
     [TestCase(-1)]

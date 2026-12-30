@@ -70,7 +70,7 @@ public class SoftBody
     /// <param name="shape">The shape to add.</param>
     public void AddShape(SoftBodyShape shape)
     {
-        World.DynamicTree.AddProxy(shape);
+        World.DynamicTree.AddProxy(shape, active);
         Shapes.Add(shape);
     }
 

@@ -118,6 +118,8 @@ internal sealed class ContactColoring
 
     internal void Trim()
     {
+        sortKeys = key1 = key2 = [];
+        order = scratch = [];
         foreach (var list in lists) list.TrimExcess();
     }
 
