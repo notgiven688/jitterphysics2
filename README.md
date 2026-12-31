@@ -12,7 +12,7 @@ Jitter Physics 2 is a fast, dependency-free physics engine written in C#, with r
 
 ---
 
-<a href="./media/screenshots/jitter_screenshot0.png"><img src="./media/screenshots/jitter_screenshot0.png" alt="01 · Spiral Stack — a twisting tower of blue and orange blocks" width="49%"/></a>
+<a href="./media/screenshots/jitter_screenshot0.png"><img src="./media/screenshots/jitter_screenshot0.png" alt="01 · Single Cube — a cube resting on the grid" width="49%"/></a>
 <a href="./media/screenshots/jitter_screenshot1.png"><img src="./media/screenshots/jitter_screenshot1.png" alt="02 · Convex Decomposition — teapots tumbling into a pile" width="49%"/></a>
 
 <a href="./media/screenshots/jitter_screenshot2.png"><img src="./media/screenshots/jitter_screenshot2.png" alt="17 · Cloth — a suspended sheet supporting three rigid bodies" width="49%"/></a>
@@ -72,7 +72,7 @@ cd jitterphysics2/src/JitterDemo
 dotnet run -c Release
 ```
 
-JitterDemo opens on **Spiral Stack**. Drag a block with the left mouse button or press `Space` to launch a cube. Press `F2` to search by scene name or number and `F1` to see the controls for the current scene.
+JitterDemo opens on **Single Cube**. Drag the cube with the left mouse button or press `Space` to launch another cube at it. Press `F2` to search by scene name or number and `F1` to see the controls for the current scene.
 
 Press `K` to pause or resume, `.` to advance one physics step, and `R` to restart. Press `I` to toggle the inspector or `H` to hide and restore the entire interface.
 

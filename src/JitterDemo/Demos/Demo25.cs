@@ -277,12 +277,14 @@ public class Demo25 : IDemo
         terrainRenderer = RenderWindow.Instance.GetDrawable<MutableMeshDrawable>();
         terrainRenderer.SetTriangles(GetIndices(Heightmap.Width, Heightmap.Height));
         terrainRenderer.Material = ClothMaterial.Create();
+        terrainRenderer.Material.TextureWeight = 0.68f;
         FillVertices(terrainRenderer.Mesh.Vertices, Heightmap.Width, Heightmap.Height);
         terrainRenderer.RefreshGeometry();
     }
 
     public void DrawUpdate()
     {
-        terrainRenderer.Push(Matrix4.Identity, new Vector3(0.31f, 0.43f, 0.59f));
+        // Balance the green checker texture to keep the terrain teal.
+        terrainRenderer.Push(Matrix4.Identity, new Vector3(0.53f, 0.03f, 0.75f));
     }
 }

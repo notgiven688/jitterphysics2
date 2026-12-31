@@ -54,7 +54,7 @@ public class Camera
 
 public class FreeCamera : Camera
 {
-    public float MoveSpeed { get; set; } = 10f;
+    public float MoveSpeed { get; set; } = 40f;
 
     public override void Update(Keyboard keyboard, Mouse mouse, float aspect, float elapsed)
     {
@@ -73,7 +73,7 @@ public class FreeCamera : Camera
 
         if (movement.LengthSquared() > 0.1f) movement = Vector3.Normalize(movement);
         bool fast = keyboard.IsKeyDown(Keyboard.Key.LeftShift) || keyboard.IsKeyDown(Keyboard.Key.RightShift);
-        Position += (fast ? 4 : 1) * MoveSpeed * elapsed * movement;
+        Position += (fast ? 2 : 1) * MoveSpeed * elapsed * movement;
 
         UpdateMatrices(aspect);
     }

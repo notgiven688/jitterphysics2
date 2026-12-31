@@ -25,7 +25,9 @@ public sealed class HalfSphereDrawable() : InstancedDrawable(Mesh.HalfSphere());
 
 public sealed class FloorDrawable : InstancedDrawable
 {
-    public FloorDrawable() : base(Mesh.Quad(halfSize: 100, uvScale: 100))
+    internal const float HalfSize = 200;
+
+    public FloorDrawable() : base(Mesh.Quad(HalfSize))
     {
         Material = Material.Default;
         Material.Grid = true;
@@ -78,8 +80,9 @@ public partial class Playground : RenderWindow
     public void AddFloor()
     {
         RigidBody body = World.CreateRigidBody();
-        floorShape = new BoxShape(200, 200, 200);
-        body.Position = new JVector(0, -100, 0f);
+        const float width = 2 * FloorDrawable.HalfSize;
+        floorShape = new BoxShape(width, 200, width);
+        body.Position = new JVector(0, -100, 0);
         body.MotionType = MotionType.Static;
         body.AddShape(floorShape);
     }

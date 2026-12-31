@@ -161,23 +161,27 @@ void main()
 {
     vec3 n = normalize(vWorldNormal) * uMat.normalFlip;
     vec3 eye = uViewPos - vWorldPos;
-    vec3 viewDir = normalize(eye);
     float lit = 1.0 - shadowForPixel(n);
+    float visibility = uAmbientOcclusion ? 1.0 - ambientOcclusion(n) : 1.0;
     vec3 color;
 
     if (uMat.grid)
     {
-        float grid = 0.050 * gridLines(vWorldPos.xz) + 0.042 * gridLines(vWorldPos.xz / 5.0);
-        float pool = 1.0 - smoothstep(0.0, 18.0, length(vWorldPos.xz));
-        color = vec3(0.136, 0.166, 0.215) + grid + vec3(0.077, 0.083, 0.095) * pool;
-        color *= 0.48 + 0.52 * lit;
-        // Scale the haze with camera height to keep distant contact shadows visible.
-        float haze = smoothstep(max(24.0, eye.y * 1.6), max(125.0, eye.y * 4.5), length(eye));
-        float edge = smoothstep(80.0, 100.0, max(abs(vWorldPos.x), abs(vWorldPos.z)));
-        color = mix(color, vec3(0.22, 0.27, 0.35), mix(haze, 1.0, edge));
+        float grid = 0.055 * gridLines(vWorldPos.xz) + 0.055 * gridLines(vWorldPos.xz / 5.0);
+        // Keep a coarser grid visible when the smaller cells become subpixel.
+        grid += 0.045 * smoothstep(50.0, 130.0, length(eye)) * gridLines(vWorldPos.xz / 25.0);
+        float center = 1.0 - smoothstep(0.0, 54.0, length(vWorldPos.xz));
+        color = vec3(0.136, 0.166, 0.215) + grid + vec3(0.026, 0.028, 0.032) * center;
+        color *= (0.48 + 0.52 * lit) * visibility;
+
+        // Blend only the outer rim of the floor into the sky.
+        vec2 fromCenter = abs(vTexCoord - 0.5);
+        float edgeFade = smoothstep(0.4, 0.5, max(fromCenter.x, fromCenter.y));
+        color = mix(color, vec3(0.22, 0.27, 0.35), edgeFade);
     }
     else
     {
+        vec3 viewDir = normalize(eye);
         vec3 base = mix(uMat.tint, vInstanceColor, uMat.vertexColorWeight);
         if (uMat.textureWeight > 0.0)
             base = mix(base, texture(uDiffuse, vTexCoord).rgb, min(1.0, uMat.textureWeight));
@@ -185,15 +189,13 @@ void main()
         float diffuse = max(dot(n, uSunDir), 0.0);
         float edge = pow(1.0 - clamp(dot(viewDir, n), 0.0, 1.0), 3.0);
         float spec = pow(max(dot(n, normalize(uSunDir + viewDir)), 0.0), uMat.shininess);
-        float bounce = smoothstep(0.0, 0.6, vWorldPos.y);
-        color = base * (fill * (0.72 + 0.28 * bounce) + vec3(0.58, 0.52, 0.42) * diffuse * lit);
+        color = base * (fill + vec3(0.58, 0.52, 0.42) * diffuse * lit);
         color += uMat.specular * (spec * lit + edge * 0.32);
         color += vec3(0.09, 0.12, 0.15) * edge;
         color += vec3(0.035, 0.046, 0.066) * max(0.0, n.x);
-        color = mix(color, vec3(0.22, 0.27, 0.35), 0.45 * smoothstep(60.0, 260.0, length(eye)));
+        color *= visibility;
     }
 
-    if (uAmbientOcclusion) color *= 1.0 - ambientOcclusion(n);
     FragColor = vec4(color, uMat.alpha);
 }
 ";
