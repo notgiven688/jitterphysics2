@@ -95,27 +95,27 @@
     </div>
   </section>
   <figure class="jp-player" aria-label="Four scenes from JitterDemo">
-    <video controls muted playsinline preload="none" width="864" height="640" poster="home/spiral-stack.webp" aria-label="A spiral of blocks collapses, a cloth catches falling shapes, ropes twist together and wooden mannequins tumble down steps.">
+    <video controls muted playsinline preload="none" width="960" height="720" poster="home/colosseum.webp" aria-label="A sphere crashes through a block Colosseum, a cloth catches falling shapes, four ropes twist together and wooden mannequins tumble onto steps and a bench.">
       <source src="home/jitter-demo.mp4" type="video/mp4">
       <a href="home/jitter-demo.mp4">Watch JitterDemo</a>
     </video>
     <div class="jp-controls" hidden>
       <button class="jp-toggle" type="button" aria-label="Play JitterDemo"><i class="bi bi-play-fill" aria-hidden="true"></i></button>
-      <input type="range" min="0" max="16" step="0.1" value="0" aria-label="Seek in JitterDemo (seconds)">
-      <span class="jp-time">0:00 / 0:16</span>
+      <input type="range" min="0" max="18" step="0.1" value="0" aria-label="Seek in JitterDemo (seconds)">
+      <span class="jp-time">0:00 / 0:18</span>
     </div>
     <figcaption aria-live="polite" hidden>
-      <span id="stack">Each layer of five loose blocks turns 0.13 radians past a right angle.</span>
-      <span id="cloth">Four ball joints pin the corners. Every vertex of the cloth is a rigid body.</span>
-      <span id="rope">The motors have a torque limit, so they can stall as the four ropes wind tight.</span>
-      <span id="mannequins">A servo in each joint tries to pull the mannequin back into its resting pose.</span>
+      <span id="colosseum">The Colosseum has 8,817 loose blocks. Watch the far wall as the sphere breaks through.</span>
+      <span id="cloth">Four joints pin the corners. Each of the cloth’s 1,681 vertices is a rigid body.</span>
+      <span id="rope">Two motors spin in opposite directions. The ropes collide as they twist into a braid.</span>
+      <span id="mannequins">As the mannequins fall, servos in their joints pull them back toward a resting pose.</span>
     </figcaption>
   </figure>
   <div class="jp-scenes" role="group" aria-label="Play a JitterDemo scene">
-    <button type="button" disabled data-start="0" aria-describedby="stack">Spiral Stack</button>
-    <button type="button" disabled data-start="4.2" aria-describedby="cloth">Cloth</button>
-    <button type="button" disabled data-start="7.4" aria-describedby="rope">Rope Twister</button>
-    <button type="button" disabled data-start="12" aria-describedby="mannequins">Wooden Mannequins</button>
+    <button type="button" disabled data-start="0" aria-describedby="colosseum">Colosseum</button>
+    <button type="button" disabled data-start="5" aria-describedby="cloth">Cloth</button>
+    <button type="button" disabled data-start="9" aria-describedby="rope">Rope Twister</button>
+    <button type="button" disabled data-start="13.5" aria-describedby="mannequins">Wooden Mannequins</button>
   </div>
 </div>
 <script type="module" src="home/home.js"></script>

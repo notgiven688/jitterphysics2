@@ -72,7 +72,7 @@ body[data-layout="landing"] > main {
 
 /* Use native playback until the chapter controls are ready. */
 .jp-player { grid-area: player; margin: 0; align-self: center; }
-.jp-player video { display: block; width: 100%; height: auto; aspect-ratio: 27 / 20; background: var(--jp-navy); }
+.jp-player video { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; background: var(--jp-navy); }
 .jp-player video:not([controls]) { cursor: pointer; }
 .jp-player button:focus-visible { outline: 2px solid var(--jp-code); outline-offset: -3px; }
 

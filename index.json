@@ -1077,6 +1077,6 @@
   "index.html": {
     "href": "index.html",
     "title": "Jitter Physics 2 | Jitter2",
-    "summary": "Jitter Physics 2 Jitter is a 3D physics engine for rigid and soft bodies. It’s written in C# and runs on .NET 8 or later without native dependencies. dotnet add package Jitter2 For double precision, use Jitter2.Double. Your first simulation API reference Watch JitterDemo 0:00 / 0:16 Each layer of five loose blocks turns 0.13 radians past a right angle. Four ball joints pin the corners. Every vertex of the cloth is a rigid body. The motors have a torque limit, so they can stall as the four ropes wind tight. A servo in each joint tries to pull the mannequin back into its resting pose. Spiral Stack Cloth Rope Twister Wooden Mannequins"
+    "summary": "Jitter Physics 2 Jitter is a 3D physics engine for rigid and soft bodies. It’s written in C# and runs on .NET 8 or later without native dependencies. dotnet add package Jitter2 For double precision, use Jitter2.Double. Your first simulation API reference Watch JitterDemo 0:00 / 0:18 The Colosseum has 8,817 loose blocks. Watch the far wall as the sphere breaks through. Four joints pin the corners. Each of the cloth’s 1,681 vertices is a rigid body. Two motors spin in opposite directions. The ropes collide as they twist into a braid. As the mannequins fall, servos in their joints pull them back toward a resting pose. Colosseum Cloth Rope Twister Wooden Mannequins"
   }
 }
