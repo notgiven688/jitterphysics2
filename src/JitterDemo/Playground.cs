@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Jitter2;
 using Jitter2.Collision;
 using Jitter2.Collision.Shapes;
@@ -25,16 +26,18 @@ public sealed class HalfSphereDrawable() : InstancedDrawable(Mesh.HalfSphere());
 
 public sealed class FloorDrawable : InstancedDrawable
 {
-    public FloorDrawable() : base(Mesh.Quad(halfSize: 100, uvScale: 100))
+    public FloorDrawable() : base(Mesh.Quad(halfSize: 100))
     {
         Material = Material.Default;
         Material.Grid = true;
+        Material.Tint = new Vector3(0.20f, 0.225f, 0.25f);
     }
 }
 
 public partial class Playground : RenderWindow
 {
     private readonly World world;
+    private readonly Dictionary<ulong, Vector3> shapeColors = new();
 
     internal const float PhysicsTimestep = 1f / 100f;
     private bool multiThread = true;
@@ -64,6 +67,7 @@ public partial class Playground : RenderWindow
     private void ResetScene()
     {
         worldLabels.Clear();
+        shapeColors.Clear();
         floorShape = null;
         world.Clear();
         world.DynamicTree.Filter = World.DefaultDynamicTreeFilter;
@@ -122,6 +126,18 @@ public partial class Playground : RenderWindow
         cube.AddShape(new BoxShape(1));
     }
 
+    // Choose once per shape, including each part of a compound body.
+    internal Vector3 GetShapeColor(RigidBodyShape shape)
+    {
+        if (!shapeColors.TryGetValue(shape.ShapeId, out var color))
+        {
+            color = ColorGenerator.NextColor();
+            shapeColors.Add(shape.ShapeId, color);
+        }
+
+        return color;
+    }
+
     private void DrawShape(Shape shape, in Matrix4 mat, in Vector3 color)
     {
         switch (shape)
@@ -153,7 +169,8 @@ public partial class Playground : RenderWindow
         if (Camera is BuggyCamera { Following: true } chase) chase.Follow(ViewAspect);
         foreach (RigidBody body in world.RigidBodies)
         {
-            if (body.Tag is RigidBodyTag { DoNotDraw: true }) continue;
+            var tag = body.Tag as RigidBodyTag;
+            if (tag is { DoNotDraw: true }) continue;
 
             Matrix4 mat = Conversion.FromJitter(body);
 
@@ -165,10 +182,7 @@ public partial class Playground : RenderWindow
                     continue;
                 }
 
-                Vector3? bodyColor = (body.Tag as RigidBodyTag)?.Color;
-                var color = bodyColor ?? ColorGenerator.GetColor(shape.GetHashCode());
-                if (!bodyColor.HasValue && !shape.RigidBody.Data.IsActive)
-                    color = color * 0.85f + new Vector3(0.15f, 0.15f, 0.15f);
+                var color = tag?.Color ?? GetShapeColor(shape);
 
                 if (shape is TransformedShape ts)
                 {

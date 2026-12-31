@@ -36,8 +36,7 @@ public class WheelMesh : TriangleMeshDrawable
         Material = new Material
         {
             Tint = Vector3.Zero,
-            Specular = new Vector3(1, 1, 1),
-            Shininess = 1000f,
+            Specular = Vector3.Zero,
             Alpha = 1f,
             VertexColorWeight = 0.05f,
             TextureWeight = 1f,

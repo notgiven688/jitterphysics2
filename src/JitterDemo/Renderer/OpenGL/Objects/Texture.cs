@@ -8,6 +8,7 @@ public enum TextureFormat : uint
     Depth = GLC.DEPTH_COMPONENT,
     Red = GLC.RED,
     RG = GLC.RG,
+    RG16F = GLC.RG16F,
     RGB = GLC.RGB,
     RGBA = GLC.RGBA
 }
@@ -108,7 +109,8 @@ public sealed class Texture2D : Texture
     public void Allocate(TextureFormat format, int width, int height, TexelType type)
     {
         Bind();
-        GL.TexImage2D(GLC.TEXTURE_2D, 0, (int)format, width, height, 0, (uint)format, (uint)type, IntPtr.Zero);
+        TextureFormat dataFormat = format == TextureFormat.RG16F ? TextureFormat.RG : format;
+        GL.TexImage2D(GLC.TEXTURE_2D, 0, (int)format, width, height, 0, (uint)dataFormat, (uint)type, IntPtr.Zero);
     }
 
     public void SetBorderColor(in Vector4 color)
@@ -132,6 +134,13 @@ public sealed class Texture2D : Texture
         Bind();
         GL.TexParameteri(GLC.TEXTURE_2D, GLC.TEXTURE_MIN_FILTER, (int)min);
         GL.TexParameteri(GLC.TEXTURE_2D, GLC.TEXTURE_MAG_FILTER, (int)mag);
+    }
+
+    public void SetDepthComparison(bool enabled)
+    {
+        Bind();
+        GL.TexParameteri(GLC.TEXTURE_2D, GLC.TEXTURE_COMPARE_MODE,
+            enabled ? (int)GLC.COMPARE_REF_TO_TEXTURE : (int)GLC.NONE);
     }
 
     public void SetAnisotropy(Anisotropy requested)

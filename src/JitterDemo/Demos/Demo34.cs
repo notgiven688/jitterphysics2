@@ -156,7 +156,6 @@ public class Demo34 : IDemo
             block.Position = new JVector(3.08f, 1.35f, z) * Scale;
             block.SetMassInertia(0.3f);
             block.Friction = 0.9f;
-            block.Tag = new RigidBodyTag(false) { Color = new Vector3(0.2f, 0.65f, 0.85f) };
         }
 
         azimuth = wristTilt = roll = 0;

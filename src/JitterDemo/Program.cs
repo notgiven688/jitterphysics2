@@ -19,7 +19,7 @@ public static class Program
     {
         Jitter2.Logger.Listener = logEvent => Console.WriteLine($"[Jitter] {logEvent}");
 
-        CreationSettings cs = new(1200, 800, "Jitter2 - Demo");
+        CreationSettings cs = new(1120, 840 + Playground.ToolbarHeight, "Jitter2 - Demo");
 
         try
         {

@@ -15,12 +15,9 @@ public class Dust() : TriangleMeshDrawable("level.obj", 0.8f);
 public class Demo05 : IDemo
 {
     public string Name => "Level Geometry";
-    public string Description => "Triangle-mesh level loaded from an OBJ file with a player character.";
-    public string Controls => "Arrow Keys - Move player\nLeft Ctrl - Jump";
+    public string Description => "A stack of blocks on a triangle-mesh level loaded from an OBJ file.";
 
     private Dust tm = null!;
-
-    private Player player = null!;
 
     private RigidBody level = null!;
 
@@ -43,31 +40,14 @@ public class Demo05 : IDemo
 
         level = world.CreateRigidBody();
         level.AddShapes(CreateShapes(), MassInertiaUpdateMode.Preserve);
-        level.Tag = new RigidBodyTag(doNotDraw:true);
+        level.Tag = new RigidBodyTag();
         level.MotionType = MotionType.Static;
 
         Common.BuildJenga(world, new JVector(-2, 6, 24), 20, rigidBody => rigidBody.Friction = 0.3f);
-
-        player = new Player(world, new JVector(-6, 7, 32));
     }
 
     public void DrawUpdate()
     {
-        tm.Push(Conversion.FromJitter(level), new Vector3(0.45f, 0.52f, 0.63f));
-    }
-
-    public void BeforeStep()
-    {
-        var window = RenderWindow.Instance;
-
-        if (window.IsSceneKeyDown(Keyboard.Key.Left)) player.SetAngularInput(-1.0f);
-        else if (window.IsSceneKeyDown(Keyboard.Key.Right)) player.SetAngularInput(1.0f);
-        else player.SetAngularInput(0.0f);
-
-        if (window.IsSceneKeyDown(Keyboard.Key.Up)) player.SetLinearInput(-JVector.UnitZ);
-        else if (window.IsSceneKeyDown(Keyboard.Key.Down)) player.SetLinearInput(JVector.UnitZ);
-        else player.SetLinearInput(JVector.Zero);
-
-        if (window.IsSceneKeyDown(Keyboard.Key.LeftControl)) player.Jump();
+        tm.Push(Conversion.FromJitter(level), new Vector3(0.62f, 0.61f, 0.59f));
     }
 }

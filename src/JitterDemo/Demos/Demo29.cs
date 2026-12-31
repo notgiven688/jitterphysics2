@@ -1,12 +1,9 @@
-using System;
 using System.Collections.Generic;
-using JitterDemo.Renderer.OpenGL;
 using Jitter2;
 using Jitter2.Collision;
 using Jitter2.Collision.Shapes;
 using Jitter2.Dynamics;
 using Jitter2.LinearMath;
-using JitterDemo.Renderer;
 
 namespace JitterDemo;
 
@@ -74,16 +71,6 @@ public class Demo29 : IDemo
 
         world.SolverIterations = (6, 2);
         world.SubstepCount = 3;
-    }
-
-    public void DrawUpdate()
-    {
-        var pg = (Playground)RenderWindow.Instance;
-
-        foreach (var coupling in couplings)
-        {
-            pg.DebugRenderer.PushPoint(DebugRenderer.Color.Green, Conversion.FromJitter(coupling.ContactPoint));
-        }
     }
 
     public void CleanUp()

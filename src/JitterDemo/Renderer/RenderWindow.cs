@@ -106,7 +106,7 @@ public class RenderWindow : GLFWWindow
         GLDevice.ClearColor(0.10f, 0.12f, 0.15f, 1f);
         GLDevice.Clear(ClearFlags.ColorAndDepth);
 
-        skybox.Draw(Camera);
+        skybox.Draw(Camera, Shadow.LightDirection);
 
         // --- Upload all drawable instance buffers once --------------------
         foreach (var d in drawables.Values) d.UploadInstances();
@@ -135,7 +135,10 @@ public class RenderWindow : GLFWWindow
         {
             shadowDebug ??= new TexturedQuad { Texture = Shadow.DepthMaps[0], Size = new Vector2(200, 200) };
             shadowDebug.Position = new Vector2(10, 10);
+            // The overlay reads raw depth. The lit pass uses a comparison sampler.
+            shadowDebug.Texture.SetDepthComparison(false);
             shadowDebug.Draw(fbw, fbh);
+            shadowDebug.Texture.SetDepthComparison(true);
         }
 
         GLDevice.Viewport(0, 0, fbw, fbh);

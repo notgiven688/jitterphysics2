@@ -266,7 +266,12 @@ public class Demo21 : IDemo
     public string Name => "Voxel World (Custom Collision)";
     public string Description => "Infinite procedural voxel terrain with custom collision shapes.";
 
-    private Playground pg = null!;
+    private sealed class VoxelDrawable : InstancedDrawable
+    {
+        public VoxelDrawable() : base(Mesh.Cube()) => Material.BoxEdges = true;
+    }
+
+    private VoxelDrawable blocks = null!;
     private World world = null!;
     private VoxelWorld voxelProxy = null!;
 
@@ -289,7 +294,7 @@ public class Demo21 : IDemo
 
     public void Build(Playground pg)
     {
-        this.pg = pg;
+        blocks = pg.GetDrawable<VoxelDrawable>();
         world = pg.World;
         voxelProxy = new VoxelWorld();
         world.DynamicTree.AddProxy(voxelProxy, false);
@@ -329,8 +334,6 @@ public class Demo21 : IDemo
 
         // 2. RENDER PHASE (Main Thread)
         // Submit geometry to the GPU using Instancing
-        var cr = pg.Cubes;
-
         for (int x = -RenderRadius; x <= RenderRadius; x++)
         {
             for (int z = -RenderRadius; z <= RenderRadius; z++)
@@ -353,7 +356,7 @@ public class Demo21 : IDemo
                     foreach (var v in voxels)
                     {
                         Vector3 pos = new Vector3(v.X + 0.5f, v.Y + 0.5f, v.Z + 0.5f);
-                        cr.Push(MatrixHelper.CreateTranslation(pos), palette[(int)v.Type]);
+                        blocks.Push(MatrixHelper.CreateTranslation(pos), palette[(int)v.Type]);
                     }
                 }
             }

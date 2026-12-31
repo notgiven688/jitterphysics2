@@ -238,11 +238,12 @@ public class Demo25 : IDemo
             {
                 int a = j * width + i;
                 int b = j * width + (i + 1);
-                int c = (j + 1) * width + i;
-                int d = (j + 1) * width + (i + 1);
+                int c = (j + 1) * width + (i + 1);
+                int d = (j + 1) * width + i;
 
-                indices.Add(new TriangleVertexIndex(b, a, c)); // Triangle 1
-                indices.Add(new TriangleVertexIndex(d, b, c)); // Triangle 2
+                // Use the same diagonal and winding as the collision and raycast triangles.
+                indices.Add(new TriangleVertexIndex(a, c, b));
+                indices.Add(new TriangleVertexIndex(a, d, c));
             }
         }
         return indices.ToArray();
@@ -259,7 +260,6 @@ public class Demo25 : IDemo
 
                 vertices[index].Position = new Vector3(i, Heightmap.GetHeight(i, j), j);
                 vertices[index].Texture = new Vector2(i * 0.5f, j * 0.5f);
-                // Normals are automatically calculated within terrainRenderer.VerticesChanged();
             }
         }
     }
@@ -277,12 +277,14 @@ public class Demo25 : IDemo
         terrainRenderer = RenderWindow.Instance.GetDrawable<MutableMeshDrawable>();
         terrainRenderer.SetTriangles(GetIndices(Heightmap.Width, Heightmap.Height));
         terrainRenderer.Material = ClothMaterial.Create();
+        terrainRenderer.Material.TextureWeight = 0.65f;
+        terrainRenderer.Material.Specular = Vector3.Zero;
         FillVertices(terrainRenderer.Mesh.Vertices, Heightmap.Width, Heightmap.Height);
         terrainRenderer.RefreshGeometry();
     }
 
     public void DrawUpdate()
     {
-        terrainRenderer.Push(Matrix4.Identity, new Vector3(0.31f, 0.43f, 0.59f));
+        terrainRenderer.Push(Matrix4.Identity, new Vector3(0.38f, 0.38f, 0.38f));
     }
 }

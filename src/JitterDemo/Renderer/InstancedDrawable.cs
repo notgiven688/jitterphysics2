@@ -214,6 +214,7 @@ public class InstancedDrawable
     protected void ApplyMaterial(Shader shader, in Material material)
     {
         shader.Set("uMat.grid", material.Grid);
+        shader.Set("uMat.boxEdges", material.BoxEdges);
         shader.Set("uMat.tint", material.Tint);
         shader.Set("uMat.specular", material.Specular);
         shader.Set("uMat.shininess", material.Shininess);

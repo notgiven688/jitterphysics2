@@ -13,6 +13,7 @@ public class ConvexDecomposition<T> where T : TriangleMeshDrawable, new()
 {
     private readonly World world;
     private readonly List<RigidBody> bodies = new();
+    public IReadOnlyList<RigidBody> Bodies => bodies;
     private JVector com = JVector.Zero;
 
     private readonly List<ConvexHullShape> shapesToAdd = new();
@@ -26,6 +27,8 @@ public class ConvexDecomposition<T> where T : TriangleMeshDrawable, new()
     {
         RigidBody body = world.CreateRigidBody();
         body.Position = position;
+        // PushMatrices submits the whole mesh, so skip the default per-shape draw.
+        body.Tag = new RigidBodyTag();
 
         foreach (ConvexHullShape s in shapesToAdd)
         {

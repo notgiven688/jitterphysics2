@@ -30,6 +30,9 @@ public struct Material
     /// Use a procedural world-space grid on the ground plane.
     public bool Grid;
 
+    /// Accentuate seams on box faces with unit-square UVs.
+    public bool BoxEdges;
+
     /// If true the vertex normal is flipped before lighting (used for two-sided draws).
     public bool FlipNormals;
 

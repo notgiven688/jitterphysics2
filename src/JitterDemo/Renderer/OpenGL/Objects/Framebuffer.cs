@@ -17,6 +17,12 @@ public sealed class Framebuffer
 
     public void Bind() => GL.BindFramebuffer(GLC.FRAMEBUFFER, Handle);
 
+    public void AttachColorTexture(Texture2D texture)
+    {
+        Bind();
+        GL.FramebufferTexture2D(GLC.FRAMEBUFFER, GLC.COLOR_ATTACHMENT0, GLC.TEXTURE_2D, texture.Handle, 0);
+    }
+
     public void AttachDepthTexture(Texture2D texture)
     {
         Bind();

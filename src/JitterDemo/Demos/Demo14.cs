@@ -12,18 +12,7 @@ namespace JitterDemo;
 
 public class CustomSupportMapInstance<T> : InstancedDrawable where T : Shape, new()
 {
-    public CustomSupportMapInstance() : base(Tessellate())
-    {
-        Material = new Material
-        {
-            Tint = Vector3.Zero,
-            Specular = new Vector3(0.1f, 0.1f, 0.1f),
-            Shininess = 128f,
-            Alpha = 1f,
-            VertexColorWeight = 0.7f,
-            TextureWeight = 0f
-        };
-    }
+    public CustomSupportMapInstance() : base(Tessellate()) { }
 
     private static Mesh Tessellate()
     {
@@ -195,8 +184,7 @@ public class Demo14 : IDemo
 
         foreach (var body in demoBodies)
         {
-            var color = ColorGenerator.GetColor(body.GetHashCode());
-            if (!body.IsActive) color += new Vector3(0.2f, 0.2f, 0.2f);
+            var color = pg.GetShapeColor(body.Shapes[0]);
 
             switch (body.Shapes[0])
             {

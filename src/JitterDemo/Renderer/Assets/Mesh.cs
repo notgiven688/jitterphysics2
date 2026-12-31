@@ -55,10 +55,10 @@ public class Mesh
             Vector3 s1 = new(n.Y, n.Z, n.X);
             Vector3 s2 = Vector3.Cross(n, s1);
 
-            vertices[4 * i + 0] = new Vertex((n - s1 - s2) * 0.5f, n);
-            vertices[4 * i + 1] = new Vertex((n - s1 + s2) * 0.5f, n);
-            vertices[4 * i + 2] = new Vertex((n + s1 + s2) * 0.5f, n);
-            vertices[4 * i + 3] = new Vertex((n + s1 - s2) * 0.5f, n);
+            vertices[4 * i + 0] = new Vertex((n - s1 - s2) * 0.5f, n, new Vector2(0, 0));
+            vertices[4 * i + 1] = new Vertex((n - s1 + s2) * 0.5f, n, new Vector2(0, 1));
+            vertices[4 * i + 2] = new Vertex((n + s1 + s2) * 0.5f, n, new Vector2(1, 1));
+            vertices[4 * i + 3] = new Vertex((n + s1 - s2) * 0.5f, n, new Vector2(1, 0));
 
             indices[2 * i + 0] = new TriangleVertexIndex(4 * i + 1, 4 * i + 0, 4 * i + 2);
             indices[2 * i + 1] = new TriangleVertexIndex(4 * i + 2, 4 * i + 0, 4 * i + 3);

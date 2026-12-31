@@ -20,18 +20,20 @@ public class Demo24 : IDemo
     public string Description => "Convex hull collision shape created from sampled teapot vertices.";
 
     private Teapot teapot = null!;
+    private Playground playground = null!;
     private List<RigidBody> teapotBodies = null!;
     private Matrix4 shift;
 
     public void Build(Playground pg)
     {
+        playground = pg;
         World world = pg.World;
 
         pg.AddFloor();
 
         teapotBodies = new List<RigidBody>();
 
-        teapot = RenderWindow.Instance.GetDrawable<Teapot>();
+        teapot = pg.GetDrawable<Teapot>();
 
         var vertices = teapot.Mesh.Vertices.Select(v
             => new JVector(v.Position.X, v.Position.Y, v.Position.Z)).Distinct().ToList();
@@ -68,8 +70,7 @@ public class Demo24 : IDemo
     {
         foreach (var body in teapotBodies)
         {
-            var color = ColorGenerator.GetColor(body.GetHashCode());
-            if (!body.IsActive) color += new Vector3(0.2f, 0.2f, 0.2f);
+            var color = playground.GetShapeColor(body.Shapes[0]);
             teapot.Push(Conversion.FromJitter(body) * shift, color);
         }
     }

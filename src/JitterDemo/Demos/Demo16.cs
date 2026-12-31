@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using Jitter2;
-using Jitter2.Collision.Shapes;
 using Jitter2.LinearMath;
 using Jitter2.SoftBodies;
 using JitterDemo.Renderer;
@@ -10,56 +9,44 @@ namespace JitterDemo;
 public class Demo16 : IDemo
 {
     public string Name => "Soft Body Cubes";
-    public string Description => "Deformable soft-body cubes interacting with rigid bodies.";
+    public string Description => "A five-row pyramid of deformable cubes.";
 
     private readonly List<SoftBodyCube> cubes = new();
-    private World world = null!;
+    private Playground playground = null!;
+    private SoftBodySurface surface = null!;
 
     public void Build(Playground pg)
     {
         cubes.Clear();
 
-        world = pg.World;
+        playground = pg;
+        World world = pg.World;
 
         pg.AddFloor();
 
         world.DynamicTree.Filter = DynamicTreeCollisionFilter.Filter;
         world.BroadPhaseFilter = new BroadPhaseCollisionFilter(world);
 
-        for (int i = 0; i < 3; i++)
+        const int baseSize = 5;
+        for (int row = 0; row < baseSize; row++)
         {
-            JVector pos = new JVector(0, 5 + i * 3, 0);
-
-            var cube = new SoftBodyCube(world, pos);
-            cubes.Add(cube);
-
-            JVector[] offset =
+            int count = baseSize - row;
+            for (int column = 0; column < count; column++)
             {
-                new(-0.5f, -1.5f, -0.5f),
-                new(-0.5f, -1.5f, +0.5f),
-                new(+0.5f, -1.5f, -0.5f),
-                new(+0.5f, -1.5f, +0.5f)
-            };
-
-            for (int e = 0; e < 4; e++)
-            {
-                var c0 = world.CreateRigidBody();
-                c0.AddShape(new BoxShape(1));
-                c0.Position = pos + offset[e];
+                float x = (column - (count - 1) * 0.5f) * 2.02f;
+                cubes.Add(new SoftBodyCube(world, new JVector(x, 1 + 2 * row, 0)));
             }
         }
 
-        JVector position = new JVector(10, 1, 0);
-
-        for (int i = 0; i < 3; i++)
-        {
-            for (int e = i; e < 3; e++)
-            {
-                JVector cpos = position + new JVector((e - i * 0.5f) * 1.01f, 0.5f + i * 1.0f, 0) * 2;
-                var cube = new SoftBodyCube(world, cpos);
-                cubes.Add(cube);
-            }
-        }
+        // Match the exterior triangles of the five collision tetrahedra.
+        TriangleVertexIndex[] faces =
+        [
+            new(0, 2, 1), new(0, 3, 2), new(4, 5, 7), new(5, 6, 7),
+            new(0, 1, 5), new(0, 5, 4), new(2, 3, 7), new(2, 7, 6),
+            new(3, 0, 7), new(0, 4, 7), new(1, 2, 5), new(2, 6, 5)
+        ];
+        surface = pg.GetDrawable<SoftBodySurface>();
+        surface.Configure(cubes, faces, smooth: false);
 
         world.SolverIterations = (4, 2);
         world.SubstepCount = 4;
@@ -67,15 +54,18 @@ public class Demo16 : IDemo
 
     public void DrawUpdate()
     {
-        var dr = RenderWindow.Instance.DebugRenderer;
+        bool wireframe = playground.SoftBodyWireframe;
+        if (!wireframe) surface.Draw(cubes);
+
+        var dr = playground.DebugRenderer;
+        uint color = wireframe ? DebugDrawColors.Green : 0x18202880;
         foreach (var cube in cubes)
         {
+            if (wireframe) dr.PushPoint(DebugRenderer.Color.White, Conversion.FromJitter(cube.Center.Position), 0.2f);
             foreach (var spring in SoftBodyCube.Edges)
             {
-                dr.PushLine(DebugRenderer.Color.Green, Conversion.FromJitter(cube.Vertices[spring.Item1].Position),
+                dr.PushLine(color, Conversion.FromJitter(cube.Vertices[spring.Item1].Position),
                     Conversion.FromJitter(cube.Vertices[spring.Item2].Position));
-
-                dr.PushPoint(DebugRenderer.Color.White, Conversion.FromJitter(cube.Center.Position), 0.2f);
             }
         }
     }

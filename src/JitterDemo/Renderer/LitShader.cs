@@ -4,7 +4,7 @@ namespace JitterDemo.Renderer;
 
 /// Phong lit shader consumed by <see cref="InstancedDrawable"/> for the lit pass.
 /// Samples <see cref="ShadowCaster.CascadeCount"/> shadow maps bound to texture
-/// units 0..CASCADES-1, a diffuse texture on unit 3 and optional camera depth on unit 4.
+/// units 0..CASCADES-1, a diffuse texture on unit 3 and optional ambient occlusion on unit 4.
 public static class LitShader
 {
     public static Shader Create()
@@ -17,7 +17,7 @@ public static class LitShader
         shader.Set("uShadowMid", 1);
         shader.Set("uShadowFar", 2);
         shader.Set("uDiffuse", 3);
-        shader.Set("uCameraDepth", 4);
+        shader.Set("uOcclusion", 4);
 
         return shader;
     }
@@ -68,6 +68,7 @@ struct Material {
     float textureWeight;
     float normalFlip;
     bool grid;
+    bool boxEdges;
 };
 
 uniform Material uMat;
@@ -78,11 +79,11 @@ uniform vec3 uSunDir;
 uniform mat4 uLightMatrices[3];
 uniform float uCascadeSplits[3];
 
-uniform sampler2D uShadowNear;
-uniform sampler2D uShadowMid;
-uniform sampler2D uShadowFar;
+uniform sampler2DShadow uShadowNear;
+uniform sampler2DShadow uShadowMid;
+uniform sampler2DShadow uShadowFar;
 uniform sampler2D uDiffuse;
-uniform sampler2D uCameraDepth;
+uniform sampler2D uOcclusion;
 uniform bool uAmbientOcclusion;
 uniform mat4 uProjection;
 
@@ -93,59 +94,50 @@ in vec3 vInstanceColor;
 
 out vec4 FragColor;
 
-float sampleShadow(mat4 lightMatrix, sampler2D shadowmap, vec3 n)
+float sampleLight(mat4 lightMatrix, sampler2DShadow shadowmap, vec3 n)
 {
     vec4 lp = lightMatrix * vec4(vWorldPos, 1.0);
     vec3 proj = lp.xyz / lp.w * 0.5 + 0.5;
-    if (proj.z > 1.0) return 0.0;
+    if (proj.z > 1.0) return 1.0;
 
-    // Small PCF kernel to soften the edge of contact shadows.
-    vec2 texel = 1.0 / vec2(textureSize(shadowmap, 0));
-    float bias = 0.0001 + 0.00055 * (1.0 - max(0.0, dot(n, uSunDir)));
-    float shadow = 0.0;
+    // Each tap blends four depth comparisons. A wider footprint on the floor
+    // softens cast shadows while keeping the seams between stacked bodies crisp.
+    vec2 stride = (uMat.grid ? 2.0 : 1.25) / vec2(textureSize(shadowmap, 0));
+    // The floor is culled from the light pass. Count coplanar box bottoms
+    // as shadowed so the filter doesn't leave a bright line at the contact.
+    proj.z += uMat.grid ? 0.00015 : -0.0001 - 0.00055 * (1.0 - max(0.0, dot(n, uSunDir)));
+    float light = 0.0;
     for (int x = -1; x <= 1; x++)
     for (int y = -1; y <= 1; y++)
-    {
-        float depth = texture(shadowmap, proj.xy + texel * vec2(x,y)).r;
-        shadow += step(depth + bias, proj.z);
-    }
-    return shadow / 9.0;
+        light += texture(shadowmap, vec3(proj.xy + stride * vec2(x,y), proj.z));
+    return light / 9.0;
 }
 
-float shadowForPixel(vec3 n)
+float lightForPixel(vec3 n)
 {
     float viewDepth = abs((uView * vec4(vWorldPos, 1.0)).z);
-    if (viewDepth < uCascadeSplits[0]) return sampleShadow(uLightMatrices[0], uShadowNear, n);
-    if (viewDepth < uCascadeSplits[1]) return sampleShadow(uLightMatrices[1], uShadowMid, n);
-    return sampleShadow(uLightMatrices[2], uShadowFar, n);
+    if (viewDepth < uCascadeSplits[0]) return sampleLight(uLightMatrices[0], uShadowNear, n);
+    if (viewDepth < uCascadeSplits[1]) return sampleLight(uLightMatrices[1], uShadowMid, n);
+    return sampleLight(uLightMatrices[2], uShadowFar, n);
 }
 
-// Estimate local occlusion from nearby camera-depth samples. Reconstruct in
-// view space so the falloff and the rejection of distant surfaces use meters.
-float ambientOcclusion(vec3 n)
+// Blend nearby samples, rejecting geometry at other depths so that contact
+// shading doesn't bleed onto objects in front of it.
+float ambientOcclusion()
 {
     vec3 p = (uView * vec4(vWorldPos, 1.0)).xyz;
-    vec3 normal = mat3(uView) * n;
     vec2 scale = vec2(uProjection[0][0], uProjection[1][1]);
-    vec2 center = p.xy / -p.z * scale;
-    float radius = clamp(-0.025 * p.z, 0.25, 0.85);
-    vec2 range = scale * radius / -p.z;
-    // Rotate the taps from pixel to pixel to avoid bands at depth discontinuities.
-    float angle = 0.45 * fract(52.982 * fract(dot(gl_FragCoord.xy, vec2(0.06711, 0.00584))));
-    vec2 dir = vec2(sin(angle), cos(angle));
-    float occlusion = 0.0;
-    for (int i = 0; i < 9; i++)
+    vec2 size = vec2(textureSize(uOcclusion, 0));
+    vec2 center = p.xy / -p.z * scale * 0.5 + 0.5;
+    const vec2 taps[5] = vec2[5](vec2(0), vec2(-1, -1), vec2(1, -1), vec2(-1, 1), vec2(1, 1));
+    vec2 sum = vec2(0.0);
+    for (int i = 0; i < 5; i++)
     {
-        vec2 uv = center + dir * range * (float(i) + 1.0) / 9.0;
-        dir = mat2(-0.737, 0.676, -0.676, -0.737) * dir;
-        float z = texture(uCameraDepth, uv * 0.5 + 0.5).r * 2.0 - 1.0;
-        float depth = uProjection[3][2] / (z + uProjection[2][2]);
-        vec3 delta = vec3(uv / scale, -1.0) * depth - p;
-        float d = max(length(delta), 0.001);
-        float horizon = max(0.0, dot(normal, delta) / d - 0.08);
-        occlusion += horizon * max(0.0, 1.0 - d / radius);
+        vec2 value = texture(uOcclusion, center + 1.3 * taps[i] / size).rg;
+        float dz = (value.y + p.z) / max(0.02, -0.012 * p.z);
+        sum += vec2(value.x, 1.0) / (1.0 + dz * dz);
     }
-    return min(0.5, occlusion * 0.24);
+    return sum.x / max(0.1, sum.y);
 }
 
 // Filter in screen space, then fade out lines that are too dense to resolve.
@@ -162,38 +154,50 @@ void main()
     vec3 n = normalize(vWorldNormal) * uMat.normalFlip;
     vec3 eye = uViewPos - vWorldPos;
     vec3 viewDir = normalize(eye);
-    float lit = 1.0 - shadowForPixel(n);
+    float lit = lightForPixel(n);
     vec3 color;
 
     if (uMat.grid)
     {
-        float grid = 0.050 * gridLines(vWorldPos.xz) + 0.042 * gridLines(vWorldPos.xz / 5.0);
-        float pool = 1.0 - smoothstep(0.0, 18.0, length(vWorldPos.xz));
-        color = vec3(0.136, 0.166, 0.215) + grid + vec3(0.077, 0.083, 0.095) * pool;
-        color *= 0.48 + 0.52 * lit;
-        // Scale the haze with camera height to keep distant contact shadows visible.
-        float haze = smoothstep(max(24.0, eye.y * 1.6), max(125.0, eye.y * 4.5), length(eye));
-        float edge = smoothstep(80.0, 100.0, max(abs(vWorldPos.x), abs(vWorldPos.z)));
-        color = mix(color, vec3(0.22, 0.27, 0.35), mix(haze, 1.0, edge));
+        // Trade fine lines for a coarser scale as the camera pulls back.
+        float coarse = smoothstep(35.0, 115.0, length(eye));
+        float grid = 0.050 * gridLines(vWorldPos.xz / 5.0)
+                   + mix(0.035 * gridLines(vWorldPos.xz), 0.050 * gridLines(vWorldPos.xz / 25.0), coarse);
+        grid *= mix(0.35, 1.0, smoothstep(0.04, 0.23, viewDir.y));
+        color = (uMat.tint + grid) * mix(vec3(0.43, 0.49, 0.57), vec3(1.0), lit);
     }
     else
     {
         vec3 base = mix(uMat.tint, vInstanceColor, uMat.vertexColorWeight);
         if (uMat.textureWeight > 0.0)
             base = mix(base, texture(uDiffuse, vTexCoord).rgb, min(1.0, uMat.textureWeight));
-        vec3 fill = mix(vec3(0.42, 0.44, 0.51), vec3(0.72, 0.77, 0.86), 0.5 + 0.5 * n.y);
+
+        // Cool skylight above, warm light reflected by the ground below.
+        vec3 fill = mix(vec3(0.53, 0.47, 0.40), vec3(0.64, 0.71, 0.81), 0.5 + 0.5 * n.y);
+        fill += vec3(0.06, 0.095, 0.12) * max(0.0, n.x);
         float diffuse = max(dot(n, uSunDir), 0.0);
-        float edge = pow(1.0 - clamp(dot(viewDir, n), 0.0, 1.0), 3.0);
-        float spec = pow(max(dot(n, normalize(uSunDir + viewDir)), 0.0), uMat.shininess);
-        float bounce = smoothstep(0.0, 0.6, vWorldPos.y);
-        color = base * (fill * (0.72 + 0.28 * bounce) + vec3(0.58, 0.52, 0.42) * diffuse * lit);
-        color += uMat.specular * (spec * lit + edge * 0.32);
-        color += vec3(0.09, 0.12, 0.15) * edge;
-        color += vec3(0.035, 0.046, 0.066) * max(0.0, n.x);
-        color = mix(color, vec3(0.22, 0.27, 0.35), 0.45 * smoothstep(60.0, 260.0, length(eye)));
+        color = base * (fill + vec3(0.63, 0.56, 0.45) * diffuse * lit);
+        if (uMat.specular != vec3(0.0))
+        {
+            float edge = pow(1.0 - clamp(dot(viewDir, n), 0.0, 1.0), 4.0);
+            float spec = pow(max(dot(n, normalize(uSunDir + viewDir)), 0.0), uMat.shininess);
+            color += uMat.specular * (spec * lit + edge * 0.55);
+            color += vec3(0.11, 0.14, 0.17) * edge;
+        }
+        if (uMat.boxEdges)
+        {
+            // Light the upper lip and shade the lower lip without changing the box silhouette.
+            vec2 width = max(fwidth(vTexCoord), vec2(0.0001));
+            vec2 dist = min(vTexCoord, 1.0 - vTexCoord) / width;
+            vec2 lip = (1.0 - smoothstep(0.0, 1.3, dist)) * (1.0 - smoothstep(0.06, 0.24, width));
+            vec2 facing = sign(vTexCoord - 0.5) * dFdy(vTexCoord) / width;
+            color *= 1.0 - 0.13 * max(lip.x, lip.y);
+            color += 0.19 * max(0.0, dot(lip, facing)) * (0.6 + 0.4 * lit);
+        }
+        color = mix(color, vec3(0.53, 0.74, 0.96), 0.48 * smoothstep(75.0, 300.0, length(eye)));
     }
 
-    if (uAmbientOcclusion) color *= 1.0 - ambientOcclusion(n);
+    if (uAmbientOcclusion) color *= 1.0 - ambientOcclusion();
     FragColor = vec4(color, uMat.alpha);
 }
 ";

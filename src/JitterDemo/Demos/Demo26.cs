@@ -19,6 +19,7 @@ public class Demo26 : IDemo
     private BoxShape dynamicBox = null!;
 
     private Playground pg = null!;
+    private Vector3[] sweepColors = null!;
 
     private JVector position = new JVector(0, 0, 10);
     private JVector velocity = new JVector(0, 0, -10);
@@ -27,6 +28,7 @@ public class Demo26 : IDemo
     public void Build(Playground pg)
     {
         this.pg = pg;
+        sweepColors = ColorGenerator.ShuffledPalette();
         staticBar = new BoxShape(10,10,0.1f);
         dynamicBox = new BoxShape(5,1,1);
     }
@@ -58,10 +60,10 @@ public class Demo26 : IDemo
 
         if (!res) return;
 
-        for (int i = 0; i <= 10; i++)
+        for (int i = 0; i < sweepColors.Length; i++)
         {
-            cr.Push(CreateMatrix(position, velocity, angularVelocity, i * 0.1f * lambda),
-                ColorGenerator.GetColor(i*4));
+            float time = i * lambda / (sweepColors.Length - 1);
+            cr.Push(CreateMatrix(position, velocity, angularVelocity, time), sweepColors[i]);
         }
 
         pg.DebugRenderer.PushPoint(DebugRenderer.Color.White, Conversion.FromJitter(posA), 2);

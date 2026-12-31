@@ -35,7 +35,7 @@ public class Demo30 : IDemo
     private static readonly JVector boxHalfExtents = new(0.75f, 0.5f, 1.1f);
     private const float HalfLength = 0.45f;
     private const float HalfHeight = 0.45f;
-    private static readonly Vector3 castColor = new(0.35f, 0.35f, 0.35f);
+    private static readonly Vector3 castColor = new(0.73f, 0.73f, 0.73f);
 
     public void Build(Playground pg)
     {
@@ -148,6 +148,6 @@ public class Demo30 : IDemo
         }
 
         JVector hitPosition = origin + direction * lambda;
-        DrawCastShape(castKind, hitPosition, castKind == CastKind.Sphere ? JQuaternion.Identity : shapeOrientation, castColor);
+        DrawCastShape(castKind, hitPosition, shapeOrientation, castColor);
     }
 }

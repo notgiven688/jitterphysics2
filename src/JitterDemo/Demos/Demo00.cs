@@ -1,22 +1,39 @@
+using System.Collections.Generic;
 using Jitter2;
+using Jitter2.Dynamics;
 using Jitter2.LinearMath;
 using JitterDemo.Renderer;
+using JitterDemo.Renderer.OpenGL;
 
 namespace JitterDemo;
 
-public class DecomposedTeapot : TriangleMeshDrawable
+public class DecomposedTeapot() : TriangleMeshDrawable("teapot_hull.obj", 0.03f)
 {
-    public DecomposedTeapot() : base("teapot_hull.obj", 0.03f)
+    private readonly GpuBuffer hullColors = GpuBuffer.Vertex();
+
+    public void SetHullColors(Playground pg, IReadOnlyList<RigidBody> bodies)
     {
-        // Give every convex hull in the OBJ its own palette entry so the pieces
-        // of each teapot read as distinct against the black instance color.
-        Groups = new MaterialSlot[Mesh.Groups.Length];
-        for (int i = 0; i < Groups.Length; i++)
+        // The hulls follow OBJ group order. Store one row per hull, one color per teapot.
+        var colors = new Vector3[Mesh.Groups.Length * bodies.Count];
+        for (int hull = 0; hull < Mesh.Groups.Length; hull++)
+        for (int i = 0; i < bodies.Count; i++)
+            colors[hull * bodies.Count + i] = pg.GetShapeColor(bodies[i].Shapes[hull]);
+
+        hullColors.Upload(colors);
+    }
+
+    public override void DrawLit(Shader shader)
+    {
+        if (InstanceCount == 0) return;
+
+        ApplyMaterial(shader, Material);
+        const int stride = 3 * sizeof(float);
+        for (int i = 0; i < Mesh.Groups.Length; i++)
         {
-            var m = Material.Default;
-            m.Tint = ColorGenerator.GetColor(i * (i << 6));
-            m.VertexColorWeight = 0f;
-            Groups[i] = new MaterialSlot(i, m);
+            var group = Mesh.Groups[i];
+            Vao.Attrib(7, hullColors, 3, AttribType.Float, stride, i * InstanceCount * stride, divisor: 1);
+            GLDevice.DrawElementsInstanced(DrawMode.Triangles, (group.ToExclusive - group.FromInclusive) * 3,
+                IndexType.UnsignedInt, group.FromInclusive * 3 * sizeof(uint), InstanceCount);
         }
     }
 }
@@ -45,6 +62,7 @@ public class Demo00 : IDemo
             teapotDecomp.Spawn(new JVector(5, 10 + i * 3, -6));
         }
 
+        pg.GetDrawable<DecomposedTeapot>().SetHullColors(pg, teapotDecomp.Bodies);
         world.SolverIterations = (8, 4);
     }
 

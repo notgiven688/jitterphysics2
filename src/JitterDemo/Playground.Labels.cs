@@ -37,7 +37,7 @@ public partial class Playground
             if (!(clip.W > 0) || !float.IsFinite(clip.W) || clip.Z < 0 || clip.Z > clip.W ||
                 MathF.Abs(clip.X) > clip.W || MathF.Abs(clip.Y) > clip.W) continue;
 
-            float screenX = (clip.X / clip.W * 0.5f + 0.5f) * logicalWidth;
+            float screenX = (clip.X / clip.W * 0.5f + 0.5f) * ViewWidth;
             float screenY = (0.5f - clip.Y / clip.W * 0.5f) * logicalHeight;
             float textWidth = cardWidth - 20;
             var titleSize = canvas.MeasureText(label.Title, size: titleFontSize, maxWidth: textWidth,
@@ -50,10 +50,10 @@ public partial class Playground
             float x = left;
             float y = screenY - cardHeight - 10;
             // Keep the attachment visible: a label above the viewport is simply hidden.
-            if (y < 0 || screenY > logicalHeight - ShortcutHeight) continue;
+            if (y < 0 || screenY > logicalHeight) continue;
 
             canvas.DrawRect(x, y, cardWidth, cardHeight, Gui.Theme.PanelBg,
-                Gui.Theme.PanelBorder, strokeWidth: 1, radius: 6);
+                Gui.Theme.PanelBorder, strokeWidth: 1, radius: 2);
             canvas.DrawText(label.Title, x + 10, y + 9, size: titleFontSize, color: AccentInk,
                 maxWidth: textWidth, wrap: TextWrapMode.WordWrap);
             canvas.DrawText(label.Description, x + 10, y + titleSize.Y + 15, size: 13,

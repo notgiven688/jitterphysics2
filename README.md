@@ -10,13 +10,9 @@ Jitter Physics 2 is a fast, dependency-free physics engine written in C#, with r
 
 ▶️ Watch the demos and explore the docs at **[jitterphysics.com](https://jitterphysics.com/)**.
 
----
-
-<a href="./media/screenshots/jitter_screenshot0.png"><img src="./media/screenshots/jitter_screenshot0.png" alt="01 · Spiral Stack — a twisting tower of blue and orange blocks" width="49%"/></a>
-<a href="./media/screenshots/jitter_screenshot1.png"><img src="./media/screenshots/jitter_screenshot1.png" alt="02 · Convex Decomposition — teapots tumbling into a pile" width="49%"/></a>
-
-<a href="./media/screenshots/jitter_screenshot2.png"><img src="./media/screenshots/jitter_screenshot2.png" alt="17 · Cloth — a suspended sheet supporting three rigid bodies" width="49%"/></a>
-<a href="./media/screenshots/jitter_screenshot4.png"><img src="./media/screenshots/jitter_screenshot4.png" alt="25 · Colosseum — concentric walls built from thousands of blocks" width="49%"/></a>
+<p align="center">
+  <a href="https://jitterphysics.com/"><img src="./media/screenshots/jitter-demo.gif" width="512" alt="Four Jitter Physics 2 demos in sequence — Colosseum, Cloth, Rope Twister, and Wooden Mannequins."/></a>
+</p>
 
 ## Getting Started
 
@@ -71,10 +67,6 @@ git clone https://github.com/notgiven688/jitterphysics2.git
 cd jitterphysics2/src/JitterDemo
 dotnet run -c Release
 ```
-
-JitterDemo opens on **Spiral Stack**. Drag a block with the left mouse button or press `Space` to launch a cube. Press `F2` to search by scene name or number and `F1` to see the controls for the current scene.
-
-Press `K` to pause or resume, `.` to advance one physics step, and `R` to restart. Press `I` to toggle the inspector or `H` to hide and restore the entire interface.
 
 JitterDemo uses [GLFW](https://www.glfw.org/) for accessing OpenGL and managing windows, and [VellumUI](https://www.nuget.org/packages/VellumUI/) for the demo UI overlay. The project contains the GLFW native binaries in precompiled form.
 

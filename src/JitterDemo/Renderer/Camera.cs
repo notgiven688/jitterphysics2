@@ -12,6 +12,7 @@ public class Camera
     public Vector3 Direction { get; protected set; }
 
     public float FieldOfView { get; set; } = MathF.PI / 4f;
+    public float FramingAspect { get; set; } = 1f;
 
     public double Theta { get; set; } = Math.PI / 2.0;
     public double Phi { get; set; }
@@ -37,9 +38,9 @@ public class Camera
 
     public virtual void Update(Keyboard keyboard, Mouse mouse, float aspect, float elapsed) { }
 
-    // Preserve the horizontal framing in portrait windows.
+    // Preserve horizontal framing when the viewport is narrower than the scene.
     public float VerticalFieldOfView(float aspect) =>
-        2 * MathF.Atan(MathF.Tan(FieldOfView / 2) / Math.Max(0.25f, Math.Min(1, aspect)));
+        2 * MathF.Atan(MathF.Tan(FieldOfView / 2) * Math.Max(1f, FramingAspect / Math.Max(0.25f, aspect)));
 
     public void UpdateMatrices(float aspect)
     {
@@ -54,7 +55,7 @@ public class Camera
 
 public class FreeCamera : Camera
 {
-    public float MoveSpeed { get; set; } = 10f;
+    public float MoveSpeed { get; set; } = 40f;
 
     public override void Update(Keyboard keyboard, Mouse mouse, float aspect, float elapsed)
     {
@@ -73,7 +74,7 @@ public class FreeCamera : Camera
 
         if (movement.LengthSquared() > 0.1f) movement = Vector3.Normalize(movement);
         bool fast = keyboard.IsKeyDown(Keyboard.Key.LeftShift) || keyboard.IsKeyDown(Keyboard.Key.RightShift);
-        Position += (fast ? 4 : 1) * MoveSpeed * elapsed * movement;
+        Position += (fast ? 2 : 1) * MoveSpeed * elapsed * movement;
 
         UpdateMatrices(aspect);
     }

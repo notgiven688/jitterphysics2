@@ -189,7 +189,7 @@ public class Demo20 : IDemo
     public void DrawUpdate()
     {
         var tm = RenderWindow.Instance.GetDrawable<Dragon>();
-        tm.Push(Matrix4.Identity, new Vector3(0.43f, 0.72f, 0.78f));
+        tm.Push(Matrix4.Identity, new Vector3(0.69f, 0.68f, 0.65f));
     }
 
     public void CleanUp()

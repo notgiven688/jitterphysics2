@@ -37,14 +37,6 @@ public class Demo38 : IDemo
     private const float StrandCircle = 0.6f;
     private const float Sag = 1.5f;
 
-    private static readonly Vector3[] StrandColors =
-    [
-        new(0.85f, 0.25f, 0.25f),
-        new(0.25f, 0.75f, 0.35f),
-        new(0.95f, 0.95f, 0.95f),
-        new(0.25f, 0.45f, 0.9f)
-    ];
-
     private readonly List<(SoftBodyRope Rope, Vector3 Color)> ropes = new();
     private Playground pg = null!;
     private RopeCollisionFilter? ropeFilter;
@@ -89,6 +81,7 @@ public class Demo38 : IDemo
         // Attach just off the inner faces, so the first segment does not start inside the cubes.
         float attachOffset = 0.5f * CubeSize + 1.5f * Radius;
 
+        var strandColors = ColorGenerator.ShuffledPalette();
         for (int s = 0; s < Strands; s++)
         {
             float angle = (s + 0.5f) * 2.0f * MathF.PI / Strands;
@@ -110,7 +103,7 @@ public class Demo38 : IDemo
             AttachEnd(world, rope, rope.Vertices[0], leftCube);
             AttachEnd(world, rope, rope.Vertices[^1], rightCube);
 
-            ropes.Add((rope, StrandColors[s % StrandColors.Length]));
+            ropes.Add((rope, strandColors[s]));
         }
     }
 

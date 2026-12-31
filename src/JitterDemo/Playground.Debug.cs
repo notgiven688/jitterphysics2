@@ -11,6 +11,7 @@ namespace JitterDemo;
 
 public partial class Playground : RenderWindow
 {
+    private bool softBodyWireframe;
     private bool debugDrawIslands;
     private bool debugDrawContacts;
     private bool debugDrawShapeBounds;
@@ -20,6 +21,7 @@ public partial class Playground : RenderWindow
     private bool debugDrawTree;
     private int debugDrawTreeDepth = 1;
 
+    internal bool SoftBodyWireframe => softBodyWireframe;
     public bool IsConstraintDebugDrawEnabled => debugDrawConstraints;
 
     private readonly Action<TreeBox, int> drawBox;
@@ -42,6 +44,15 @@ public partial class Playground : RenderWindow
 
     private void DebugDraw()
     {
+        // Show where the grab constraint pulls, even when the body lags behind the cursor.
+        if (!hideUi && grabConstraint is { IsValid: true })
+        {
+            const uint amber = 0xffb738ff;
+            Vector3 anchor = Conversion.FromJitter(grabConstraint.Anchor1);
+            DebugRenderer.PushLine(amber, anchor, Conversion.FromJitter(grabConstraint.Anchor2));
+            DebugRenderer.PushPoint(amber, anchor, hitDistance * 0.005f);
+        }
+
         if (debugDrawBodies)
         {
             bool wireframe = DebugRenderer.WireframeTriangles;

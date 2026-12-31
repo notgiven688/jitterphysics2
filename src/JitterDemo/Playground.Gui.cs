@@ -12,19 +12,22 @@ namespace JitterDemo;
 
 public partial class Playground
 {
-    private static readonly Color Bar = new(250, 249, 245);
-    private static readonly Color Panel = new(242, 242, 238);
-    private static readonly Color Line = new(199, 205, 211);
-    private static readonly Color Ink = new(22, 38, 63);
-    private static readonly Color Muted = new(76, 94, 116);
-    private static readonly Color Hover = new(255, 237, 220);
-    private static readonly Color Selection = new(255, 222, 187);
+    private bool darkTheme;
+    private bool themeToggleRequested;
+
+    private Color Bar => darkTheme ? new(32, 36, 42) : new(250, 249, 245);
+    private Color Panel => darkTheme ? new(40, 45, 52) : new(242, 242, 238);
+    private Color Line => darkTheme ? new(76, 85, 96) : new(199, 205, 211);
+    private Color Ink => darkTheme ? new(240, 242, 245) : new(22, 38, 63);
+    private Color Muted => darkTheme ? new(179, 192, 207) : new(76, 94, 116);
+    private Color Hover => darkTheme ? new(72, 53, 41) : new(255, 237, 220);
+    private Color Selection => darkTheme ? new(97, 63, 34) : new(255, 222, 187);
     private static readonly Color AccentFill = new(255, 158, 42);
-    private static readonly Color Accent = new(221, 87, 0);
-    private static readonly Color AccentInk = new(176, 64, 0);
-    private static readonly Color Live = new(0, 115, 98);
-    private static readonly Color PlotBackground = new(255, 253, 249);
-    private static readonly Color Trace = Accent;
+    private Color Accent => darkTheme ? AccentFill : new(221, 87, 0);
+    private Color AccentInk => darkTheme ? new(255, 184, 96) : new(176, 64, 0);
+    private Color Live => darkTheme ? new(90, 214, 191) : new(0, 115, 98);
+    private Color PlotBackground => darkTheme ? new(26, 30, 36) : new(255, 253, 249);
+    private Color Trace => Accent;
 
     private UiFont regular = null!;
     private UiFont bold = null!;
@@ -32,16 +35,16 @@ public partial class Playground
     private readonly HashSet<UiMouseButton> uiDownMouseButtons = new();
     private readonly StringBuilder uiTextInput = new();
 
-    private const int ToolbarHeight = 62;
+    internal const int ToolbarHeight = 48;
     private const int SidebarWidth = 316;
     private bool hideUi;
     private bool hoveringButton;
-    private bool? showInspector;
-    private bool InspectorVisible => showInspector ?? Width >= 860;
-    private int InspectorWidth => !hideUi && InspectorVisible ? Math.Min(SidebarWidth, Math.Max(0, Width - 1)) : 0;
-    protected override int ViewWidth => Math.Max(1, Width - InspectorWidth);
+    private bool showInspector;
+    private int InspectorWidth => !hideUi && showInspector ? Math.Min(SidebarWidth, Math.Max(0, Width - 1)) : 0;
+    private int WorkspaceWidth => Math.Max(1, Width - InspectorWidth);
+    // Let the inspector cover the scene on narrow windows instead of crushing the camera frustum.
+    protected override int ViewWidth => WorkspaceWidth < 280 ? Math.Max(1, Width) : WorkspaceWidth;
     protected override int ViewHeight => Math.Max(1, hideUi ? Height : Height - ToolbarHeight);
-    private int ShortcutHeight => !hideUi && ViewWidth >= 200 && ViewHeight >= 260 ? 34 : 0;
 
     private bool paused;
     private bool singleStep;
@@ -61,14 +64,19 @@ public partial class Playground
         regular = UiFont.Merge(UiFont.Source(UiFonts.DefaultSans), icons);
         bold = UiFont.Merge(UiFont.Source(UiFonts.DefaultSansBold), icons);
         Gui.FontStack = regular;
-        Gui.DefaultFontSize = 19;
+        Gui.DefaultFontSize = 18;
         Gui.RootPadding = 0;
         Gui.Lcd = false;
+        ApplyGuiTheme();
+    }
+
+    private void ApplyGuiTheme()
+    {
         Gui.Theme = new Theme
         {
             Accent = Accent, FocusBorder = Accent, SurfaceBg = Color.Transparent, PanelBg = Panel, PanelBorder = Line,
             TextPrimary = Ink, TextSecondary = Muted, TextMuted = Muted, WindowTitleText = AccentInk,
-            UseLcdText = false, Gap = 8, BorderRadius = 3, Separator = Line,
+            UseLcdText = false, Gap = 8, BorderRadius = 2, Separator = Line,
             ButtonBg = Bar, ButtonBgHover = Hover, ButtonBgPressed = Selection,
             ButtonBorder = Line, ButtonBorderHover = Accent, ButtonBorderPressed = Accent,
             PopupBg = Panel, PopupBorder = Line, PopupPadding = new EdgeInsets(14),
@@ -81,16 +89,20 @@ public partial class Playground
             SelectableBorder = Color.Transparent, SelectableBorderHover = Color.Transparent,
             SelectableBorderSelected = Accent, SelectableBorderPressed = Accent,
             ScrollAreaBg = Color.Transparent, ScrollAreaBorder = Color.Transparent, ScrollbarTrack = Color.Transparent,
-            ScrollbarThumb = new Color(161, 175, 190), ScrollbarThumbHover = Muted, ScrollbarThumbActive = Accent,
+            ScrollbarThumb = darkTheme ? new Color(102, 117, 134) : new Color(161, 175, 190),
+            ScrollbarThumbHover = Muted, ScrollbarThumbActive = Accent,
             ScrollbarWidth = 6, ScrollWheelStep = 52,
             SliderBg = Bar, SliderBgHover = Hover, SliderBgActive = Bar,
-            SliderFill = new Color(255, 196, 128), SliderFillActive = AccentFill,
-            SliderBorder = Line, SliderFillText = Ink, SliderHeight = 30, SliderBlockWidthFactor = 0.18f,
+            SliderFill = darkTheme ? new Color(230, 150, 70) : new Color(255, 196, 128), SliderFillActive = AccentFill,
+            SliderBorder = Line, SliderFillText = darkTheme ? Bar : Ink, SliderHeight = 30, SliderBlockWidthFactor = 0.18f,
             ToggleBg = Line, ToggleBorder = Line, ToggleBgActive = Accent,
-            ToggleBorderActive = Accent, ToggleIndicator = Color.White, ToggleBgHover = Hover,
+            ToggleBorderActive = Accent, ToggleIndicator = darkTheme ? Bar : Color.White, ToggleBgHover = Hover,
             ToggleBorderHover = Accent, ToggleBgPressed = Selection, ToggleBorderPressed = Accent,
-            SwitchThumb = new Color(128, 128, 125), SwitchThumbHover = new Color(40, 40, 38),
-            SwitchTrack = new Color(229, 229, 226), SwitchBorder = new Color(184, 184, 179),
+            SwitchThumb = darkTheme ? Muted : new Color(128, 128, 125),
+            SwitchThumbHover = darkTheme ? Ink : new Color(40, 40, 38),
+            SwitchThumbActive = darkTheme ? Bar : Color.White,
+            SwitchTrack = darkTheme ? Bar : new Color(229, 229, 226),
+            SwitchBorder = darkTheme ? Line : new Color(184, 184, 179),
             PlotBg = PlotBackground, PlotFill = Trace.WithAlpha(70), PlotBorder = Line,
             CollapsingHeaderBg = Color.Transparent, CollapsingHeaderBgOpen = Color.Transparent,
             CollapsingHeaderBgHover = Hover, CollapsingHeaderBgPressed = Selection, TreeIndent = 0
@@ -127,14 +139,20 @@ public partial class Playground
         // keyboard controls away. Leave keyboard navigation and text entry alone.
         if (!popupOpen && Mouse.ButtonPressEnd(Mouse.Button.Left)) Gui.ClearFocus();
         Gui.EndFrame();
+
+        // Change both the canvas colors and Vellum controls between frames.
+        if (themeToggleRequested)
+        {
+            themeToggleRequested = false;
+            darkTheme = !darkTheme;
+            ApplyGuiTheme();
+        }
         if (hoveringButton) Gui.Platform.SetCursor(UiCursor.PointingHand);
 
         if (!Mouse.IsButtonDown(Mouse.Button.Left)) pressedButton = null;
         WantsCaptureKeyboard = popupOpen || Gui.WantsCaptureKeyboard;
-        // A drag that started in the scene can continue across the shortcut strip.
-        bool overShortcuts = !grabbing && ShortcutHeight > 0 && mouse.Y >= Height - ShortcutHeight;
         WantsCaptureMouse = popupOpen || Gui.WantsCaptureMouse || pressedButton != null ||
-                            mouse.X >= ViewWidth || mouse.Y < Height - ViewHeight || overShortcuts;
+                            mouse.X >= WorkspaceWidth || mouse.Y < Height - ViewHeight;
         if (!WantsCaptureMouse && (Mouse.ButtonPressBegin(Mouse.Button.Left) || grabbing)) Pick();
         if (!Mouse.IsButtonDown(Mouse.Button.Left)) ClearGrab();
     }
@@ -146,7 +164,7 @@ public partial class Playground
         using (Gui.Row())
         {
             Gui.ItemSpacing(0);
-            Gui.Canvas(ViewWidth, ViewHeight, DrawViewport);
+            Gui.Canvas(WorkspaceWidth, ViewHeight, DrawViewport);
             if (InspectorWidth > 0)
             {
                 using (Gui.FixedWidth(InspectorWidth)) DrawInspector(Gui);
@@ -174,7 +192,8 @@ public partial class Playground
         if (Keyboard.KeyPressBegin(Keyboard.Key.R)) requestedScene = selectedDemoIndex;
         if (Keyboard.KeyPressBegin(Keyboard.Key.F)) ResetCamera();
         if (Keyboard.KeyPressBegin(Keyboard.Key.L)) Shadow.AmbientOcclusion = !Shadow.AmbientOcclusion;
-        if (Keyboard.KeyPressBegin(Keyboard.Key.I)) showInspector = !InspectorVisible;
+        if (Keyboard.KeyPressBegin(Keyboard.Key.T)) themeToggleRequested = true;
+        if (Keyboard.KeyPressBegin(Keyboard.Key.I)) showInspector = !showInspector;
         if (Keyboard.KeyPressBegin(Keyboard.Key.LeftBracket)) requestedScene = selectedDemoIndex - 1;
         if (Keyboard.KeyPressBegin(Keyboard.Key.RightBracket)) requestedScene = selectedDemoIndex + 1;
         if (Keyboard.KeyPressBegin(Keyboard.Key.H)) hideUi = !hideUi;
@@ -206,14 +225,14 @@ public partial class Playground
     {
         ui.ItemSpacing(10);
         ui.FontStack = bold;
-        ui.Label($"Scenes   ·   {scenes.Length}", size: 23);
+        ui.Label("Scenes", size: 21);
         ui.FontStack = regular;
         if (focusSearch)
         {
             ui.RequestFocus(UiWidgetKind.TextField, "search");
             focusSearch = false;
         }
-        var search = ui.TextField("search", ref sceneQuery, placeholder: "Find a scene or category");
+        var search = ui.TextField("search", ref sceneQuery, placeholder: "Search by name, number or category");
         ui.ScrollArea("scene-list", ui.AvailableWidth, Math.Clamp(Height - 210, 46, 490), list =>
         {
             list.ItemSpacing(2);
@@ -260,7 +279,7 @@ public partial class Playground
         else
         {
             TableRow(ui, "Move camera", "W A S D");
-            TableRow(ui, "Move faster", "Shift");
+            TableRow(ui, "Move twice as fast", "Shift");
             TableRow(ui, "Look around", "Right drag");
         }
         TableRow(ui, "Grab a body", "Left drag");
@@ -275,6 +294,7 @@ public partial class Playground
         TableRow(ui, "Browse scenes", "F2");
         TableRow(ui, "Toggle multithreading", "M");
         TableRow(ui, "Toggle inspector", "I");
+        TableRow(ui, "Toggle dark mode", "T");
         TableRow(ui, "Hide or show interface", "H");
         TableRow(ui, "Show controls", "F1");
         TableRow(ui, "Dismiss or quit", "Esc");

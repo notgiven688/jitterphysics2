@@ -30,8 +30,6 @@ public sealed class FractureFragment(RigidBody body, JVector[] localVertices, Ve
 
 public sealed class FractureFragmentsDrawable : MutableMeshDrawable
 {
-    private static readonly Vector3 InactiveTintBoost = new(0.2f, 0.2f, 0.2f);
-
     private readonly List<FractureFragment> fragments = new();
 
     public FractureFragmentsDrawable()
@@ -108,8 +106,6 @@ public sealed class FractureFragmentsDrawable : MutableMeshDrawable
             if (fragment.Body.Handle.IsZero) continue;
 
             ref RigidBodyData data = ref fragment.Body.Data;
-            UpdateFragmentTint(i, data.IsActive ? fragment.Color : fragment.Color + InactiveTintBoost);
-
             int offset = fragment.VertexOffset;
 
             for (int j = 0; j < fragment.LocalVertices.Length; j++)
@@ -121,15 +117,6 @@ public sealed class FractureFragmentsDrawable : MutableMeshDrawable
 
         RefreshGeometry();
         Push(Matrix4.Identity, Vector3.Zero);
-    }
-
-    private void UpdateFragmentTint(int fragmentIndex, Vector3 tint)
-    {
-        if (Groups == null || fragmentIndex >= Groups.Length) return;
-
-        MaterialSlot slot = Groups[fragmentIndex];
-        slot.Material.Tint = tint;
-        Groups[fragmentIndex] = slot;
     }
 }
 
@@ -580,7 +567,7 @@ public sealed class Demo31 : IDemo
                 body.ApplyImpulse(burst * (0.08f + 0.02f * fragment.Mass));
             }
 
-            fragments.Add(new FractureFragment(body, fragment.LocalVertices, ColorGenerator.GetColor(body.GetHashCode())));
+            fragments.Add(new FractureFragment(body, fragment.LocalVertices, ColorGenerator.NextColor()));
         }
     }
 

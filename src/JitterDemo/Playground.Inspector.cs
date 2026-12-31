@@ -102,7 +102,7 @@ public partial class Playground
 
     private void DrawInspector(Ui ui)
     {
-        const int tabsHeight = 54;
+        const int tabsHeight = 42;
         ui.ItemSpacing(0);
         ui.Canvas(InspectorWidth, tabsHeight, c =>
         {
@@ -117,7 +117,7 @@ public partial class Playground
                 bool hover = c.HitTest(x, 0, width, tabsHeight);
                 if (hover) c.FillRect(x, 0, width, tabsHeight - 1, Hover);
                 if (selected) c.FillRect(x + 14, tabsHeight - 2, width - 28, 2, Accent);
-                CenterText(c, title, x + width / 2, 27, 19, selected ? AccentInk : Muted);
+                CenterText(c, title, x + width / 2, tabsHeight / 2, 18, selected ? AccentInk : Muted);
                 if (Clicked(c, title, hover)) inspectorTab = tab;
             }
 
@@ -156,7 +156,7 @@ public partial class Playground
     private void Section(Ui ui, string title)
     {
         ui.FontStack = bold;
-        ui.Label(title, size: 21);
+        ui.Label(title, size: 19);
         ui.FontStack = regular;
     }
 
@@ -195,7 +195,7 @@ public partial class Playground
             }
 
             ui.FontStack = bold;
-            c.DrawText("Objects", 0, 0, 21, Ink);
+            c.DrawText("Objects", 0, 0, 19, Ink);
             ui.FontStack = regular;
             Cell("Total", c.Width - 75, 3, Muted, 17);
             Cell("Active", c.Width, 3, Muted, 17);
@@ -275,7 +275,7 @@ public partial class Playground
     private static float PlotLeft(UiCanvas c, float limit) =>
         MathF.Max(56, MathF.Ceiling(c.MeasureText(FormatTime(limit), 14).X) + 14);
 
-    private static void DrawPlotGrid(UiCanvas c, float left, float right, float top, float bottom, float limit)
+    private void DrawPlotGrid(UiCanvas c, float left, float right, float top, float bottom, float limit)
     {
         for (int i = 0; i < 8; i++)
             c.FillRect(MathF.Round(left + (right - left) * i / 8), top, 1, bottom - top, Line.WithAlpha(75));
@@ -329,6 +329,8 @@ public partial class Playground
     private void DrawDebugPanel(Ui ui)
     {
         Section(ui, "Viewport");
+        if (CurrentScene.Demo is Demo15 or Demo16)
+            ui.Checkbox("Soft body wireframe", ref softBodyWireframe);
         ui.Checkbox("Island bounds", ref debugDrawIslands);
         ui.Checkbox("Shape bounds", ref debugDrawShapeBounds);
         ui.Checkbox("Contacts", ref debugDrawContacts);
@@ -358,7 +360,7 @@ public partial class Playground
             $"SAH {treeCost[^1] / 1000f:N0}k   Peak {treeCost.Max() / 1000f:N0}k", scaleMin: 0f);
     }
 
-    private static void TableRow(Ui ui, string label, string value)
+    private void TableRow(Ui ui, string label, string value)
     {
         using (ui.Row())
         {

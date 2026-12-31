@@ -199,7 +199,6 @@ internal sealed class BuggyTrack : TriangleMeshDrawable
                 var crate = world.CreateRigidBody();
                 crate.AddShape(new BoxShape(0.8f));
                 crate.Position = new JVector(3.2f + (i + row * 0.5f) * 0.82f, 0.4f + row * 0.8f, -40);
-                crate.Tag = new RigidBodyTag(false) { Color = new Vector3(0.94f, 0.60f, 0.12f) };
             }
     }
 

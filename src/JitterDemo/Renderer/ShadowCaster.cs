@@ -22,16 +22,13 @@ public sealed class ShadowCaster
     /// Linear view-space ranges [near, far] for each cascade in cascade-order.
     public float[] CascadeSplits { get; set; } = { 26f, 86f };
 
-    public Vector3 LightDirection { get; set; } = Vector3.Normalize(new Vector3(-0.85f, 1.8f, 1.12f));
+    public Vector3 LightDirection { get; set; } = Vector3.Normalize(new Vector3(-0.45f, 1.75f, 1.33f));
 
     private readonly Shader depthShader;
     private readonly float[] splits = new float[CascadeCount];
 
-    // A separate camera-depth pass keeps the multisampled scene framebuffer intact.
-    private const int CameraDepthSize = 1024;
-    private readonly Texture2D cameraDepth = new();
-    private readonly Framebuffer cameraFramebuffer = new();
-    public bool AmbientOcclusion { get; set; } = true;
+    private readonly ScreenSpaceOcclusion occlusion = new();
+    public bool AmbientOcclusion { get; set; }
 
     public ShadowCaster()
     {
@@ -39,7 +36,8 @@ public sealed class ShadowCaster
         {
             var tex = new Texture2D();
             tex.Allocate(TextureFormat.Depth, ShadowMapSize, ShadowMapSize, TexelType.Float);
-            tex.SetMinMagFilter(TextureFilter.Nearest, TextureFilter.Nearest);
+            tex.SetMinMagFilter(TextureFilter.Linear, TextureFilter.Linear);
+            tex.SetDepthComparison(true);
             tex.SetWrap(TextureWrap.ClampToBorder);
             tex.SetBorderColor(new Vector4(1, 1, 1, 1));
 
@@ -50,10 +48,6 @@ public sealed class ShadowCaster
             depthFramebuffers[i] = fb;
         }
 
-        cameraDepth.Allocate(TextureFormat.Depth, CameraDepthSize, CameraDepthSize, TexelType.Float);
-        cameraDepth.SetMinMagFilter(TextureFilter.Nearest, TextureFilter.Nearest);
-        cameraDepth.SetWrap(TextureWrap.ClampToEdge);
-        cameraFramebuffer.AttachDepthTexture(cameraDepth);
         Framebuffer.Default.Bind();
 
         depthShader = new Shader(ShadowVs, ShadowFs);
@@ -81,14 +75,7 @@ public sealed class ShadowCaster
             drawCallback(CullMode.Front);
         }
 
-        if (AmbientOcclusion)
-        {
-            GLDevice.Viewport(0, 0, CameraDepthSize, CameraDepthSize);
-            cameraFramebuffer.Bind();
-            GLDevice.Clear(ClearFlags.Depth);
-            depthShader.Set("uDepthMatrix", camera.ProjectionMatrix * camera.ViewMatrix);
-            drawCallback(CullMode.Back);
-        }
+        if (AmbientOcclusion) occlusion.Render(camera, depthShader, drawCallback);
 
         Framebuffer.Default.Bind();
 
@@ -112,7 +99,7 @@ public sealed class ShadowCaster
         lit.Set("uCascadeSplits", splits);
         lit.Set("uSunDir", LightDirection);
         lit.Set("uAmbientOcclusion", AmbientOcclusion);
-        if (AmbientOcclusion) cameraDepth.Bind(4);
+        if (AmbientOcclusion) occlusion.Bind(4);
     }
 
     private void ComputeLightMatrices(Camera camera, int viewportW, int viewportH)

@@ -12,13 +12,15 @@ public class Demo15 : IDemo
     public string Description => "Soft-body spheres using spring-connected particles and internal pressure.";
 
     private readonly List<SoftBodySphere> spheres = new();
-    private World world = null!;
+    private Playground playground = null!;
+    private SoftBodySurface surface = null!;
 
     public void Build(Playground pg)
     {
         spheres.Clear();
 
-        world = pg.World;
+        playground = pg;
+        World world = pg.World;
 
         pg.AddFloor();
 
@@ -33,19 +35,25 @@ public class Demo15 : IDemo
             spheres.Add(sphere);
         }
 
+        surface = pg.GetDrawable<SoftBodySurface>();
+        surface.Configure(spheres, spheres[0].Triangles, smooth: true);
+
         world.SolverIterations = (4, 2);
         world.SubstepCount = 3;
     }
 
     public void DrawUpdate()
     {
-        var dr = RenderWindow.Instance.DebugRenderer;
+        bool wireframe = playground.SoftBodyWireframe;
+        if (!wireframe) surface.Draw(spheres);
 
+        var dr = playground.DebugRenderer;
+        uint color = wireframe ? DebugDrawColors.Green : 0x18202832;
         foreach (var sphere in spheres)
         {
             foreach (var spring in sphere.Springs)
             {
-                dr.PushLine(DebugRenderer.Color.Green, Conversion.FromJitter(spring.Body1.Position),
+                dr.PushLine(color, Conversion.FromJitter(spring.Body1.Position),
                     Conversion.FromJitter(spring.Body2.Position));
             }
         }

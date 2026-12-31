@@ -43,9 +43,10 @@ public class Demo35 : IDemo
         // Capsules and cylinders are built along Y. Lay them along Z so they roll along X.
         JQuaternion lying = JQuaternion.CreateRotationX(MathF.PI / 2.0f);
 
-        sphere = CreateRoller(new SphereShape(0.5f), new Vector3(0.85f, 0.75f, 0.25f));
-        capsule = CreateRoller(new CapsuleShape(0.25f, 1.0f), new Vector3(0.25f, 0.65f, 0.85f));
-        cylinder = CreateRoller(new CylinderShape(1.0f, 0.25f), new Vector3(0.85f, 0.35f, 0.3f));
+        var colors = ColorGenerator.ShuffledPalette();
+        sphere = CreateRoller(new SphereShape(0.5f), colors[0]);
+        capsule = CreateRoller(new CapsuleShape(0.25f, 1.0f), colors[1]);
+        cylinder = CreateRoller(new CylinderShape(1.0f, 0.25f), colors[2]);
 
         capsule.Orientation = lying;
         cylinder.Orientation = lying;
