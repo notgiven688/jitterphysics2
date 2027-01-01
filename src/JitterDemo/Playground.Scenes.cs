@@ -46,7 +46,8 @@ public partial class Playground
         new(new Demo34(), "Constraints", new(10, 8, 14), new(3, 4, 0)),
         new(new Demo37(), "Constraints", new(6, 6, 13), new(0, 3, 0)),
         new(new Demo38(), "Soft bodies", new(3, 9, 18), new(0, 4, 0)),
-        new(new Demo40(), "Vehicles", new(4.35f, 1.60f, 3.65f), new(0, 0.91f, 8))
+        new(new Demo40(), "Vehicles", new(4.35f, 1.60f, 3.65f), new(0, 0.91f, 8)),
+        new(new Demo42(), "Collision", new(0, 18.45f, 14.2f), new(0, 1.45f, 2.1f), FramingAspect: 1.28f)
     ];
 
     private double sceneStarted;
