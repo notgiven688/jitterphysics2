@@ -97,7 +97,7 @@
 
   <h1 id="Jitter2_Dynamics_ContactData_Contact" data-uid="Jitter2.Dynamics.ContactData.Contact" class="text-break">
     <span dir="auto">Struct ContactData.Contact</span>
-  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L541"><i class="bi bi-code-slash"></i></a>
+  <a class="header-action link-secondary" title="View Source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L544"><i class="bi bi-code-slash"></i></a>
   </h1>
 
   <div class="facts text-secondary">
@@ -168,7 +168,8 @@ Do not cache or store references to this structure across simulation steps.
   </summary>
   <div class="api-description">
 
-  <div class="markdown level1 summary"><p>Velocity bias for restitution or predicted separation.</p>
+  <div class="markdown level1 summary"><p>Velocity bias for restitution or predicted separation. Until the first solver preparation,
+a new discrete contact stores the approach speed here if it exceeds the restitution threshold.</p>
 </div>
   <div class="markdown level1 conceptual"></div>
 
@@ -192,7 +193,7 @@ Do not cache or store references to this structure across simulation steps.
 
 
 
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L559"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L565"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
   </div>
   </details>
 
@@ -229,7 +230,7 @@ Do not cache or store references to this structure across simulation steps.
 
 
 
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L565"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L571"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
   </div>
   </details>
 
@@ -266,7 +267,7 @@ Do not cache or store references to this structure across simulation steps.
 
 
 
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L562"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L568"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
   </div>
   </details>
 
@@ -306,7 +307,7 @@ public JVector RelativePosition1</code></pre>
 
 
 
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L587"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L593"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
   </div>
   </details>
 
@@ -346,7 +347,7 @@ public JVector RelativePosition2</code></pre>
 
 
 
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L595"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L601"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
   </div>
   </details>
 
@@ -388,7 +389,7 @@ public JVector RelativePosition2</code></pre>
 
 
 
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L628"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L634"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
   </div>
   </details>
 
@@ -426,7 +427,7 @@ public JVector RelativePosition2</code></pre>
 
 
 
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L633"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L639"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
   </div>
   </details>
 
@@ -464,7 +465,7 @@ public JVector RelativePosition2</code></pre>
 
 
 
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L638"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L644"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
   </div>
   </details>
 
@@ -513,7 +514,7 @@ public readonly JVector GetRelativePosition2(in ContactData manifold)</code></pr
 
 
 
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L608"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L614"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
   </div>
   </details>
 
@@ -550,7 +551,7 @@ public readonly JVector GetRelativePosition2(in ContactData manifold)</code></pr
     <dd><p>Unit normal pointing from the first body toward the second.</p>
 </dd>
     <dt><code>newContact</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
-    <dd><p>Use <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">true</a> to clear cached impulses and compute restitution
+    <dd><p>Use <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">true</a> to clear cached impulses and record the approach speed
 for a new point. Use <a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/bool">false</a> to refresh an existing point.</p>
 </dd>
   </dl>
@@ -568,7 +569,7 @@ for a new point. Use <a href="https://learn.microsoft.com/dotnet/csharp/language
 
 
 
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L648"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L654"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
   </div>
   </details>
 
@@ -610,7 +611,7 @@ for a new point. Use <a href="https://learn.microsoft.com/dotnet/csharp/language
 
 
 
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L908"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L919"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
   </div>
   </details>
 
@@ -652,7 +653,7 @@ for a new point. Use <a href="https://learn.microsoft.com/dotnet/csharp/language
 
 
 
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L779"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L786"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
   </div>
   </details>
 
@@ -697,7 +698,7 @@ for a new point. Use <a href="https://learn.microsoft.com/dotnet/csharp/language
 
 
 
-<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L735"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
+<a class="api-source" href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L742"><i class="bi bi-code-slash" aria-hidden="true"></i> View source</a>
   </div>
   </details>
 
@@ -706,7 +707,7 @@ for a new point. Use <a href="https://learn.microsoft.com/dotnet/csharp/language
 </article>
 
         <div class="contribution d-print-none">
-          <a href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L541" class="edit-link">Edit this page</a>
+          <a href="https://github.com/notgiven688/jitterphysics2/blob/main/src/Jitter2/Dynamics/Contact.cs/#L544" class="edit-link">Edit this page</a>
         </div>
 
 

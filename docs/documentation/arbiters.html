@@ -120,7 +120,7 @@ The shape with the smaller ID comes first.</p>
 Through <code>arbiter.Handle.Data</code>, the underlying contact information can be read and modified:</p>
 <pre><code class="lang-cs">ref ContactData data = ref arbiter.Handle.Data;
 </code></pre>
-<p><code>ContactData</code> has four contact slots. <code>UsageMask</code> identifies the valid slots. The structure also stores the pair's friction and restitution; each is the maximum of the two bodies' values.</p>
+<p><code>ContactData</code> has four contact slots. <code>UsageMask</code> identifies the valid slots. The structure also stores the pair's friction and restitution. Each defaults to the larger of the two bodies' values.</p>
 <div class="CAUTION">
 <h5>Caution</h5>
 <p><strong>Lifetime</strong>
@@ -143,12 +143,16 @@ body.EndCollide += (Arbiter arb) =&gt;
 };
 </code></pre>
 <p><code>BeginCollide</code> can also occur for a predicted CCD contact before the shapes touch. <code>EndCollide</code> is raised when contact expires during a simulation step. Explicitly removing a body, shape, or arbiter does not raise <code>EndCollide</code>.</p>
-<p>Use these events to inspect contacts. For example, set friction when a contact pair begins:</p>
+<p>You can override friction and restitution for a shape pair in <code>BeginCollide</code>. This example uses the geometric mean for friction and the arithmetic mean for restitution.</p>
 <pre><code class="lang-cs">body.BeginCollide += (Arbiter arb) =&gt;
 {
-    arb.Handle.Data.Friction = 0.0f;
+    ref ContactData data = ref arb.Handle.Data;
+    data.Friction = MathF.Sqrt(arb.Body1.Friction * arb.Body2.Friction);
+    data.Restitution = (arb.Body1.Restitution + arb.Body2.Restitution) / 2;
 };
 </code></pre>
+<p>The solver uses the overridden restitution on the first impact, provided the approach speed exceeds the <a href="bodies.html#friction-and-restitution">restitution threshold</a>.</p>
+<p>Contacts predicted by CCD never apply restitution, regardless of the override.</p>
 <p>Since arbiters are per shape pair, a body with multiple shapes may trigger <code>BeginCollide</code> multiple times for the same opposing body—once for each shape pair.</p>
 <p>The order of the events within a step is not defined. With <code>SolveMode.Deterministic</code> they are raised in the order of the arbiter keys, which is the same on every run.</p>
 <h2 id="custom-arbiters">Custom arbiters</h2>

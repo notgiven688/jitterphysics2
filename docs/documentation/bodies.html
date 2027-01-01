@@ -261,7 +261,7 @@ for the precision-dependent tolerance.</p>
 <p>CCD contacts do not apply restitution.</p>
 <h2 id="friction-and-restitution">Friction and Restitution</h2>
 <p>Friction and restitution coefficients may be set through <code>body.Friction</code> and <code>body.Restitution</code>.
-For a collision of two bodies with different coefficients the maximum value of each body is taken.</p>
+By default, Jitter takes the larger of the two bodies' values for each coefficient. You can <a href="arbiters.html#collision-events">override the mixing rule in <code>BeginCollide</code></a> for each shape pair.</p>
 <p>Restitution is only applied when the bodies approach each other faster than <code>world.ContactSettings.RestitutionThreshold</code> (default <code>1</code> unit per second). Slower impacts are resolved as fully inelastic, which keeps resting and stacked bodies calm. Lower the threshold in scenes where slow bodies must keep bouncing. Contacts predicted by <a href="#continuous-collision-detection">CCD</a> never apply restitution.</p>
 <h2 id="collide-events">Collide events</h2>
 <p><code>RigidBody</code> provides two events: <code>BeginCollide</code> and <code>EndCollide</code>.
