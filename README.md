@@ -70,6 +70,8 @@ dotnet run -c Release
 
 JitterDemo uses [GLFW](https://www.glfw.org/) for accessing OpenGL and managing windows, and [VellumUI](https://www.nuget.org/packages/VellumUI/) for the demo UI overlay. The project contains the GLFW native binaries in precompiled form.
 
+JitterDemo includes an LLM-powered scene builder. [See how it works](./other/SceneBuilder/README.md).
+
 ## Features
 
 - Rigid-body and soft-body dynamics.
