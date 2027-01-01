@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using JitterDemo.Renderer.OpenGL;
 
 namespace JitterDemo.Renderer;
@@ -56,6 +57,7 @@ public class Camera
 public class FreeCamera : Camera
 {
     public float MoveSpeed { get; set; } = 40f;
+    internal IReadOnlySet<Keyboard.Key>? SceneKeys { get; set; }
 
     public override void Update(Keyboard keyboard, Mouse mouse, float aspect, float elapsed)
     {
@@ -64,16 +66,17 @@ public class FreeCamera : Camera
         Vector3 right = Vector3.Normalize(Vector3.Cross(Vector3.UnitY, Direction));
         Vector3 movement = Vector3.Zero;
 
+        bool fast = keyboard.IsKeyDown(Keyboard.Key.LeftShift) || keyboard.IsKeyDown(Keyboard.Key.RightShift);
+        bool Move(Keyboard.Key key) => keyboard.IsKeyDown(key) && (fast || SceneKeys?.Contains(key) != true);
         if (!IgnoreKeyboardInput && !keyboard.IsKeyDown(Keyboard.Key.LeftControl))
         {
-            if (keyboard.IsKeyDown(Keyboard.Key.W)) movement += Direction;
-            if (keyboard.IsKeyDown(Keyboard.Key.S)) movement -= Direction;
-            if (keyboard.IsKeyDown(Keyboard.Key.A)) movement += right;
-            if (keyboard.IsKeyDown(Keyboard.Key.D)) movement -= right;
+            if (Move(Keyboard.Key.W)) movement += Direction;
+            if (Move(Keyboard.Key.S)) movement -= Direction;
+            if (Move(Keyboard.Key.A)) movement += right;
+            if (Move(Keyboard.Key.D)) movement -= right;
         }
 
         if (movement.LengthSquared() > 0.1f) movement = Vector3.Normalize(movement);
-        bool fast = keyboard.IsKeyDown(Keyboard.Key.LeftShift) || keyboard.IsKeyDown(Keyboard.Key.RightShift);
         Position += (fast ? 2 : 1) * MoveSpeed * elapsed * movement;
 
         UpdateMatrices(aspect);

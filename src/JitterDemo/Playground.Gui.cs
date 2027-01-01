@@ -40,6 +40,7 @@ public partial class Playground
     private bool hideUi;
     private bool hoveringButton;
     private bool showInspector;
+    internal bool EditingInspectorText { get; set; }
     private int InspectorWidth => !hideUi && showInspector ? Math.Min(SidebarWidth, Math.Max(0, Width - 1)) : 0;
     private int WorkspaceWidth => Math.Max(1, Width - InspectorWidth);
     // Let the inspector cover the scene on narrow windows instead of crushing the camera frustum.
@@ -76,6 +77,7 @@ public partial class Playground
         {
             Accent = Accent, FocusBorder = Accent, SurfaceBg = Color.Transparent, PanelBg = Panel, PanelBorder = Line,
             TextPrimary = Ink, TextSecondary = Muted, TextMuted = Muted, WindowTitleText = AccentInk,
+            WindowTitleBg = Bar, WindowTitleBgHover = Hover,
             UseLcdText = false, Gap = 8, BorderRadius = 2, Separator = Line,
             ButtonBg = Bar, ButtonBgHover = Hover, ButtonBgPressed = Selection,
             ButtonBorder = Line, ButtonBorderHover = Accent, ButtonBorderPressed = Accent,
@@ -132,12 +134,13 @@ public partial class Playground
         else if (!popupOpen && !Gui.WantsCaptureKeyboard) HandleShortcuts();
 
         hoveringButton = false;
+        EditingInspectorText = false;
         if (hideUi) worldLabels.Clear();
         else DrawWorkspace(logicalWidth);
 
         // A mouse click on an inspector widget should not take the camera's
         // keyboard controls away. Leave keyboard navigation and text entry alone.
-        if (!popupOpen && Mouse.ButtonPressEnd(Mouse.Button.Left)) Gui.ClearFocus();
+        if (!popupOpen && !EditingInspectorText && Mouse.ButtonPressEnd(Mouse.Button.Left)) Gui.ClearFocus();
         Gui.EndFrame();
 
         // Change both the canvas colors and Vellum controls between frames.
@@ -170,6 +173,8 @@ public partial class Playground
                 using (Gui.FixedWidth(InspectorWidth)) DrawInspector(Gui);
             }
         }
+
+        if (CurrentScene.Demo is Demo43 builder) builder.DrawControls(Gui, WorkspaceWidth, ViewHeight);
 
         float popupWidth = Math.Clamp(Width - 24, 1, 420);
         float popupHeight = Math.Max(1, Height - ToolbarHeight - 22);

@@ -11,6 +11,7 @@ public interface IDemo
     public void DrawUpdate() { }
     /// <summary>Icon for the scene controls section, if this demo has one.</summary>
     public string? ControlsIcon => null;
+    public string ControlsTitle => "Scene controls";
     public void DrawGui(Ui ui) { }
     public string Name { get; }
     public string Description => string.Empty;

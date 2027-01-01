@@ -47,7 +47,8 @@ public partial class Playground
         new(new Demo37(), "Constraints", new(6, 6, 13), new(0, 3, 0)),
         new(new Demo38(), "Soft bodies", new(3, 9, 18), new(0, 4, 0)),
         new(new Demo40(), "Vehicles", new(4.35f, 1.60f, 3.65f), new(0, 0.91f, 8)),
-        new(new Demo42(), "Collision", new(0, 18.45f, 14.2f), new(0, 1.45f, 2.1f), FramingAspect: 1.28f)
+        new(new Demo42(), "Collision", new(0, 18.45f, 14.2f), new(0, 1.45f, 2.1f), FramingAspect: 1.28f),
+        new(new Demo43(), "Rigid bodies", new(8, 6, 14), Vector3.Zero, FramingAspect: 1.2f)
     ];
 
     private double sceneStarted;
@@ -56,11 +57,14 @@ public partial class Playground
     private Vector3 initialEye;
     private Vector3 initialTarget;
 
+    internal void RestartScene() => requestedScene = selectedDemoIndex;
+
     private void SwitchDemo(int index)
     {
         ClearGrab();
         if (selectedDemoIndex >= 0) CurrentScene.Demo.CleanUp();
         ResetScene();
+        int previousDemoIndex = selectedDemoIndex;
         selectedDemoIndex = (index + scenes.Length) % scenes.Length;
         CurrentScene.Demo.Build(this);
         if (CurrentScene.Demo.ControlsIcon != null) inspectorTab = InspectorTab.World;
@@ -69,6 +73,15 @@ public partial class Playground
         initialTarget = CurrentScene.Target;
         Camera.FieldOfView = CurrentScene.FieldOfViewDegrees * MathF.PI / 180f;
         Camera.FramingAspect = CurrentScene.FramingAspect;
+        if (CurrentScene.Demo is Demo43 && previousDemoIndex != selectedDemoIndex) showInspector = true;
+        if (CurrentScene.Demo is Demo43 { Bounds: { } bounds })
+        {
+            // Frame bodies and joint anchors without including the floor.
+            bounds.Min.Y = MathF.Min(0, bounds.Min.Y);
+            initialTarget = Conversion.FromJitter(bounds.Center);
+            float radius = MathF.Max(1.5f, (bounds.Max - bounds.Min).Length() / 2);
+            initialEye = initialTarget + Vector3.Normalize(initialEye) * (1.05f * radius / MathF.Sin(Camera.FieldOfView / 2));
+        }
         // The tower's height is a benchmark parameter. Frame the built stack
         // once so that resetting the view still works after it falls.
         var tree = World.DynamicTree;

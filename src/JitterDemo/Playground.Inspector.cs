@@ -10,6 +10,7 @@ namespace JitterDemo;
 public partial class Playground
 {
     private enum InspectorTab { World, Profiler, Debug }
+    private const int InspectorTabsHeight = 42;
     private InspectorTab inspectorTab;
     private const int HistoryLength = 100;
     private readonly float[] physicsTime = new float[HistoryLength];
@@ -102,7 +103,7 @@ public partial class Playground
 
     private void DrawInspector(Ui ui)
     {
-        const int tabsHeight = 42;
+        const int tabsHeight = InspectorTabsHeight;
         ui.ItemSpacing(0);
         ui.Canvas(InspectorWidth, tabsHeight, c =>
         {
@@ -160,6 +161,17 @@ public partial class Playground
         ui.FontStack = regular;
     }
 
+    internal static bool IsInspectorControlHovered(Ui ui, Response control)
+    {
+        // Vellum skips hover events on disabled controls. Keep their help accessible.
+        if (!control.Disabled) return control.Hovered;
+        var mouse = ui.MousePosition;
+        return mouse.Y >= ToolbarHeight + InspectorTabsHeight &&
+               mouse.X >= control.X && mouse.X < control.X + control.W &&
+               mouse.Y >= control.Y && mouse.Y < control.Y + control.H &&
+               !ui.IsPopupOpen("help") && !ui.IsPopupOpen("scenes");
+    }
+
     private void Divider(Ui ui)
     {
         ui.Spacing(ViewHeight < 700 ? 8 : 16);
@@ -170,7 +182,7 @@ public partial class Playground
     private void DrawWorldPanel(Ui ui)
     {
         IDemo demo = CurrentScene.Demo;
-        if (demo.ControlsIcon is string icon) Section(ui, $"{icon}  Scene controls");
+        if (demo.ControlsIcon is string icon) Section(ui, $"{icon}  {demo.ControlsTitle}");
         demo.DrawGui(ui);
         if (demo.ControlsIcon != null) Divider(ui);
 

@@ -165,6 +165,7 @@ public partial class Playground
             Demo40 => "Arrows to drive     Ctrl to brake     V for camera",
             Demo30 => "O / P to change cast",
             Demo31 => "B to break the targeted body",
+            Demo43 when !showInspector => "I to open scene builder",
             { ControlsIcon: not null } when !showInspector => "I to open scene controls",
             _ when c.Width < 315 => "Left drag to grab",
             _ => "Left drag to grab     Space to launch a cube"
