@@ -254,7 +254,11 @@ internal sealed unsafe class ContactSolverWide
 
                 ContactData.Contact.Flags flags = contact.Flag;
                 if ((flags & ContactData.Contact.Flags.AngularCcd) != 0) SetLane(ref impactLimit, lane, contact.Bias);
-                else if ((flags & ContactData.Contact.Flags.NewContact) != 0) SetLane(ref point.Bias, lane, contact.Bias);
+                else if ((flags & ContactData.Contact.Flags.NewContact) != 0)
+                {
+                    SetLane(ref point.Bias, lane, contact.Bias * contacts[lane]->Restitution);
+                }
+
                 if ((flags & ContactData.Contact.Flags.SkipWarmStart) == 0)
                 {
                     SetLane(ref warmNormal, lane, contact.AccumulatedNormal);

@@ -38,7 +38,7 @@ Through `arbiter.Handle.Data`, the underlying contact information can be read an
 ref ContactData data = ref arbiter.Handle.Data;
 ```
 
-`ContactData` has four contact slots. `UsageMask` identifies the valid slots. The structure also stores the pair's friction and restitution; each is the maximum of the two bodies' values.
+`ContactData` has four contact slots. `UsageMask` identifies the valid slots. The structure also stores the pair's friction and restitution. Each defaults to the larger of the two bodies' values.
 
 > [!CAUTION]
 > **Lifetime**
@@ -69,14 +69,18 @@ body.EndCollide += (Arbiter arb) =>
 
 `BeginCollide` can also occur for a predicted CCD contact before the shapes touch. `EndCollide` is raised when contact expires during a simulation step. Explicitly removing a body, shape, or arbiter does not raise `EndCollide`.
 
-Use these events to inspect contacts. For example, set friction when a contact pair begins:
+You can override friction and restitution for a shape pair in `BeginCollide`. This example uses the geometric mean for friction and the arithmetic mean for restitution.
 
 ```cs
 body.BeginCollide += (Arbiter arb) =>
 {
-    arb.Handle.Data.Friction = 0.0f;
+    ref ContactData data = ref arb.Handle.Data;
+    data.Friction = MathF.Sqrt(arb.Body1.Friction * arb.Body2.Friction);
+    data.Restitution = (arb.Body1.Restitution + arb.Body2.Restitution) / 2;
 };
 ```
+
+The solver uses the mixed restitution on the first impact. The [restitution threshold](bodies.md#friction-and-restitution) still applies, and predicted CCD contacts do not bounce.
 
 Since arbiters are per shape pair, a body with multiple shapes may trigger `BeginCollide` multiple times for the same opposing body—once for each shape pair.
 

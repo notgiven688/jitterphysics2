@@ -100,7 +100,10 @@ public struct ContactData
     /// <summary>Unique key identifying this arbiter's shape pair.</summary>
     public ArbiterKey Key;
 
-    /// <summary>Combined restitution coefficient for this contact pair.</summary>
+    /// <summary>
+    /// Combined restitution coefficient for this contact pair. Set it in
+    /// <see cref="RigidBody.BeginCollide"/> to override the default maximum for the first impact.
+    /// </summary>
     public Real Restitution;
     /// <summary>Combined friction coefficient for this contact pair.</summary>
     public Real Friction;
@@ -555,7 +558,10 @@ public struct ContactData
             AngularCcd = 1 << 3,
         }
 
-        /// <summary>Velocity bias for restitution or predicted separation.</summary>
+        /// <summary>
+        /// Velocity bias for restitution or predicted separation. Until the first solver preparation,
+        /// a new discrete contact stores the approach speed here if it exceeds the restitution threshold.
+        /// </summary>
         [FieldOffset(0)] public Real Bias;
 
         /// <summary>Position-correction bias computed from penetration depth.</summary>
@@ -642,7 +648,7 @@ public struct ContactData
         /// <param name="point1">World-space contact point on the first body.</param>
         /// <param name="point2">World-space contact point on the second body.</param>
         /// <param name="n">Unit normal pointing from the first body toward the second.</param>
-        /// <param name="newContact">Use <see langword="true"/> to clear cached impulses and compute restitution
+        /// <param name="newContact">Use <see langword="true"/> to clear cached impulses and record the approach speed
         /// for a new point. Use <see langword="false"/> to refresh an existing point.</param>
         /// <remarks>Use <see cref="ContactData.AddContact"/> to select a slot and maintain the usage mask.</remarks>
         public unsafe void Initialize(ContactData* cd, in JVector point1, in JVector point2,
@@ -709,7 +715,8 @@ public struct ContactData
                 }
                 else if (impactTime == 0 && relNormalVel < -cd->settings->RestitutionThreshold)
                 {
-                    Bias = -cd->Restitution * relNormalVel;
+                    // BeginCollide can still change restitution before the solver prepares this point.
+                    Bias = -relNormalVel;
                 }
 
                 if ((cd->UsageMask & MaskContactAll) == 0)
@@ -818,7 +825,11 @@ public struct ContactData
                 Real gapBias = penetration * timeStep.InverseStepDt * cd->settings->CcdRelaxationFactor;
                 Bias = angularSweep ? MathR.Max(Bias, gapBias) : gapBias;
             }
-            else if (angularSweep || (Flag & Flags.NewContact) == 0)
+            else if (!angularSweep && (Flag & Flags.NewContact) != 0)
+            {
+                Bias *= cd->Restitution;
+            }
+            else
             {
                 Bias = 0;
             }

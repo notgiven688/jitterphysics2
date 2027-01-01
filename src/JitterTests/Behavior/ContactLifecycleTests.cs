@@ -383,6 +383,60 @@ public class ContactLifecycleTests
 
     [TestCase(false)]
     [TestCase(true)]
+    public void BeginCollide_CustomFrictionMixing_AffectsFirstImpact(bool multiThread)
+    {
+        var (world, floor) = CreateFloorWorld();
+        using (world)
+        {
+            var sphere = AddSphereOnFloor(world, -2);
+            var control = AddSphereOnFloor(world, 2);
+            floor.Friction = (Real)0.25;
+            sphere.Friction = control.Friction = 1;
+            sphere.Damping = control.Damping = (0, 0);
+            const Real slidingSpeed = 20;
+            sphere.Velocity = control.Velocity = new JVector(slidingSpeed, -4, 0);
+
+            sphere.BeginCollide += arbiter =>
+            {
+                arbiter.Handle.Data.Friction = MathR.Sqrt(arbiter.Body1.Friction * arbiter.Body2.Friction);
+            };
+
+            world.Step(1f / 60f, multiThread);
+
+            // Both spheres keep sliding, so the horizontal speed drops by 4 times the friction coefficient.
+            Assert.That(sphere.Velocity.X, Is.EqualTo(slidingSpeed - 2).Within(slidingSpeed * Tolerance));
+            Assert.That(control.Velocity.X, Is.EqualTo(slidingSpeed - 4).Within(slidingSpeed * Tolerance));
+        }
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public void BeginCollide_CustomRestitutionMixing_AffectsFirstImpact(bool multiThread)
+    {
+        var (world, floor) = CreateFloorWorld();
+        using (world)
+        {
+            var sphere = AddSphereOnFloor(world, -2);
+            var control = AddSphereOnFloor(world, 2);
+            floor.Restitution = (Real)0.25;
+            sphere.Restitution = control.Restitution = (Real)0.75;
+            sphere.Damping = control.Damping = (0, 0);
+            sphere.Velocity = control.Velocity = new JVector(0, -4, 0);
+
+            sphere.BeginCollide += arbiter =>
+            {
+                arbiter.Handle.Data.Restitution = (arbiter.Body1.Restitution + arbiter.Body2.Restitution) / 2;
+            };
+
+            world.Step(1f / 60f, multiThread);
+
+            Assert.That(sphere.Velocity.Y, Is.EqualTo(2).Within(Tolerance));
+            Assert.That(control.Velocity.Y, Is.EqualTo(3).Within(Tolerance));
+        }
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
     public void CollideEvents_InDeterministicMode_FollowTheOrderOfTheArbiterKeys(bool multiThread)
     {
         var (world, floor) = CreateFloorWorld();
