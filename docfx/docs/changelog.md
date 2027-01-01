@@ -1,5 +1,10 @@
 # Changelog
 
+### Jitter 2.16.1 (2027-01-01)
+
+- Fixed restitution overrides in `BeginCollide` being ignored on the first impact.
+- Fixed shapes added to sleeping soft bodies being incorrectly marked as active.
+
 ### Jitter 2.16.0 (2026-12-30)
 
 - Improved contact manifold generation. Contact points are clipped to the overlapping features of both shapes, fixing incorrect contacts near ledges and improving stability on slightly tilted surfaces.
