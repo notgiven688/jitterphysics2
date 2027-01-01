@@ -80,7 +80,9 @@ body.BeginCollide += (Arbiter arb) =>
 };
 ```
 
-The solver uses the mixed restitution on the first impact. The [restitution threshold](bodies.md#friction-and-restitution) still applies, and predicted CCD contacts do not bounce.
+The solver uses the overridden restitution on the first impact, provided the approach speed exceeds the [restitution threshold](bodies.md#friction-and-restitution).
+
+Contacts predicted by CCD never apply restitution, regardless of the override.
 
 Since arbiters are per shape pair, a body with multiple shapes may trigger `BeginCollide` multiple times for the same opposing body—once for each shape pair.
 
