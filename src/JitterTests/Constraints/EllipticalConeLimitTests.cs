@@ -135,7 +135,7 @@ public class EllipticalConeLimitTests
     [TestCase(3.14158, 0.6, "Band")]
     public void SimulationRecoversIntoAllowedRegion(double angle, double azimuth, string kind)
     {
-        using World world = new()
+        using World world = new(null)
         {
             Gravity = JVector.Zero,
             AllowDeactivation = false,
@@ -154,7 +154,7 @@ public class EllipticalConeLimitTests
             JQuaternion.CreateFromAxisAngle(rotationAxis, (Real)angle);
         for (int i = 0; i < 400; i++)
         {
-            world.Step((Real)0.01, false);
+            world.Step((Real)0.01);
             Assert.That(Real.IsFinite(body.Orientation.LengthSquared()), Is.True);
             Assert.That(body.AngularVelocity.Length(), Is.LessThan((Real)100));
         }
@@ -167,14 +167,14 @@ public class EllipticalConeLimitTests
     public void AlignedAndOppositeAxesRecoverWithRestrictedRotation(
         [Values] bool opposite, [Values(MotionAxes.AngularX, MotionAxes.AngularY)] MotionAxes motion)
     {
-        using World world = new() { Gravity = JVector.Zero, AllowDeactivation = false };
+        using World world = new(null) { Gravity = JVector.Zero, AllowDeactivation = false };
         var cone = CreateCone(world);
         cone.SetLimits(AngularLimit.FromDegree(20, 60), AngularLimit.FromDegree(10, 25));
         cone.Softness = 0;
         cone.Body2.Damping = (0, 0);
         cone.Body2.AllowedMotion = motion;
         if (opposite) cone.Body2.Orientation = new JQuaternion(1, 0, 0, 0);
-        for (int i = 0; i < 200; i++) world.Step((Real)0.01, false);
+        for (int i = 0; i < 200; i++) world.Step((Real)0.01);
         Assert.That(EllipseValue(cone, 60, 25), Is.LessThanOrEqualTo((Real)1.003));
         Assert.That(EllipseValue(cone, 20, 10), Is.GreaterThanOrEqualTo((Real)0.997));
     }

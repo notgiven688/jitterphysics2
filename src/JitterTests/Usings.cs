@@ -5,6 +5,7 @@ global using Jitter2.Collision;
 global using Jitter2.Dynamics;
 global using Jitter2.Dynamics.Constraints;
 global using Jitter2.LinearMath;
+global using Jitter2.Parallelization;
 global using Jitter2.Collision.Shapes;
 
 #if USE_DOUBLE_PRECISION

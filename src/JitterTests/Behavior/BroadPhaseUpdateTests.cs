@@ -25,7 +25,7 @@ public class BroadPhaseUpdateTests
         world.CreateRigidBody().AddShape(shape);
         int before = shape.Updates;
 
-        world.DynamicTree.Update(false, 0);
+        world.DynamicTree.Update(0);
 
         Assert.That(shape.Updates, Is.EqualTo(before + 1));
     }
@@ -34,7 +34,7 @@ public class BroadPhaseUpdateTests
     [TestCase(true)]
     public void MovingSeparatedShapesIntoPairsReportsEachPairOnce(bool multiThread)
     {
-        using var world = new World();
+        using var world = new World(multiThread ? JitterThreadPool.Shared : null);
         var tree = world.DynamicTree;
         var shapes = new SphereShape[1024];
         for (int i = 0; i < shapes.Length; i++)
@@ -45,13 +45,13 @@ public class BroadPhaseUpdateTests
         }
 
         Assert.That(tree.HashSetInfo.Count, Is.Zero);
-        tree.EnumerateOverlaps((_, _) => Assert.Fail("Unexpected overlap"), multiThread);
+        tree.EnumerateOverlaps((_, _) => Assert.Fail("Unexpected overlap"), world.ParallelExecutor);
 
         // Bypass immediate proxy updates so the next batch must reinsert every leaf.
         for (int i = 0; i < shapes.Length; i++)
             shapes[i].RigidBody.Data.Position = new JVector(i / 2 * 4, 10, 0);
 
-        tree.Update(multiThread, 0);
+        tree.Update(0, world.ParallelExecutor);
         Assert.That(tree.UpdatedProxyCount, Is.EqualTo(shapes.Length));
         var hits = new Dictionary<IDynamicTreeProxy, IDynamicTreeProxy>();
         tree.EnumerateOverlaps((a, b) =>
@@ -68,7 +68,7 @@ public class BroadPhaseUpdateTests
     [TestCase(true)]
     public void ReactivatingUnmovedShapeRestoresPrunedPair(bool multiThread)
     {
-        using var world = new World();
+        using var world = new World(multiThread ? JitterThreadPool.Shared : null);
         var tree = world.DynamicTree;
         var first = new SphereShape(1);
         var second = new SphereShape(1);
@@ -79,11 +79,11 @@ public class BroadPhaseUpdateTests
         tree.DeactivateProxy(first);
         tree.DeactivateProxy(second);
         for (int i = 0; i < DynamicTree.PruningFraction && tree.HashSetInfo.Count != 0; i++)
-            tree.Update(false, 0);
+            tree.Update(0);
         Assert.That(tree.HashSetInfo.Count, Is.Zero);
 
         tree.ActivateProxy(first);
-        tree.Update(multiThread, 0);
+        tree.Update(0, world.ParallelExecutor);
 
         int hits = 0;
         tree.EnumerateOverlaps((_, _) => hits++);
@@ -156,7 +156,7 @@ public class BroadPhaseUpdateTests
     [TestCase(true, true)]
     public void CcdVelocityChangeUpdatesBroadphaseBeforeFirstStep(bool enableFirst, bool launchInPreStep)
     {
-        using var world = new World { Gravity = JVector.Zero };
+        using var world = new World(null) { Gravity = JVector.Zero };
 
         var wall = world.CreateRigidBody();
         wall.AddShape(new BoxShape(10, 10, (Real)0.02));
@@ -179,7 +179,7 @@ public class BroadPhaseUpdateTests
         if (launchInPreStep) world.PreStep += Launch;
         else Launch(default);
 
-        world.Step((Real)0.01, false);
+        world.Step((Real)0.01);
 
         Assert.That(bullet.Position.Z, Is.GreaterThan((Real)(-0.8)));
     }
@@ -190,9 +190,9 @@ public class BroadPhaseUpdateTests
     [TestCase(true, true)]
     public void VelocityChangeAfterImpulseOrShapeAttachmentUpdatesBroadphase(bool useImpulse, bool enableCcd)
     {
-        using var world = new World { Gravity = JVector.Zero };
-        world.Step((Real)0.005, false);
-        world.Stabilize((Real)0.02, 1, 0, false);
+        using var world = new World(null) { Gravity = JVector.Zero };
+        world.Step((Real)0.005);
+        world.Stabilize((Real)0.02, 1, 0);
 
         var bullet = world.CreateRigidBody();
         bullet.EnableCcd = enableCcd;
@@ -304,14 +304,14 @@ public class BroadPhaseUpdateTests
     [TestCase]
     public void MovingSleepingBody_ActivatesProxyOnNextStep()
     {
-        var world = new World();
+        var world = new World(null);
         world.Gravity = JVector.Zero;
         var body = world.CreateRigidBody();
         var shape = new SphereShape(1);
         body.AddShape(shape);
         body.DeactivationTime = TimeSpan.FromSeconds(1);
 
-        Helper.AdvanceWorld(world, 2, 1f / 100f, false);
+        Helper.AdvanceWorld(world, 2, 1f / 100f);
         Assert.That(body.IsActive, Is.False);
         Assert.That(world.DynamicTree.IsActive(shape), Is.False);
 
@@ -319,7 +319,7 @@ public class BroadPhaseUpdateTests
 
         Assert.That(world.DynamicTree.IsActive(shape), Is.False);
 
-        world.Step(1f / 100f, false);
+        world.Step(1f / 100f);
 
         Assert.That(body.IsActive, Is.True);
         Assert.That(world.DynamicTree.IsActive(shape), Is.True);

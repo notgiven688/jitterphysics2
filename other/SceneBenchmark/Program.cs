@@ -6,7 +6,6 @@ using System.Text.Json;
 using Jitter2;
 using Jitter2.Collision;
 using SceneBenchmark;
-using PhysicsThreads = Jitter2.Parallelization.ThreadPool;
 
 if (args.Length != 9)
     throw new ArgumentException("scene threads warmupSteps steps dt iterations relaxations substeps output.json");
@@ -17,22 +16,39 @@ int iterations = int.Parse(args[5]), relaxations = int.Parse(args[6]), substeps 
 if (threads < 1 || warmup < 0 || steps < 1 || !float.IsFinite(dt) || dt <= 0 || dt > 1f / 60 ||
     iterations < 1 || relaxations < 0 || substeps < 1) throw new ArgumentException("Invalid run settings.");
 if (File.Exists(args[8])) throw new IOException("Refusing to overwrite trial data.");
-bool multiThread = threads > 1;
-PhysicsThreads.Instance.ChangeThreadCount(threads);
+
+// Keep the same harness usable for comparisons against pre-executor revisions.
+#if LEGACY_WORLD_STEP
+var pool = Jitter2.Parallelization.ThreadPool.Instance;
+void Step(World world) => world.Step(dt, threads > 1);
+#else
+var pool = Jitter2.Parallelization.JitterThreadPool.Shared;
+void Step(World world) => world.Step(dt);
+#endif
+pool.ChangeThreadCount(threads);
+
+Scene CreateScene()
+{
+    var scene = new Scene(sceneName, iterations, relaxations, substeps);
+#if !LEGACY_WORLD_STEP
+    if (threads == 1) scene.World.ParallelExecutor = null;
+#endif
+    return scene;
+}
 
 try
 {
     // Warm the same code paths, then measure a fresh scene from simulation time zero.
     if (warmup > 0)
     {
-        using var warmScene = new Scene(sceneName, iterations, relaxations, substeps);
+        using var warmScene = CreateScene();
         for (int i = 0; i < warmup; i++)
         {
             warmScene.BeforeStep();
-            warmScene.World.Step(dt, multiThread);
+            Step(warmScene.World);
         }
     }
-    using var scene = new Scene(sceneName, iterations, relaxations, substeps);
+    using var scene = CreateScene();
     var world = scene.World;
     var initial = world.RawData;
     int bodyCount = initial.RigidBodies.Length;
@@ -59,7 +75,7 @@ try
     {
         scene.BeforeStep();
         long start = Stopwatch.GetTimestamp();
-        world.Step(dt, multiThread);
+        Step(world);
         stepMs[i] = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
         // Preallocated observations, outside the timed region; serialize after measurement.
         var data = world.RawData;
@@ -77,7 +93,7 @@ try
     long allocated = GC.GetTotalAllocatedBytes(true) - allocatedBefore;
     int[] collections = [GC.CollectionCount(0) - gcBefore[0], GC.CollectionCount(1) - gcBefore[1],
         GC.CollectionCount(2) - gcBefore[2]];
-    PhysicsThreads.Instance.PauseWorkers();
+    pool.PauseWorkers();
     foreach (ref var body in world.RawData.RigidBodies)
     {
         if (!float.IsFinite(body.Position.LengthSquared()) || !float.IsFinite(body.Velocity.LengthSquared()) ||
@@ -89,7 +105,7 @@ try
         throw new InvalidOperationException("Body count changed with sleeping disabled.");
     var result = new
     {
-        schemaVersion = 1, scene = sceneName, threads, multiThread, warmupSteps = warmup,
+        schemaVersion = 1, scene = sceneName, threads, warmupSteps = warmup,
         measuredSteps = steps, dt, iterations, relaxations, substeps, bodyCount, constraintCount,
         anchorCount = scene.Anchors.Count, precision = "single", finiteFinalState = true,
         runtime = RuntimeInformation.FrameworkDescription, serverGC = GCSettings.IsServerGC,
@@ -106,5 +122,5 @@ try
 }
 finally
 {
-    PhysicsThreads.Instance.PauseWorkers();
+    pool.PauseWorkers();
 }

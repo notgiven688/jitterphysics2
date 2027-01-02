@@ -17,20 +17,12 @@ using Jitter2.Dynamics.Constraints;
 using Jitter2.LinearMath;
 using Jitter2.Parallelization;
 using Jitter2.Unmanaged;
-using ThreadPool = Jitter2.Parallelization.ThreadPool;
-
-#if NET9_0_OR_GREATER
-using Lock = System.Threading.Lock;
-#else
-using Lock = System.Object;
-#endif
 
 namespace Jitter2;
 
 public sealed partial class World
 {
-    private static readonly Lock MultiThreadStepLock = new();
-
+    private readonly BatchRunner batchRunner = new();
     private readonly SlimBag<JHandle<ContactData>> brokenArbiters = [];
     // Contact creation already serializes appends under the memContacts lock.
     private readonly List<Arbiter> deferredArbiters = [];
@@ -38,7 +30,7 @@ public sealed partial class World
     private readonly List<Arbiter> retiredArbiters = [];
 
     /// <summary>
-    /// Profiling buckets for <see cref="DebugTimings"/>, representing stages of <see cref="Step(Real, bool)"/>.
+    /// Profiling buckets for <see cref="DebugTimings"/>, representing stages of <see cref="Step"/>.
     /// </summary>
     public enum Timings
     {
@@ -90,7 +82,7 @@ public sealed partial class World
     private readonly double[] debugTimings = new double[(int)Timings.Last];
 
     /// <summary>
-    /// Contains timings for the stages of the last call to <see cref="World.Step(Real, bool)"/>.
+    /// Contains timings for the stages of the last call to <see cref="World.Step"/>.
     /// Values are in milliseconds. Index using <c>(int)Timings.XYZ</c>.
     /// </summary>
     public ReadOnlySpan<double> DebugTimings => debugTimings;
@@ -99,29 +91,15 @@ public sealed partial class World
     /// Performs a single simulation step.
     /// </summary>
     /// <param name="dt">The duration of time to simulate in seconds. Should remain fixed and not exceed 1/60 s.</param>
-    /// <param name="multiThread">If <see langword="true"/>, uses the internal thread pool for parallel execution.
-    /// Set to <see langword="false"/> for single-threaded execution (useful for debugging or platforms without threading).</param>
     /// <remarks>
     /// The step is divided into <see cref="SubstepCount"/> substeps for improved stability.
     /// Do not step or modify this world from another thread while this call is running.
-    /// Multithreaded steps in different worlds wait for each other; single-threaded steps can run concurrently.
+    /// Different worlds can step concurrently. The built-in pool serializes individual dispatches.
     /// Step and substep events run on the calling thread. Collision filters may run concurrently
-    /// on worker threads when <paramref name="multiThread"/> is true.
+    /// on worker threads when <see cref="ParallelExecutor"/> is set.
     /// </remarks>
     /// <exception cref="ArgumentException">Thrown if <paramref name="dt"/> is negative or not finite.</exception>
-    public void Step(Real dt, bool multiThread = true)
-    {
-        if (!multiThread)
-        {
-            StepInternal(dt, false);
-            return;
-        }
-
-        lock (MultiThreadStepLock)
-            StepInternal(dt, true);
-    }
-
-    private void StepInternal(Real dt, bool multiThread)
+    public void Step(Real dt)
     {
         ThrowIfDisposed();
         AssertNullBody();
@@ -135,6 +113,7 @@ public sealed partial class World
                 return; // nothing to do
         }
 
+        var executor = BeginStep();
         try
         {
             Tracer.ProfileBegin(TraceName.Step);
@@ -152,13 +131,6 @@ public sealed partial class World
 
             timeStep = new TimeStep(dt, substeps);
 
-
-            if (multiThread)
-            {
-                // Signal the thread pool to spin up threads
-                ThreadPool.Instance.ResumeWorkers();
-            }
-
             // Start timer
             time = Stopwatch.GetTimestamp();
 
@@ -169,8 +141,8 @@ public sealed partial class World
 
             // Perform narrow phase detection.
             Tracer.ProfileBegin(TraceName.NarrowPhase);
-            DetectOverlaps(multiThread);
-            DiscoverCcdContacts(multiThread);
+            DetectOverlaps(executor);
+            DiscoverCcdContacts(executor);
             Tracer.ProfileEnd(TraceName.NarrowPhase);
             SetTime(Timings.NarrowPhase);
 
@@ -203,7 +175,7 @@ public sealed partial class World
 
                 // Contacts and constraints stay as they are between substeps: the substep callbacks
                 // must not change them. The last substep ends with the contact update of the step.
-                Solve(multiThread, solverIterations, velocityRelaxations, integrate: true, regroup: i == 0,
+                Solve(executor, solverIterations, velocityRelaxations, integrate: true, regroup: i == 0,
                     updateContacts: i == timeStep.SubstepCount - 1);
 
                 PostSubStep?.Invoke(timeStep);
@@ -213,12 +185,12 @@ public sealed partial class World
             SetTime(Timings.Solve);
 
             Tracer.ProfileBegin(TraceName.UpdateBodies);
-            ForeachActiveBody(multiThread);
+            ForeachActiveBody(executor);
             Tracer.ProfileEnd(TraceName.UpdateBodies);
             SetTime(Timings.UpdateBodies);
 
             Tracer.ProfileBegin(TraceName.BroadPhase);
-            DynamicTree.Update(multiThread, timeStep.StepDt);
+            DynamicTree.Update(timeStep.StepDt, executor);
             broadphaseStepDt = timeStep.StepDt;
             Tracer.ProfileEnd(TraceName.BroadPhase);
             SetTime(Timings.BroadPhase);
@@ -230,18 +202,42 @@ public sealed partial class World
         }
         finally
         {
-            PauseWorkers(multiThread);
+            EndStep(executor);
             Tracer.ProfileEnd(TraceName.Step);
         }
     }
 
-    private void PauseWorkers(bool multiThread)
+    private IParallelExecutor? BeginStep()
     {
-        if ((ThreadModel == ThreadModelType.Regular || !multiThread)
-            && ThreadPool.InstanceInitialized)
+        if (Interlocked.Exchange(ref stepGuard, 1) != 0)
+            throw new InvalidOperationException("This world is already being stepped.");
+
+        var executor = ParallelExecutor;
+        if (executor == null) return null;
+        try
         {
-            // Signal the thread pool that threads can go into a wait state.
-            ThreadPool.Instance.PauseWorkers();
+            if (executor.ThreadCount < 1)
+                throw new InvalidOperationException("The executor must provide at least one thread.");
+
+            executor.BeginStep();
+            return executor;
+        }
+        catch
+        {
+            Volatile.Write(ref stepGuard, 0);
+            throw;
+        }
+    }
+
+    private void EndStep(IParallelExecutor? executor)
+    {
+        try
+        {
+            executor?.EndStep();
+        }
+        finally
+        {
+            Volatile.Write(ref stepGuard, 0);
         }
     }
 
@@ -251,8 +247,6 @@ public sealed partial class World
     /// <param name="dt">The reference timestep in seconds used to scale bias and softness terms.</param>
     /// <param name="solverIterations">The number of solver iterations to execute.</param>
     /// <param name="relaxationIterations">The number of relaxation iterations to execute after solving.</param>
-    /// <param name="multiThread">If <see langword="true"/>, uses the internal thread pool for parallel execution.
-    /// Multithreaded calls are internally serialized across all worlds because the worker pool is process-wide.</param>
     /// <remarks>
     /// Useful after restoring a saved scene, before resuming <see cref="Step"/>.
     /// Only active contacts and constraints are solved. No new collisions are detected,
@@ -262,19 +256,7 @@ public sealed partial class World
     /// Thrown if <paramref name="dt"/> is negative or not finite, <paramref name="solverIterations"/>
     /// is less than 1, or <paramref name="relaxationIterations"/> is negative.
     /// </exception>
-    public void Stabilize(Real dt, int solverIterations, int relaxationIterations = 0, bool multiThread = true)
-    {
-        if (!multiThread)
-        {
-            StabilizeInternal(dt, solverIterations, relaxationIterations, false);
-            return;
-        }
-
-        lock (MultiThreadStepLock)
-            StabilizeInternal(dt, solverIterations, relaxationIterations, true);
-    }
-
-    private void StabilizeInternal(Real dt, int solverIterations, int relaxationIterations, bool multiThread)
+    public void Stabilize(Real dt, int solverIterations, int relaxationIterations = 0)
     {
         ThrowIfDisposed();
         AssertNullBody();
@@ -297,26 +279,20 @@ public sealed partial class World
 
         if (dt < Real.Epsilon) return; // nothing to do
 
+        var executor = BeginStep();
         try
         {
             timeStep = new TimeStep(dt, substeps);
-
-            if (multiThread)
-            {
-                ThreadPool.Instance.ResumeWorkers();
-            }
-
             CheckDeactivation();
-
 
             for (int i = 0; i < timeStep.SubstepCount; i++)
             {
-                Solve(multiThread, solverIterations, relaxationIterations, integrate: false);
+                Solve(executor, solverIterations, relaxationIterations, integrate: false);
             }
         }
         finally
         {
-            PauseWorkers(multiThread);
+            EndStep(executor);
         }
     }
 
@@ -337,7 +313,7 @@ public sealed partial class World
         Debug.Assert(rigidBody.InverseMassVector == JVector.Zero);
     }
 
-    private void ForeachActiveBody(bool multiThread)
+    private void ForeachActiveBody(IParallelExecutor? executor)
     {
 #if DEBUG
         foreach (var body in bodies)
@@ -350,15 +326,7 @@ public sealed partial class World
         }
 #endif
 
-        if (multiThread)
-        {
-            bodies.ParallelForBatch(256, updateBodies);
-        }
-        else
-        {
-            Parallel.Batch batch = new(0, bodies.ActiveCount);
-            UpdateBodies(batch);
-        }
+        batchRunner.RunBatches(executor, bodies.ActiveCount, 256, updateBodies);
     }
 
     // The threads find new and broken contacts in no fixed order. In deterministic mode both are

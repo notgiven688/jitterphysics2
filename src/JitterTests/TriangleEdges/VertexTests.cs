@@ -12,12 +12,12 @@ public class VertexTests
     [Test]
     public void BoxOnShallowPeak_KeepsTheVertexContact()
     {
-        using World world = new();
+        using World world = new(null);
         Ground(world, Peak((Real)(-0.04)));
         var box = world.CreateRigidBody();
         box.AddShape(new BoxShape(1));
         box.Position = new JVector(0, (Real)0.496, 0);
-        world.Step((Real)0.01, false);
+        world.Step((Real)0.01);
         Assert.That(box.Contacts, Is.Not.Empty);
     }
 
@@ -25,7 +25,7 @@ public class VertexTests
     [TestCase(true)]
     public void SphereAtSixTrianglePeak_KeepsOneRadialContact(bool sphereFirst)
     {
-        using World world = new();
+        using World world = new(sphereFirst ? JitterThreadPool.Shared : null);
         var sphere = sphereFirst ? new SphereShape((Real)0.5) : null;
         Ground(world, Peak((Real)(-0.5)));
         var ball = world.CreateRigidBody();
@@ -35,7 +35,7 @@ public class VertexTests
 
         for (int i = 0; i < 10; i++)
         {
-            world.Step((Real)0.01, sphereFirst);
+            world.Step((Real)0.01);
             Assert.That(ball.Contacts.Count, Is.EqualTo(1));
             Assert.That(MathR.Abs(ball.Velocity.X) + MathR.Abs(ball.Velocity.Z), Is.LessThan((Real)1e-5));
         }
@@ -44,13 +44,13 @@ public class VertexTests
     [Test]
     public void SweptSphere_HitsPeakWithoutDeflectingDownOneFace()
     {
-        using World world = new() { Gravity = JVector.Zero, SubstepCount = 1 };
+        using World world = new(null) { Gravity = JVector.Zero, SubstepCount = 1 };
         FrictionlessGround(world, Peak((Real)(-0.5)));
         var ball = DropSphere(world, new SphereShape((Real)0.5), JVector.UnitY);
         ball.Velocity = -200 * JVector.UnitY;
         ball.EnableCcd = true;
 
-        world.Step((Real)0.01, false);
+        world.Step((Real)0.01);
 
         Assert.That(ball.Position.Y, Is.GreaterThanOrEqualTo((Real)0.5));
         Assert.That(MathR.Abs(ball.Velocity.X) + MathR.Abs(ball.Velocity.Z), Is.LessThan((Real)3));
@@ -135,7 +135,7 @@ public class VertexTests
         onTip.Position = offset;
         onPlane.Position = full.Position + offset;
         onTip.Velocity = onPlane.Velocity = -JVector.UnitY;
-        world.Step((Real)0.001, true);
+        world.Step((Real)0.001);
 
         var tip = onTip.Contacts.Single().Handle.Data.Normal;
         var plane = onPlane.Contacts.Single().Handle.Data.Normal;

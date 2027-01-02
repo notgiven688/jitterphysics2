@@ -147,7 +147,7 @@ public class ContactBasisTests
     [TestCase(4)]
     public void CachedContact_UsesFreshNarrowPhaseNormalForRotatingSurface(int substeps)
     {
-        using var world = new World
+        using var world = new World(null)
         {
             Gravity = JVector.Zero,
             AllowDeactivation = false,
@@ -176,7 +176,7 @@ public class ContactBasisTests
             checks++;
         };
 
-        for (int i = 0; i < 20; i++) world.Step((Real)0.01, false);
+        for (int i = 0; i < 20; i++) world.Step((Real)0.01);
 
         Assert.That(filter.Calls, Is.EqualTo(20));
         Assert.That(checks, Is.EqualTo(20 * substeps));

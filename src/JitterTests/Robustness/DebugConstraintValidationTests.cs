@@ -10,7 +10,7 @@ public class DebugConstraintValidationTests
         [Values] bool small,
         [Values("removed", "body_removed", "cleared", "disposed", "uncreated")] string invalidation)
     {
-        using World world = new();
+        using World world = new(null);
         RigidBody body1 = world.CreateRigidBody();
         RigidBody body2 = world.CreateRigidBody();
         Constraint constraint;
@@ -90,7 +90,7 @@ public class DebugConstraintValidationTests
         {
             Assert.That(world.RawData.Constraints.Length, Is.Zero);
             Assert.That(world.RawData.SmallConstraints.Length, Is.Zero);
-            Assert.DoesNotThrow(() => world.Step((Real)(1.0 / 60.0), false));
+            Assert.DoesNotThrow(() => world.Step((Real)(1.0 / 60.0)));
         }
     }
 }

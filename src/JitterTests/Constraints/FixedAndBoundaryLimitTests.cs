@@ -4,7 +4,7 @@ namespace JitterTests.Constraints;
 
 public class FixedAndBoundaryLimitTests
 {
-    private static World CreateWorld() => new()
+    private static World CreateWorld() => new(null)
     {
         Gravity = JVector.Zero,
         AllowDeactivation = false,
@@ -36,7 +36,7 @@ public class FixedAndBoundaryLimitTests
         foreach (int speed in new[] { 10, -10 })
         {
             body.Velocity = new JVector(speed, 0, 0);
-            world.Step((Real)0.01, false);
+            world.Step((Real)0.01);
             Assert.That(body.Velocity.X, Is.EqualTo((Real)0).Within((Real)1e-5));
         }
     }
@@ -56,7 +56,7 @@ public class FixedAndBoundaryLimitTests
         foreach (int speed in new[] { 10, -10 })
         {
             body.Velocity = new JVector(speed, 0, 0);
-            world.Step((Real)0.01, false);
+            world.Step((Real)0.01);
             Assert.That(body.Velocity.X, Is.EqualTo((Real)0).Within((Real)1e-5));
         }
     }
@@ -76,7 +76,7 @@ public class FixedAndBoundaryLimitTests
         foreach (int speed in new[] { 10, -10 })
         {
             body.Velocity = new JVector(speed, 0, 0);
-            world.Step((Real)0.01, false);
+            world.Step((Real)0.01);
             Assert.That(body.Velocity.X, Is.EqualTo((Real)0).Within((Real)1e-5));
         }
     }
@@ -96,7 +96,7 @@ public class FixedAndBoundaryLimitTests
         foreach (int speed in new[] { 10, -10 })
         {
             body.AngularVelocity = new JVector(0, speed, 0);
-            world.Step((Real)0.01, false);
+            world.Step((Real)0.01);
             Assert.That(body.AngularVelocity.Y, Is.EqualTo((Real)0).Within((Real)1e-5));
         }
     }
@@ -116,7 +116,7 @@ public class FixedAndBoundaryLimitTests
         foreach (int speed in new[] { 10, -10 })
         {
             body.AngularVelocity = new JVector(0, speed, 0);
-            world.Step((Real)0.01, false);
+            world.Step((Real)0.01);
             Assert.That(body.AngularVelocity.Y, Is.EqualTo((Real)0).Within((Real)1e-5));
         }
     }
@@ -136,7 +136,7 @@ public class FixedAndBoundaryLimitTests
         pointOnPlane.Bias = 0;
         body.Velocity = new JVector(velocity, 0, 0);
 
-        world.Step((Real)0.01, false);
+        world.Step((Real)0.01);
         Assert.That(body.Velocity.X, Is.EqualTo((Real)expectedVelocity).Within((Real)1e-5));
     }
 
@@ -154,7 +154,7 @@ public class FixedAndBoundaryLimitTests
         joint.LimitBias = 0;
         body.Velocity = new JVector(speed, 0, 0);
 
-        world.Step((Real)0.01, false);
+        world.Step((Real)0.01);
         Assert.That(body.Velocity.X, Is.EqualTo((Real)expected).Within((Real)1e-5));
     }
 
@@ -173,7 +173,7 @@ public class FixedAndBoundaryLimitTests
         joint.Bias = 0;
         body.Velocity = new JVector(speed, 0, 0);
 
-        world.Step((Real)0.01, false);
+        world.Step((Real)0.01);
         Assert.That(body.Velocity.X, Is.EqualTo((Real)expected).Within((Real)1e-5));
     }
 
@@ -192,7 +192,7 @@ public class FixedAndBoundaryLimitTests
         joint.LimitBias = 0;
         body.AngularVelocity = new JVector(0, speed, 0);
 
-        world.Step((Real)0.01, false);
+        world.Step((Real)0.01);
         Assert.That(body.AngularVelocity.Y, Is.EqualTo((Real)expected).Within((Real)1e-5));
     }
 
@@ -211,7 +211,7 @@ public class FixedAndBoundaryLimitTests
         joint.Bias = 0;
         body.AngularVelocity = new JVector(0, speed, 0);
 
-        world.Step((Real)0.01, false);
+        world.Step((Real)0.01);
         Assert.That(body.AngularVelocity.Y, Is.EqualTo((Real)expected).Within((Real)1e-5));
     }
 
@@ -223,7 +223,7 @@ public class FixedAndBoundaryLimitTests
             var body = CreateBody(world);
             var joint = world.CreateConstraint<PointOnPlane>(world.NullBody, body);
             joint.Initialize(JVector.UnitX, JVector.Zero, body.Position, new LinearLimit(4, 2));
-            for (int i = 0; i < 50; i++) world.Step((Real)0.01, false);
+            for (int i = 0; i < 50; i++) world.Step((Real)0.01);
             Assert.That(body.Position.X, Is.EqualTo((Real)3).Within((Real)0.01));
         }
 
@@ -232,7 +232,7 @@ public class FixedAndBoundaryLimitTests
             var body = CreateBody(world);
             var joint = world.CreateConstraint<PointOnLine>(world.NullBody, body);
             joint.Initialize(JVector.UnitX, JVector.Zero, body.Position, new LinearLimit(4, 2));
-            for (int i = 0; i < 50; i++) world.Step((Real)0.01, false);
+            for (int i = 0; i < 50; i++) world.Step((Real)0.01);
             Assert.That(joint.Distance, Is.EqualTo((Real)3).Within((Real)0.01));
         }
 
@@ -241,7 +241,7 @@ public class FixedAndBoundaryLimitTests
             var body = CreateBody(world, 3);
             var joint = world.CreateConstraint<DistanceLimit>(world.NullBody, body);
             joint.Initialize(JVector.Zero, body.Position, new LinearLimit(2, 0));
-            for (int i = 0; i < 50; i++) world.Step((Real)0.01, false);
+            for (int i = 0; i < 50; i++) world.Step((Real)0.01);
             Assert.That(joint.Distance, Is.EqualTo((Real)4).Within((Real)0.01));
         }
 
@@ -250,7 +250,7 @@ public class FixedAndBoundaryLimitTests
             var body = CreateBody(world);
             var joint = world.CreateConstraint<HingeAngle>(world.NullBody, body);
             joint.Initialize(JVector.UnitY, AngularLimit.FromDegree(30, 10));
-            for (int i = 0; i < 50; i++) world.Step((Real)0.01, false);
+            for (int i = 0; i < 50; i++) world.Step((Real)0.01);
             Assert.That((Real)joint.Angle, Is.EqualTo((Real)AngularLimit.FromDegree(20, 20).From).Within((Real)0.01));
         }
 
@@ -259,7 +259,7 @@ public class FixedAndBoundaryLimitTests
             var body = CreateBody(world);
             var joint = world.CreateConstraint<TwistAngle>(world.NullBody, body);
             joint.Initialize(JVector.UnitY, JVector.UnitY, AngularLimit.FromDegree(30, 10));
-            for (int i = 0; i < 50; i++) world.Step((Real)0.01, false);
+            for (int i = 0; i < 50; i++) world.Step((Real)0.01);
             Assert.That((Real)joint.Angle, Is.EqualTo((Real)AngularLimit.FromDegree(20, 20).From).Within((Real)0.01));
         }
     }

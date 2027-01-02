@@ -10,14 +10,14 @@ using System.Diagnostics;
 namespace Jitter2.Parallelization;
 
 /// <summary>
-/// Divides index ranges into batches for processing with <see cref="ThreadPool"/>.
+/// Divides index ranges into batches.
 /// </summary>
-public static class Parallel
+internal static class Parallel
 {
     /// <summary>
     /// An index range that includes <see cref="Start"/> and excludes <see cref="End"/>.
     /// </summary>
-    public readonly struct Batch(int start, int end)
+    internal readonly struct Batch(int start, int end)
     {
         /// <summary>Returns a string representation of the batch.</summary>
         public override string ToString()
@@ -44,7 +44,7 @@ public static class Parallel
     /// Distributes remainder elements across the first parts. For example, with 14 elements
     /// and 4 divisions: part 0 gets [0,4), part 1 gets [4,8), part 2 gets [8,11), part 3 gets [11,14).
     /// </remarks>
-    public static void GetBounds(int numElements, int numDivisions, int part, out int start, out int end)
+    internal static void GetBounds(int numElements, int numDivisions, int part, out int start, out int end)
     {
         Debug.Assert(part < numDivisions);
 
@@ -53,31 +53,49 @@ public static class Parallel
         start = div * part + Math.Min(part, mod);
         end = start + div + (part < mod ? 1 : 0);
     }
+}
 
-    private static readonly ThreadPool threadPool = ThreadPool.Instance;
+// Reuse the indexed callback and its range across synchronous dispatches. Each owner
+// (world, tree or collector) uses its own runner, so different worlds can run concurrently.
+internal sealed class BatchRunner
+{
+    private readonly Action<int> runJob;
+    private Action<Parallel.Batch>? action;
+    private int count, jobCount;
 
-    /// <summary>
-    /// Divides an index range into batches and queues a callback for each batch.
-    /// </summary>
-    /// <param name="lower">The inclusive lower bound of the range to be processed.</param>
-    /// <param name="upper">The exclusive upper bound of the range to be processed.</param>
-    /// <param name="numTasks">The number of batches to create.</param>
-    /// <param name="action">The callback to execute for each batch.</param>
-    /// <param name="execute">Whether to execute the queued batches immediately.</param>
-    /// <remarks>
-    /// Callbacks may run concurrently. When <paramref name="execute"/> is <see langword="true"/>,
-    /// this method waits for all queued tasks to finish. Otherwise, call <see cref="ThreadPool.Execute"/>
-    /// on the shared pool to run them later. Queueing batches is not thread-safe.
-    /// </remarks>
-    public static void ForBatch(int lower, int upper, int numTasks, Action<Batch> action, bool execute = true)
+    public BatchRunner() => runJob = RunJob;
+
+    public void RunBatches(IParallelExecutor? executor, int count, int threshold, Action<Parallel.Batch> action)
     {
-        Debug.Assert(numTasks <= ushort.MaxValue);
-        for (int i = 0; i < numTasks; i++)
+        if (executor == null) action(new Parallel.Batch(0, count));
+        else Run(executor, count, Math.Min(executor.ThreadCount, count / threshold + 1), action);
+    }
+
+    public void Run(IParallelExecutor executor, int count, int jobCount, Action<Parallel.Batch> action)
+    {
+        if (jobCount == 1)
         {
-            GetBounds(upper - lower, numTasks, i, out int start, out int end);
-            threadPool.AddTask(action, new Batch(start + lower, end + lower));
+            action(new Parallel.Batch(0, count));
+            return;
         }
 
-        if (execute) threadPool.Execute();
+        if (this.action != null) throw new InvalidOperationException("A batch is already running.");
+        this.count = count;
+        this.jobCount = jobCount;
+        this.action = action;
+        try
+        {
+            executor.DispatchJobs(jobCount, runJob);
+        }
+        finally
+        {
+            this.action = null;
+        }
+    }
+
+    private void RunJob(int index)
+    {
+        Parallel.GetBounds(count, jobCount, index, out int start, out int end);
+        action!(new Parallel.Batch(start, end));
     }
 }

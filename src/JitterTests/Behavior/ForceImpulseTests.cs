@@ -112,12 +112,12 @@ public class ForceImpulseTests
     [TestCase]
     public void AddForce_IsResetAfterStep()
     {
-        var world = new World();
+        var world = new World(null);
         world.AllowDeactivation = false;
         var body = world.CreateRigidBody();
         body.AddShape(new SphereShape(1));
         body.AddForce(new JVector(100, 0, 0));
-        world.Step(1f / 60f, false);
+        world.Step(1f / 60f);
         Assert.That(body.Force, Is.EqualTo(JVector.Zero));
         world.Dispose();
     }
@@ -128,15 +128,15 @@ public class ForceImpulseTests
         // Force applied before step N is converted to DeltaVelocity in UpdateBodies at
         // the end of step N, and applied to Velocity at the start of step N+1.
         // Two steps are therefore needed to observe the velocity change.
-        var world = new World();
+        var world = new World(null);
         world.AllowDeactivation = false;
         world.Gravity = JVector.Zero;
         var body = world.CreateRigidBody();
         body.AddShape(new SphereShape(1));
-        world.Step(1f / 60f, false);   // warmup: body active, no forces yet
+        world.Step(1f / 60f);   // warmup: body active, no forces yet
         body.AddForce(new JVector(100, 0, 0));
-        world.Step(1f / 60f, false);   // DeltaVelocity computed from Force
-        world.Step(1f / 60f, false);   // DeltaVelocity applied to Velocity
+        world.Step(1f / 60f);   // DeltaVelocity computed from Force
+        world.Step(1f / 60f);   // DeltaVelocity applied to Velocity
         Assert.That(body.Velocity.X, Is.GreaterThan(0));
         world.Dispose();
     }
@@ -166,7 +166,7 @@ public class ForceImpulseTests
     [TestCase]
     public void MotionTypeChange_ClearsForceDerivedVelocityDelta()
     {
-        var world = new World
+        var world = new World(null)
         {
             AllowDeactivation = false,
             Gravity = JVector.Zero
@@ -176,7 +176,7 @@ public class ForceImpulseTests
         body.AddShape(new SphereShape(1));
         body.AddForce(new JVector(0, 100, 0), new JVector(1, 0, 0));
 
-        world.Step((Real)1.0 / (Real)60.0, false);
+        world.Step((Real)1.0 / (Real)60.0);
 
         Assert.That(body.Velocity, Is.EqualTo(JVector.Zero));
         Assert.That(body.AngularVelocity, Is.EqualTo(JVector.Zero));
@@ -189,7 +189,7 @@ public class ForceImpulseTests
         Assert.That(body.Data.DeltaAngularVelocity, Is.EqualTo(JVector.Zero));
 
         body.MotionType = MotionType.Dynamic;
-        world.Step((Real)1.0 / (Real)60.0, false);
+        world.Step((Real)1.0 / (Real)60.0);
 
         Assert.That(body.Velocity, Is.EqualTo(JVector.Zero));
         Assert.That(body.AngularVelocity, Is.EqualTo(JVector.Zero));
@@ -236,13 +236,13 @@ public class ForceImpulseTests
     [TestCase]
     public void AddForce_SleepingBody_WakeupFalse_HasNoEffect()
     {
-        var world = new World();
+        var world = new World(null);
         world.Gravity = JVector.Zero;
         var body = world.CreateRigidBody();
         body.AddShape(new SphereShape(1));
         body.DeactivationTime = TimeSpan.FromSeconds(1);
 
-        Helper.AdvanceWorld(world, 2, 1f / 100f, false);
+        Helper.AdvanceWorld(world, 2, 1f / 100f);
         Assert.That(body.IsActive, Is.False);
 
         body.AddForce(new JVector(10, 0, 0), wakeup: false);
@@ -255,13 +255,13 @@ public class ForceImpulseTests
     [TestCase]
     public void AddForce_SleepingBody_WakeupTrue_QueuesForceAndReactivatesNextStep()
     {
-        var world = new World();
+        var world = new World(null);
         world.Gravity = JVector.Zero;
         var body = world.CreateRigidBody();
         body.AddShape(new SphereShape(1));
         body.DeactivationTime = TimeSpan.FromSeconds(1);
 
-        Helper.AdvanceWorld(world, 2, 1f / 100f, false);
+        Helper.AdvanceWorld(world, 2, 1f / 100f);
         Assert.That(body.IsActive, Is.False);
 
         body.AddForce(new JVector(10, 0, 0), wakeup: true);
@@ -269,7 +269,7 @@ public class ForceImpulseTests
         Assert.That(body.Force.X, Is.EqualTo(10).Within(1e-6f));
         Assert.That(body.IsActive, Is.False);
 
-        world.Step(1f / 100f, false);
+        world.Step(1f / 100f);
         Assert.That(body.IsActive, Is.True);
         world.Dispose();
     }
@@ -277,13 +277,13 @@ public class ForceImpulseTests
     [TestCase]
     public void ApplyImpulse_SleepingBody_WakeupFalse_HasNoEffect()
     {
-        var world = new World();
+        var world = new World(null);
         world.Gravity = JVector.Zero;
         var body = world.CreateRigidBody();
         body.AddShape(new SphereShape(1));
         body.DeactivationTime = TimeSpan.FromSeconds(1);
 
-        Helper.AdvanceWorld(world, 2, 1f / 100f, false);
+        Helper.AdvanceWorld(world, 2, 1f / 100f);
         Assert.That(body.IsActive, Is.False);
 
         body.ApplyImpulse(new JVector(10, 0, 0), wakeup: false);
@@ -296,13 +296,13 @@ public class ForceImpulseTests
     [TestCase]
     public void ApplyImpulse_SleepingBody_WakeupTrue_ChangesVelocityAndReactivatesNextStep()
     {
-        var world = new World();
+        var world = new World(null);
         world.Gravity = JVector.Zero;
         var body = world.CreateRigidBody();
         body.AddShape(new SphereShape(1));
         body.DeactivationTime = TimeSpan.FromSeconds(1);
 
-        Helper.AdvanceWorld(world, 2, 1f / 100f, false);
+        Helper.AdvanceWorld(world, 2, 1f / 100f);
         Assert.That(body.IsActive, Is.False);
 
         body.ApplyImpulse(new JVector(10, 0, 0), wakeup: true);
@@ -310,7 +310,7 @@ public class ForceImpulseTests
         Assert.That(body.Velocity.X, Is.GreaterThan(0));
         Assert.That(body.IsActive, Is.False);
 
-        world.Step(1f / 100f, false);
+        world.Step(1f / 100f);
         Assert.That(body.IsActive, Is.True);
         world.Dispose();
     }

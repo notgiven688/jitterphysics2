@@ -39,7 +39,7 @@ public class DynamicTreeBalanceTests
 
         AssertValidTree(tree, 64);
         tree.AutomaticOptimizationBudget = 64;
-        for (int i = 0; i < 4; i++) tree.Update(false, 0);
+        for (int i = 0; i < 4; i++) tree.Update(0);
         AssertValidTree(tree, 64);
 
         List<IDynamicTreeProxy> hits = [];
@@ -71,7 +71,7 @@ public class DynamicTreeBalanceTests
         int count = tree.HashSetInfo.Count;
         Assert.That(count, Is.GreaterThan(PairHashSet.MinimumSize / DynamicTree.PruningFraction + 1));
         for (int i = 0; i < DynamicTree.PruningFraction * 2; i++)
-            tree.Update(false, 0);
+            tree.Update(0);
 
         Assert.That(tree.HashSetInfo.Count, Is.EqualTo(count - 1));
     }
@@ -88,7 +88,7 @@ public class DynamicTreeBalanceTests
         // A table this large splits the pruning pass across multiple workers.
         Assert.That(tree.HashSetInfo.TotalSize, Is.GreaterThanOrEqualTo(65536));
         for (int i = 0; i < DynamicTree.PruningFraction; i++)
-            tree.Update(true, 0);
+            tree.Update(0, JitterThreadPool.Shared);
 
         int expected = (count * (count - 1) - sleeping * (sleeping - 1)) / 2;
         var seen = new HashSet<long>();
@@ -202,7 +202,7 @@ public class DynamicTreeBalanceTests
         double previousCost = initialCost;
         for (int i = 0; i < 512; i++)
         {
-            tree.Update(false, (Real)0.0);
+            tree.Update((Real)0.0);
             double cost = tree.CalculateCost();
             Assert.That(cost, Is.LessThanOrEqualTo(previousCost));
             previousCost = cost;
@@ -241,7 +241,7 @@ public class DynamicTreeBalanceTests
         tree.EnableAutomaticOptimization = true;
         for (int i = 0; i < 30; i++)
         {
-            tree.Update(false, (Real)0.0);
+            tree.Update((Real)0.0);
 
             List<TreeBox> boxes = [];
             tree.EnumerateTreeBoxes((box, depth) =>
@@ -280,10 +280,10 @@ public class DynamicTreeBalanceTests
         bool[] activity = shapes.Select(tree.IsActive).ToArray();
         tree.AutomaticOptimizationBudget = 3;
         tree.EnableAutomaticOptimization = true;
-        tree.Update(false, (Real)0.0);
+        tree.Update((Real)0.0);
 
         tree.AutomaticOptimizationBudget = 0;
-        tree.Update(false, (Real)0.0);
+        tree.Update((Real)0.0);
         Assert.Throws<ArgumentOutOfRangeException>(() => tree.AutomaticOptimizationBudget = -1);
 
         for (int i = 0; i < shapes.Count; i++)
@@ -316,7 +316,7 @@ public class DynamicTreeBalanceTests
             shapes.Add(shape);
         }
 
-        tree.Update(false, (Real)(1.0 / 60.0));
+        tree.Update((Real)(1.0 / 60.0));
 
         for (int i = 0; i < shapes.Count; i++)
         {

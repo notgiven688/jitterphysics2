@@ -236,7 +236,9 @@ public partial class Playground
         bool auxiliary = World.EnableAuxiliaryContactPoints;
         if (Toggle(ui, "Auxiliary contact points", ref auxiliary, "Generate up to four contacts for each collision."))
             World.EnableAuxiliaryContactPoints = auxiliary;
-        Toggle(ui, "Multithreading", ref multiThread, "Distribute simulation work across worker threads.  M");
+        bool multiThread = Multithreading;
+        if (Toggle(ui, "Multithreading", ref multiThread, "Distribute simulation work across worker threads.  M"))
+            Multithreading = multiThread;
         bool deterministic = World.SolveMode == SolveMode.Deterministic;
         if (Toggle(ui, "Deterministic solver", ref deterministic, "Use a reproducible solve order at a performance cost."))
             World.SolveMode = deterministic ? SolveMode.Deterministic : SolveMode.Regular;

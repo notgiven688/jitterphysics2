@@ -271,7 +271,7 @@ public sealed class RigidBody : IPartitionedSetIndex, IDebugDrawable, IFormattab
     /// <remarks>
     /// Prefer the body's properties: direct field changes bypass collision bounds and other updates.
     /// Obtain a fresh reference after stepping or changing the world: its storage can move.
-    /// Do not access it concurrently with <see cref="World.Step(Real, bool)"/>.
+    /// Do not access it concurrently with <see cref="World.Step"/>.
     /// It is invalid after the body is removed.
     /// </remarks>
     public ref RigidBodyData Data
@@ -399,7 +399,7 @@ public sealed class RigidBody : IPartitionedSetIndex, IDebugDrawable, IFormattab
     /// Contact points are rebuilt on the next simulation step. Use after changing low-level
     /// body data directly, for example when restoring a saved state. Setting <see cref="Position"/>
     /// or <see cref="Orientation"/> already clears the cache.
-    /// Do not call this concurrently with <see cref="World.Step(Real, bool)"/>.
+    /// Do not call this concurrently with <see cref="World.Step"/>.
     /// </remarks>
     public void ClearContactCache()
     {
@@ -588,7 +588,7 @@ public sealed class RigidBody : IPartitionedSetIndex, IDebugDrawable, IFormattab
     /// but do not prevent direct changes to <see cref="Position"/> or <see cref="Orientation"/>.
     /// Setting <see cref="MotionAxes.None"/> does not change <see cref="MotionType"/>.
     /// </para>
-    /// <para>Do not change this property concurrently with <see cref="World.Step(Real, bool)"/>.</para>
+    /// <para>Do not change this property concurrently with <see cref="World.Step"/>.</para>
     /// </remarks>
     /// <exception cref="ArgumentOutOfRangeException">Thrown for undefined flag bits.</exception>
     public MotionAxes AllowedMotion
@@ -1230,7 +1230,7 @@ public sealed class RigidBody : IPartitionedSetIndex, IDebugDrawable, IFormattab
 
     /// <summary>
     /// The force accumulated for the body. It acts one step late: the end of the next
-    /// <see cref="World.Step(Real, bool)"/> turns it into a velocity change and resets it to zero,
+    /// <see cref="World.Step"/> turns it into a velocity change and resets it to zero,
     /// and the step after that applies the change.
     /// </summary>
     public JVector Force

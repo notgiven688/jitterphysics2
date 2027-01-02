@@ -114,7 +114,7 @@ public class AngularBroadPhaseTests
     [TestCase(true, true, true)]
     public void FullTurnNotifiesBroadphaseBeforeIntegration(bool enableFirst, bool launchInPreStep, bool multiThread)
     {
-        using var world = new World { Gravity = JVector.Zero };
+        using var world = new World(multiThread ? JitterThreadPool.Shared : null) { Gravity = JVector.Zero };
         var wall = world.CreateRigidBody();
         wall.AddShape(new BoxShape((Real)0.1, 10, 10));
         wall.Position = new JVector((Real)1.6, 0, 0);
@@ -136,14 +136,14 @@ public class AngularBroadPhaseTests
         if (launchInPreStep) world.PreStep += Launch;
         else Launch(default);
 
-        world.Step(dt, multiThread);
+        world.Step(dt);
         Assert.That(filter.Calls, Is.GreaterThan(0));
     }
 
     [Test]
     public void AutomaticBroadphaseUpdateIncludesAngularVelocityFromTheSolver()
     {
-        using var world = new World { Gravity = JVector.Zero };
+        using var world = new World(null) { Gravity = JVector.Zero };
         var wall = world.CreateRigidBody();
         wall.AddShape(new BoxShape((Real)0.1, 10, 10));
         wall.Position = new JVector((Real)1.6, 0, 0);
@@ -159,9 +159,9 @@ public class AngularBroadPhaseTests
         // Solver writes bypass the public setter. The regular end-of-step tree update
         // must still include the resulting angular motion when preparing the next frame.
         rotor.Data.AngularVelocity = new JVector(0, 0, -2 * MathR.PI / dt);
-        world.Step(dt, false);
+        world.Step(dt);
         filter.Calls = 0;
-        world.Step(dt, false);
+        world.Step(dt);
         Assert.That(filter.Calls, Is.GreaterThan(0));
     }
 

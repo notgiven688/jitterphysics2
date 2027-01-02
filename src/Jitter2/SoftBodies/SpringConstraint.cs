@@ -110,7 +110,7 @@ public unsafe class SpringConstraint : Constraint<SpringConstraint.SpringData>
     /// </remarks>
     /// <param name="frequency">The frequency in Hz.</param>
     /// <param name="damping">The damping ratio (0 = no damping, 1 = critical damping).</param>
-    /// <param name="dt">The timestep passed to <see cref="World.Step(Real, bool)"/>.</param>
+    /// <param name="dt">The timestep passed to <see cref="World.Step"/>.</param>
     /// <exception cref="ArgumentOutOfRangeException">
     /// Thrown when <paramref name="frequency"/> or <paramref name="dt"/> is less than or equal to zero,
     /// when <paramref name="damping"/> is negative, or when any value is not finite.

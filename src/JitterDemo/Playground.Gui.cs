@@ -190,7 +190,7 @@ public partial class Playground
             ClearGrab();
             buggy.Following = !buggy.Following;
         }
-        if (Keyboard.KeyPressBegin(Keyboard.Key.M)) multiThread = !multiThread;
+        if (Keyboard.KeyPressBegin(Keyboard.Key.M)) Multithreading = !Multithreading;
         if (Keyboard.KeyPressBegin(Keyboard.Key.Space)) ShootPrimitive();
         if (Keyboard.KeyPressBegin(Keyboard.Key.K)) paused = !paused;
         if (Keyboard.KeyPressBegin(Keyboard.Key.Period)) StepOnce();

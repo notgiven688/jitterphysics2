@@ -168,7 +168,7 @@ public unsafe class AngularCoordinateTests
         [Values] bool hinge, [Values] bool pureTwist, [Values(0, 0.001)] double softness,
         [Values(0, 1e-5)] double offset)
     {
-        using World world = new() { Gravity = JVector.Zero, AllowDeactivation = false, SubstepCount = 1 };
+        using World world = new(null) { Gravity = JVector.Zero, AllowDeactivation = false, SubstepCount = 1 };
         RigidBody body = world.CreateRigidBody();
         body.Damping = (0, 0);
         body.EnableGyroscopicForces = false;
@@ -189,7 +189,7 @@ public unsafe class AngularCoordinateTests
             JQuaternion.CreateFromAxisAngle(axis, MathR.PI - (Real)offset);
         for (int i = 0; i < 200; i++)
         {
-            world.Step((Real)0.01, false);
+            world.Step((Real)0.01);
             Assert.That(body.AngularVelocity.Length(), Is.LessThan((Real)100));
             Assert.That(Real.IsFinite(body.Orientation.LengthSquared()), Is.True);
         }

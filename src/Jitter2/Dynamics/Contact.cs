@@ -25,7 +25,7 @@ namespace Jitter2.Dynamics;
 /// </para>
 /// <para>
 /// The returned data is valid only while the associated arbiter exists and must not be accessed
-/// concurrently with <see cref="World.Step(Real, bool)"/>. Do not cache references to this structure.
+/// concurrently with <see cref="World.Step"/>. Do not cache references to this structure.
 /// </para>
 /// </remarks>
 [StructLayout(LayoutKind.Sequential)]

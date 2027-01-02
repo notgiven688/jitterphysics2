@@ -28,7 +28,7 @@ public class MotionTests
     [TestCase(0.25, true)]
     public void SphereSlidingAcrossGrid_KeepsStraightPath(double z, bool auxiliaryContacts)
     {
-        using World world = new() { EnableAuxiliaryContactPoints = auxiliaryContacts };
+        using World world = new(null) { EnableAuxiliaryContactPoints = auxiliaryContacts };
         var ball = SphereOnGrid(world, 0);
         const Real dt = (Real)1 / 128;
         JVector velocity = 4 * JVector.UnitX;
@@ -41,7 +41,7 @@ public class MotionTests
 
         for (int i = 1; i <= 160; i++)
         {
-            world.Step(dt, false);
+            world.Step(dt);
             JVector expected = start + (i * dt) * velocity;
             Assert.That(JVector.MaxAbs(ball.Velocity - velocity), Is.LessThan((Real)2e-4), $"Step {i}");
             Assert.That(JVector.MaxAbs(ball.Position - expected), Is.LessThan((Real)1e-4), $"Step {i}");
@@ -55,7 +55,7 @@ public class MotionTests
     [TestCase(1)]
     public void SphereRollingThroughGridVertex_KeepsSpeedAndSpin(int lateralSpeed)
     {
-        using World world = new();
+        using World world = new(null);
         var ball = SphereOnGrid(world, (Real)0.5);
         const int steps = 160;
         const Real dt = (Real)1 / 128;
@@ -68,7 +68,7 @@ public class MotionTests
 
         for (int i = 1; i <= steps; i++)
         {
-            world.Step(dt, false);
+            world.Step(dt);
             JVector expected = start + (i * dt) * velocity;
             Assert.That(JVector.MaxAbs(ball.Position - expected), Is.LessThan((Real)1e-4), $"Step {i}");
             Assert.That(JVector.MaxAbs(ball.Velocity - velocity), Is.LessThan((Real)2e-4), $"Step {i}");
@@ -94,7 +94,7 @@ public class MotionTests
     [TestCase(true)]
     public void FrictionlessCube_CrossesGridWithoutDrifting(bool flip)
     {
-        using World world = new();
+        using World world = new(null);
         var cube = CubeOnGrid(world, flip);
         const Real dt = (Real)1 / 60;
         JVector start = new(-3, CubeHalfSize - world.ContactSettings.AllowedPenetration, 0);
@@ -105,7 +105,7 @@ public class MotionTests
         // A brief kick at a seam can disappear before the cube reaches the far side.
         for (int i = 1; i <= 120; i++)
         {
-            world.Step(dt, false);
+            world.Step(dt);
             JVector expected = start + (i * dt) * velocity;
             Assert.That((cube.Position - expected).Length(), Is.LessThan((Real)1e-3), $"Step {i}");
             Assert.That((cube.Velocity - velocity).Length(), Is.LessThan((Real)2e-3), $"Step {i}");
@@ -118,7 +118,7 @@ public class MotionTests
     [TestCase(true, true)]
     public void CubeGrazingGrid_CcdKeepsTangentialMotion(bool flip, bool cubeFirst)
     {
-        using World world = new() { Gravity = JVector.Zero };
+        using World world = new(null) { Gravity = JVector.Zero };
         var cube = CubeOnGrid(world, flip, cubeFirst);
         const int hz = 60;
         Real slop = world.ContactSettings.AllowedPenetration;
@@ -138,7 +138,7 @@ public class MotionTests
             Assert.That(arm.Y, Is.EqualTo(-CubeHalfSize).Within((Real)1e-4));
             Assert.That(JVector.MaxAbs(arm), Is.LessThanOrEqualTo(CubeHalfSize + (Real)1e-4));
         };
-        world.Step((Real)1 / hz, false);
+        world.Step((Real)1 / hz);
 
         // A later sweep may choose any point along a tilted edge. The exact
         // vertical displacement depends on its torque about the other axis.
@@ -157,7 +157,7 @@ public class MotionTests
     [TestCase(-0.28, false)]
     public void CylinderRollingAcrossCoplanarSeam_StaysOnTheGround(double slope, bool auxiliaryContacts)
     {
-        using World world = new()
+        using World world = new(null)
         {
             SubstepCount = 10,
             SolverIterations = (6, 2),
@@ -187,7 +187,7 @@ public class MotionTests
 
         for (int i = 0; i < 40; i++)
         {
-            world.Step((Real)0.01, false);
+            world.Step((Real)0.01);
             Real tilt = JVector.Dot(wheel.Orientation.GetBasisY(), up);
             Real extent = radius * MathR.Sqrt(1 - tilt * tilt) + width / 2 * MathR.Abs(tilt);
             Real gap = JVector.Dot(wheel.Position, up) - extent;
@@ -200,7 +200,7 @@ public class MotionTests
     [Test]
     public void CylinderRollingAcrossShallowValley_DoesNotLaunch()
     {
-        using World world = new() { Gravity = JVector.Zero, SubstepCount = 10, SolverIterations = (6, 2) };
+        using World world = new(null) { Gravity = JVector.Zero, SubstepCount = 10, SolverIterations = (6, 2) };
         const Real rise = (Real)0.04, span = 3;
         const Real slope = rise / span;
         FrictionlessGround(world, Fold(rise, rise, span));
@@ -218,7 +218,7 @@ public class MotionTests
         wheel.Velocity = new JVector(speed, -slope * speed, 0);
         wheel.AngularVelocity = new JVector(0, 0, -speed / radius);
 
-        world.Step((Real)0.01, false);
+        world.Step((Real)0.01);
 
         Assert.That(wheel.Position.X, Is.Positive);
         // Allow twice the vertical speed needed to climb the far face.
@@ -228,7 +228,7 @@ public class MotionTests
     [Test]
     public void AngledWheel_StraddlingFold_DoesNotCatchOnSplitEdge()
     {
-        using World world = new() { Gravity = JVector.Zero, SubstepCount = 10, SolverIterations = (6, 2) };
+        using World world = new(null) { Gravity = JVector.Zero, SubstepCount = 10, SolverIterations = (6, 2) };
         const Real radius = (Real)0.47, speed = 12;
         var wheel = world.CreateRigidBody();
         wheel.AddShape(new CylinderShape((Real)0.4, radius));
@@ -243,7 +243,7 @@ public class MotionTests
         wheel.Velocity = speed * yaw.GetBasisX();
         wheel.AngularVelocity = -speed / radius * yaw.GetBasisZ();
 
-        world.Step((Real)0.01, false);
+        world.Step((Real)0.01);
 
         Assert.That(wheel.Velocity.Y, Is.LessThan((Real)0.02));
     }
@@ -251,7 +251,7 @@ public class MotionTests
     [Test]
     public void SlidingBox_ClearsCliffWithoutHittingBackOfWall()
     {
-        using World world = new();
+        using World world = new(null);
         var ground = Ground(world, Strip([new(-4, 0, 0), JVector.Zero, new(0, -2, 0)], [-3, 3]));
         var box = world.CreateRigidBody();
         box.AddShape(new BoxShape(1));
@@ -262,7 +262,7 @@ public class MotionTests
 
         for (int i = 0; i < 80; i++)
         {
-            world.Step((Real)0.01, false);
+            world.Step((Real)0.01);
             Assert.That(box.Velocity.X, Is.GreaterThan((Real)2.99), $"Step {i}");
         }
     }
@@ -274,7 +274,7 @@ public class MotionTests
     [TestCase(2, true)]
     public void SphereHittingRaisedLip_KeepsExposedTopEdge(int z, bool flip)
     {
-        using World world = new();
+        using World world = new(null);
         const Real height = (Real)0.5, radius = 1;
         Ground(world, Strip([new(-2, 0, 0), new(2, 0, 0), new(2, height, 0)], [-5, 5], flip));
         var ball = world.CreateRigidBody();
@@ -295,7 +295,7 @@ public class MotionTests
             }
         };
 
-        for (int i = 0; i < 30 && ball.Position.X < 2; i++) world.Step((Real)1 / 60, false);
+        for (int i = 0; i < 30 && ball.Position.X < 2; i++) world.Step((Real)1 / 60);
 
         Assert.That(hitLip, Is.True);
         Assert.That(hitWall, Is.False);
@@ -314,7 +314,7 @@ public class MotionTests
         Real minY = start.Y;
         for (int i = 0; i < hz; i++)
         {
-            world.Step((Real)1 / hz, false);
+            world.Step((Real)1 / hz);
             minY = MathR.Min(minY, body.Position.Y);
         }
 
@@ -329,7 +329,7 @@ public class MotionTests
     [TestCase(true, 0.005)]
     public void TiltedBox_LandsOnFlatSeam(bool split, double offset)
     {
-        using World world = new();
+        using World world = new(null);
         Ground(world, Floor(split));
         JVector start = new((Real)offset, (Real)1.5, (Real)0.75);
         Real minY = MinimumHeightAfterDrop(world, new BoxShape(1), start, 45, 100);
@@ -340,7 +340,7 @@ public class MotionTests
     [TestCase(true)]
     public void TiltedCylinder_LandsOnFlatSeam(bool split)
     {
-        using World world = new();
+        using World world = new(null);
         Ground(world, Floor(split));
         // A wheel with 10 degrees of camber. Its low rim is within 1 mm of the seam.
         var wheel = new CylinderShape((Real)0.4, (Real)0.47);
@@ -358,7 +358,7 @@ public class MotionTests
     [TestCase(-0.25, -0.25, 0.001)]
     public void TiltedBox_LandsBetweenTwoTriangles(double leftY, double rightY, double offset)
     {
-        using World world = new();
+        using World world = new(null);
         Ground(world, Fold(leftY, rightY));
 
         Real minY = MinimumHeightAfterDrop(world, new BoxShape(1), new((Real)offset, (Real)1.5, 0), 45, 100);
@@ -369,7 +369,7 @@ public class MotionTests
     [TestCase(true)]
     public void Sphere_LandsOnCrestWithoutSinking(bool split)
     {
-        using World world = new();
+        using World world = new(null);
         Ground(world, Strip([new(-2, (Real)(-0.25), 0), JVector.Zero, new(2, (Real)(-0.25), 0)],
             split ? [-2, 0, 2] : [-2, 2]));
 

@@ -8,15 +8,16 @@ public class NarrowPhaseCollectorTests
     {
         public readonly List<string> Calls = [];
         public int BeginThread, FlushThread;
-        public bool MultiThread, Interrupt;
+        public bool Interrupt;
+        public IParallelExecutor? Executor;
         public World? Current;
         private (RigidBodyShape A, RigidBodyShape B, JVector PA, JVector PB, JVector Normal)? pending;
 
-        public void Begin(World world, bool multiThread)
+        public void Begin(World world, IParallelExecutor? executor)
         {
             Calls.Add("Begin");
             BeginThread = Environment.CurrentManagedThreadId;
-            MultiThread = multiThread;
+            Executor = executor;
             Current = world;
             pending = null;
         }
@@ -62,7 +63,7 @@ public class NarrowPhaseCollectorTests
     public void DeferredContact_IsRegisteredBeforeCcdAndSolvedInTheSameStep(bool multiThread)
     {
         var collector = new Collector();
-        using World world = new()
+        using World world = new(multiThread ? JitterThreadPool.Shared : null)
         {
             NarrowPhaseFilter = collector, Gravity = JVector.Zero, SubstepCount = 2, CcdIterations = 1
         };
@@ -83,12 +84,12 @@ public class NarrowPhaseCollectorTests
 
         int thread = Environment.CurrentManagedThreadId;
         world.PreSubStep += _ => collector.Calls.Add("Solve");
-        world.Step((Real)0.01, multiThread);
+        world.Step((Real)0.01);
 
         Assert.That(collector.Calls, Is.EqualTo(new[] { "Begin", "Filter", "Flush", "Sweep", "Solve", "Solve" }));
         Assert.That(collector.BeginThread, Is.EqualTo(thread));
         Assert.That(collector.FlushThread, Is.EqualTo(thread));
-        Assert.That(collector.MultiThread, Is.EqualTo(multiThread));
+        Assert.That(collector.Executor, Is.SameAs(world.ParallelExecutor));
         Assert.That(resting.Contacts.Count, Is.EqualTo(1));
         Assert.That(resting.Velocity.Y, Is.GreaterThan((Real)(-0.01)));
         Assert.That(falling.Position.Y, Is.GreaterThanOrEqualTo((Real)0.5));
@@ -98,20 +99,20 @@ public class NarrowPhaseCollectorTests
     public void InterruptedPass_ResetsWithoutFlushingAndCanRestart()
     {
         var collector = new Collector { Interrupt = true };
-        using var world = new World { NarrowPhaseFilter = collector };
+        using var world = new World(null) { NarrowPhaseFilter = collector };
         var a = world.CreateRigidBody();
         a.AddShape(new SphereShape(1));
         var b = world.CreateRigidBody();
         b.AddShape(new SphereShape(1));
         b.Position = JVector.UnitX;
 
-        Assert.Throws<InvalidOperationException>(() => world.Step((Real)0.01, false));
+        Assert.Throws<InvalidOperationException>(() => world.Step((Real)0.01));
         Assert.That(collector.Calls, Is.EqualTo(new[] { "Begin", "Filter", "Reset" }));
         Assert.That(a.Contacts, Is.Empty);
 
         collector.Interrupt = false;
         collector.Calls.Clear();
-        world.Step((Real)0.01, false);
+        world.Step((Real)0.01);
         Assert.That(collector.Calls, Is.EqualTo(new[] { "Begin", "Filter", "Flush" }));
         Assert.That(a.Contacts.Count, Is.EqualTo(1));
     }
@@ -120,13 +121,13 @@ public class NarrowPhaseCollectorTests
     public void EmptyPass_BeginsAndFlushesOnlyTheInstalledCollector()
     {
         var collector = new Collector();
-        using var world = new World { NarrowPhaseFilter = collector };
-        world.Step((Real)0.01, false);
+        using var world = new World(null) { NarrowPhaseFilter = collector };
+        world.Step((Real)0.01);
         world.NarrowPhaseFilter = null;
-        world.Step((Real)0.01, false);
+        world.Step((Real)0.01);
         world.NarrowPhaseFilter = collector;
-        world.Stabilize((Real)0.01, 1, 0, false);
-        world.Step(0, false);
+        world.Stabilize((Real)0.01, 1, 0);
+        world.Step(0);
         Assert.That(collector.Calls, Is.EqualTo(new[] { "Begin", "Flush" }));
 
         world.Trim();

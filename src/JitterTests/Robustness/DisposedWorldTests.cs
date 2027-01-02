@@ -42,10 +42,19 @@ public class DisposedWorldTests
     [TestCase]
     public void Step_AfterDispose_ThrowsObjectDisposedException()
     {
+        var world = new World(null);
+        world.Dispose();
+
+        Assert.Throws<ObjectDisposedException>(() => world.Step(1f / 60f));
+    }
+
+    [Test]
+    public void SettingParallelExecutor_AfterDispose_ThrowsObjectDisposedException()
+    {
         var world = new World();
         world.Dispose();
 
-        Assert.Throws<ObjectDisposedException>(() => world.Step(1f / 60f, false));
+        Assert.Throws<ObjectDisposedException>(() => world.ParallelExecutor = null);
     }
 
     [TestCase]

@@ -5,6 +5,7 @@ using Jitter2.Collision;
 using Jitter2.Collision.Shapes;
 using Jitter2.Dynamics;
 using Jitter2.LinearMath;
+using Jitter2.Parallelization;
 using JitterDemo.Renderer;
 using JitterDemo.Renderer.OpenGL;
 
@@ -40,7 +41,6 @@ public partial class Playground : RenderWindow
     private readonly Dictionary<ulong, Vector3> shapeColors = new();
 
     internal const float PhysicsTimestep = 1f / 100f;
-    private bool multiThread = true;
     private RigidBodyShape? floorShape;
 
     private CubeDrawable cubes = null!;
@@ -108,6 +108,12 @@ public partial class Playground : RenderWindow
     public RigidBodyShape? FloorShape => floorShape;
 
     public World World => world;
+
+    private bool Multithreading
+    {
+        get => world.ParallelExecutor != null;
+        set => world.ParallelExecutor = value ? JitterThreadPool.Shared : null;
+    }
 
     public void ShootPrimitive()
     {
@@ -217,7 +223,7 @@ public partial class Playground : RenderWindow
         if (!paused || singleStep)
         {
             CurrentScene.Demo.BeforeStep();
-            world.Step(PhysicsTimestep, multiThread);
+            world.Step(PhysicsTimestep);
             SamplePhysics();
             singleStep = false;
         }

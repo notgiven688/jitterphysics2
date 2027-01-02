@@ -30,7 +30,7 @@ public class CollisionFilterTests
     [TestCase]
     public void BroadPhaseFilter_CanSuppressContactCreation()
     {
-        var world = new World
+        var world = new World(null)
         {
             Gravity = JVector.Zero
         };
@@ -45,7 +45,7 @@ public class CollisionFilterTests
         bodyB.AddShape(new SphereShape(1));
         bodyB.Position = new JVector(1.5f, 0, 0);
 
-        world.Step(1f / 60f, false);
+        world.Step(1f / 60f);
 
         Assert.That(filter.Calls, Is.GreaterThan(0));
         Assert.That(bodyA.Contacts, Is.Empty);
@@ -56,7 +56,7 @@ public class CollisionFilterTests
     [TestCase]
     public void NarrowPhaseFilter_CanSuppressContactCreation()
     {
-        var world = new World
+        var world = new World(null)
         {
             Gravity = JVector.Zero
         };
@@ -71,7 +71,7 @@ public class CollisionFilterTests
         bodyB.AddShape(new SphereShape(1));
         bodyB.Position = new JVector(1.5f, 0, 0);
 
-        world.Step(1f / 60f, false);
+        world.Step(1f / 60f);
 
         Assert.That(filter.Calls, Is.GreaterThan(0));
         Assert.That(bodyA.Contacts, Is.Empty);

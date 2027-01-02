@@ -58,7 +58,7 @@ public class DebugValidationTests
     [Test]
     public void CreateArbiter_WithRemovedBody_AssertsBeforeChangingWorld([Values] bool removedFirst)
     {
-        using World world = new();
+        using World world = new(null);
         RigidBody removed = world.CreateRigidBody();
         RigidBody other = world.CreateRigidBody();
         world.Remove(removed);
@@ -77,8 +77,8 @@ public class DebugValidationTests
     [TestCase(true, true)]
     public void CreateArbiter_WithForeignBody_AssertsBeforeChangingWorld(bool foreignFirst, bool foreignSecond)
     {
-        using World world = new();
-        using World foreignWorld = new();
+        using World world = new(null);
+        using World foreignWorld = new(null);
         RigidBody body1 = (foreignFirst ? foreignWorld : world).CreateRigidBody();
         RigidBody body2 = (foreignSecond ? foreignWorld : world).CreateRigidBody();
 
@@ -86,7 +86,7 @@ public class DebugValidationTests
 
         AssertNoContactCreated(world, body1, body2);
         Assert.That(foreignWorld.RawData.Contacts.Length, Is.Zero);
-        Assert.DoesNotThrow(() => foreignWorld.Step((Real)(1.0 / 60.0), false));
+        Assert.DoesNotThrow(() => foreignWorld.Step((Real)(1.0 / 60.0)));
     }
 
     private static void AssertNoContactCreated(World world, RigidBody body1, RigidBody body2)
@@ -97,7 +97,7 @@ public class DebugValidationTests
         Assert.That(body2.Contacts, Is.Empty);
         Assert.That(body1.Connections, Is.Empty);
         Assert.That(body2.Connections, Is.Empty);
-        Assert.DoesNotThrow(() => world.Step((Real)(1.0 / 60.0), false));
+        Assert.DoesNotThrow(() => world.Step((Real)(1.0 / 60.0)));
         Assert.That(world.RawData.Contacts.Length, Is.Zero);
         Assert.That(body1.Contacts, Is.Empty);
         Assert.That(body2.Contacts, Is.Empty);

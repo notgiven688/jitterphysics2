@@ -71,7 +71,7 @@ public class ServoTests
             foreach (int substeps in new[] { 1, 4 })
                 foreach (int iterations in new[] { 1, 12 })
                 {
-                    using var world = new World
+                    using var world = new World(multiThread ? JitterThreadPool.Shared : null)
                     {
                         Gravity = JVector.Zero,
                         AllowDeactivation = false,
@@ -80,7 +80,7 @@ public class ServoTests
                     };
                     var body = CreateBody(world);
                     CreateServo(world, world.NullBody, body, kind);
-                    for (int i = 0; i < steps; i++) world.Step((Real)1 / steps, multiThread);
+                    for (int i = 0; i < steps; i++) world.Step((Real)1 / steps);
                     Real speed = kind is ServoKind.Angular or ServoKind.Twist
                         ? body.AngularVelocity.Length() : body.Velocity.Length();
                     Assert.That(speed, Is.EqualTo((Real)2).Within((Real)1e-4),
@@ -114,7 +114,7 @@ public class ServoTests
     [Test]
     public void AngularServoTracksTargetsInBody1Frame()
     {
-        using var world = new World { Gravity = JVector.Zero, AllowDeactivation = false, SubstepCount = 4 };
+        using var world = new World(null) { Gravity = JVector.Zero, AllowDeactivation = false, SubstepCount = 4 };
         var reference = CreateBody(world);
         reference.MotionType = MotionType.Kinematic;
         reference.Orientation = JQuaternion.CreateRotationY((Real)0.7) * JQuaternion.CreateRotationX((Real)0.3);
@@ -128,7 +128,7 @@ public class ServoTests
         Assert.That(body.Orientation, Is.EqualTo(before));
         for (int change = 0; change < 2; change++)
         {
-            for (int i = 0; i < 200; i++) world.Step((Real)0.01, false);
+            for (int i = 0; i < 200; i++) world.Step((Real)0.01);
             var expected = reference.Orientation * target;
             Assert.That(MathR.Abs(JQuaternion.Dot(expected, body.Orientation)), Is.EqualTo((Real)1).Within((Real)1e-5));
             target = JQuaternion.CreateRotationZ((Real)(-0.6)) * JQuaternion.CreateRotationY((Real)0.4);
@@ -139,7 +139,7 @@ public class ServoTests
     [Test]
     public void LinearServoTracksOffsetsInBody1Frame()
     {
-        using var world = new World { Gravity = JVector.Zero, AllowDeactivation = false, SubstepCount = 4 };
+        using var world = new World(null) { Gravity = JVector.Zero, AllowDeactivation = false, SubstepCount = 4 };
         var reference = CreateBody(world);
         reference.MotionType = MotionType.Kinematic;
         reference.Position = new JVector(4, 3, 2);
@@ -155,7 +155,7 @@ public class ServoTests
         {
             var target = change == 0 ? JVector.Zero : new JVector(1, 2, -1);
             servo.TargetPosition = target;
-            for (int i = 0; i < 300; i++) world.Step((Real)0.01, false);
+            for (int i = 0; i < 300; i++) world.Step((Real)0.01);
             var expected = reference.Position + JVector.Transform(target, reference.Orientation);
             Assert.That((body.Position - expected).Length(), Is.LessThan((Real)0.001));
         }
@@ -164,17 +164,17 @@ public class ServoTests
     [Test]
     public void TwistServoCoexistsWithHingeLimits()
     {
-        using var world = new World { Gravity = JVector.Zero, AllowDeactivation = false, SubstepCount = 4 };
+        using var world = new World(null) { Gravity = JVector.Zero, AllowDeactivation = false, SubstepCount = 4 };
         var body = CreateBody(world);
         var hinge = world.CreateConstraint<HingeAngle>(world.NullBody, body);
         hinge.Initialize(JVector.UnitX, new AngularLimit((JAngle)(Real)(-0.5), (JAngle)(Real)0.5));
         var servo = world.CreateConstraint<TwistServo>(world.NullBody, body);
         servo.Initialize(JVector.UnitX, (JAngle)(Real)0.9);
         servo.MaximumTorque = 5;
-        for (int i = 0; i < 300; i++) world.Step((Real)0.01, false);
+        for (int i = 0; i < 300; i++) world.Step((Real)0.01);
         Assert.That(hinge.Angle.Radian, Is.EqualTo((Real)0.5).Within((Real)0.01));
         servo.TargetAngle = (JAngle)(Real)(-0.25);
-        for (int i = 0; i < 300; i++) world.Step((Real)0.01, false);
+        for (int i = 0; i < 300; i++) world.Step((Real)0.01);
         Assert.That(hinge.Angle.Radian, Is.EqualTo((Real)(-0.25)).Within((Real)0.001));
     }
 
@@ -242,10 +242,10 @@ public class ServoTests
     [Test]
     public void TargetChangesWakeSleepingBodies([Values] ServoKind kind)
     {
-        using var world = new World { Gravity = JVector.Zero };
+        using var world = new World(null) { Gravity = JVector.Zero };
         var body = CreateBody(world);
         var servo = CreateServo(world, world.NullBody, body, kind, 0);
-        world.Step((Real)0.01, false);
+        world.Step((Real)0.01);
         world.ForceSleepIsland(body.Island);
         Assert.That(body.IsActive, Is.False);
         switch (servo)
@@ -256,10 +256,10 @@ public class ServoTests
             case LinearAxisServo axis: axis.TargetPosition = 1; break;
         }
         // Target setters should wake the body even while the actuator is disabled.
-        world.Step((Real)0.01, false);
+        world.Step((Real)0.01);
         Assert.That(body.IsActive, Is.True);
         SetMaximum(servo, 2);
-        world.Step((Real)0.01, false);
+        world.Step((Real)0.01);
         Real speed = kind is ServoKind.Angular or ServoKind.Twist ? body.AngularVelocity.Length() : body.Velocity.Length();
         Assert.That(speed, Is.GreaterThan((Real)0));
     }
@@ -267,13 +267,13 @@ public class ServoTests
     [Test]
     public void LinearAxisServoTracksSignedPositionWithoutCorrectingPerpendicularOffset()
     {
-        using var world = new World { Gravity = JVector.Zero, AllowDeactivation = false, SubstepCount = 4 };
+        using var world = new World(null) { Gravity = JVector.Zero, AllowDeactivation = false, SubstepCount = 4 };
         var body = CreateBody(world);
         body.Position = new JVector(3, 4, 5);
         var servo = world.CreateConstraint<LinearAxisServo>(world.NullBody, body);
         servo.Initialize(JVector.UnitX, JVector.Zero, body.Position, -1);
         servo.MaximumForce = 100;
-        for (int i = 0; i < 300; i++) world.Step((Real)0.01, false);
+        for (int i = 0; i < 300; i++) world.Step((Real)0.01);
         Assert.That(body.Position.X, Is.EqualTo((Real)(-1)).Within((Real)0.001));
         Assert.That(body.Position.Y, Is.EqualTo((Real)4));
         Assert.That(body.Position.Z, Is.EqualTo((Real)5));
@@ -406,13 +406,13 @@ public class ServoTests
     [Test]
     public void AngularServoCorrectsAnInitialHalfTurn()
     {
-        using var world = new World { Gravity = JVector.Zero, AllowDeactivation = false, SubstepCount = 4 };
+        using var world = new World(null) { Gravity = JVector.Zero, AllowDeactivation = false, SubstepCount = 4 };
         var body = CreateBody(world);
         body.Orientation = new JQuaternion(0, 1, 0, 0);
         var servo = world.CreateConstraint<AngularServo>(world.NullBody, body);
         servo.Initialize(JQuaternion.Identity);
         servo.MaximumTorque = 20;
-        for (int i = 0; i < 300; i++) world.Step((Real)0.01, false);
+        for (int i = 0; i < 300; i++) world.Step((Real)0.01);
         Assert.That(MathR.Abs(body.Orientation.W), Is.EqualTo((Real)1).Within((Real)1e-5));
     }
 

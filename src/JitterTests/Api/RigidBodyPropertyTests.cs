@@ -384,7 +384,7 @@ public class RigidBodyPropertyTests
     [TestCase]
     public void Damping_Linear_SlowsBodyOverTime()
     {
-        var world = new World();
+        var world = new World(null);
         world.AllowDeactivation = false;
         world.Gravity = JVector.Zero;
         var body = world.CreateRigidBody();
@@ -392,7 +392,7 @@ public class RigidBodyPropertyTests
         body.Damping = (0.1f, 0f);
         body.Velocity = new JVector(10, 0, 0);
         var speedBefore = body.Velocity.X;
-        Helper.AdvanceWorld(world, 1, 1f / 100f, false);
+        Helper.AdvanceWorld(world, 1, 1f / 100f);
         Assert.That(body.Velocity.X, Is.LessThan(speedBefore));
         world.Dispose();
     }
@@ -400,7 +400,7 @@ public class RigidBodyPropertyTests
     [TestCase]
     public void Damping_Angular_SlowsRotationOverTime()
     {
-        var world = new World();
+        var world = new World(null);
         world.AllowDeactivation = false;
         world.Gravity = JVector.Zero;
         var body = world.CreateRigidBody();
@@ -408,7 +408,7 @@ public class RigidBodyPropertyTests
         body.Damping = (0f, 0.1f);
         body.AngularVelocity = new JVector(0, 5, 0);
         var angSpeedBefore = body.AngularVelocity.Y;
-        Helper.AdvanceWorld(world, 1, 1f / 100f, false);
+        Helper.AdvanceWorld(world, 1, 1f / 100f);
         Assert.That(body.AngularVelocity.Y, Is.LessThan(angSpeedBefore));
         world.Dispose();
     }
@@ -416,14 +416,14 @@ public class RigidBodyPropertyTests
     [TestCase]
     public void Damping_Zero_DoesNotSlowBody()
     {
-        var world = new World();
+        var world = new World(null);
         world.AllowDeactivation = false;
         world.Gravity = JVector.Zero;
         var body = world.CreateRigidBody();
         body.AddShape(new SphereShape(1));
         body.Damping = (0f, 0f);
         body.Velocity = new JVector(10, 0, 0);
-        Helper.AdvanceWorld(world, 1, 1f / 100f, false);
+        Helper.AdvanceWorld(world, 1, 1f / 100f);
         Assert.That(body.Velocity.X, Is.EqualTo(10f).Within(1e-3f));
         world.Dispose();
     }

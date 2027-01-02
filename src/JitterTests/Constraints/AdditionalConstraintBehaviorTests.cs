@@ -7,7 +7,7 @@ public class AdditionalConstraintBehaviorTests
     [TestCase]
     public void LinearMotor_DrivesBodyTowardTargetVelocity()
     {
-        var world = new World
+        var world = new World(null)
         {
             Gravity = JVector.Zero,
             AllowDeactivation = false,
@@ -22,7 +22,7 @@ public class AdditionalConstraintBehaviorTests
         motor.TargetVelocity = (Real)2.0;
         motor.MaximumForce = (Real)100.0;
 
-        Helper.AdvanceWorld(world, 1, 1f / 100f, false);
+        Helper.AdvanceWorld(world, 1, 1f / 100f);
 
         Assert.That(body.Velocity.X, Is.EqualTo((Real)2.0).Within((Real)0.2));
         world.Dispose();
@@ -31,7 +31,7 @@ public class AdditionalConstraintBehaviorTests
     [TestCase]
     public void AngularMotor_DrivesAngularVelocityTowardTarget()
     {
-        var world = new World
+        var world = new World(null)
         {
             Gravity = JVector.Zero,
             AllowDeactivation = false,
@@ -46,7 +46,7 @@ public class AdditionalConstraintBehaviorTests
         motor.TargetVelocity = (Real)3.0;
         motor.MaximumTorque = (Real)100.0;
 
-        Helper.AdvanceWorld(world, 1, 1f / 100f, false);
+        Helper.AdvanceWorld(world, 1, 1f / 100f);
 
         Assert.That(body.AngularVelocity.Y, Is.EqualTo((Real)3.0).Within((Real)0.3));
         world.Dispose();
@@ -55,7 +55,7 @@ public class AdditionalConstraintBehaviorTests
     [TestCase]
     public void PointOnLine_ReducesPerpendicularDistanceToLine()
     {
-        var world = new World
+        var world = new World(null)
         {
             Gravity = JVector.Zero,
             AllowDeactivation = false,
@@ -74,7 +74,7 @@ public class AdditionalConstraintBehaviorTests
         pointOnLine.Initialize(JVector.UnitX, JVector.Zero, body.Position, LinearLimit.Full);
 
         var before = MathR.Sqrt(body.Position.Y * body.Position.Y + body.Position.Z * body.Position.Z);
-        Helper.AdvanceWorld(world, 2, 1f / 100f, false);
+        Helper.AdvanceWorld(world, 2, 1f / 100f);
         var after = MathR.Sqrt(body.Position.Y * body.Position.Y + body.Position.Z * body.Position.Z);
 
         Assert.That(after, Is.LessThan(before));
@@ -86,7 +86,7 @@ public class AdditionalConstraintBehaviorTests
     [TestCase]
     public void PointOnPlane_ReducesDistanceToPlane()
     {
-        var world = new World
+        var world = new World(null)
         {
             Gravity = JVector.Zero,
             AllowDeactivation = false,
@@ -105,7 +105,7 @@ public class AdditionalConstraintBehaviorTests
         pointOnPlane.Initialize(JVector.UnitY, JVector.Zero, body.Position, LinearLimit.Fixed);
 
         var before = MathR.Abs(body.Position.Y);
-        Helper.AdvanceWorld(world, 2, 1f / 100f, false);
+        Helper.AdvanceWorld(world, 2, 1f / 100f);
         var after = MathR.Abs(body.Position.Y);
 
         Assert.That(after, Is.LessThan(before));
@@ -118,7 +118,7 @@ public class AdditionalConstraintBehaviorTests
     {
         static Real Run(bool constrained)
         {
-            var world = new World
+            var world = new World(null)
             {
                 Gravity = JVector.Zero,
                 AllowDeactivation = false,
@@ -137,7 +137,7 @@ public class AdditionalConstraintBehaviorTests
             body.AngularVelocity = new JVector(0, (Real)8.0, 0);
             for (int i = 0; i < 10; i++)
             {
-                world.Step(1f / 100f, false);
+                world.Step(1f / 100f);
             }
 
             var clampedW = Math.Clamp(MathR.Abs(body.Orientation.W), (Real)0.0, (Real)1.0);

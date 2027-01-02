@@ -48,10 +48,10 @@ public class SeamTests
     [TestCase(4)]
     public void FlatSeam_OnlyTheSupportingFaceContributes(double edgeLength)
     {
-        using World world = new() { Gravity = JVector.Zero };
+        using World world = new(null) { Gravity = JVector.Zero };
         FrictionlessGround(world, Diamond(halfEdge: (Real)(edgeLength / 2)));
         var ball = DropSphere(world, new SphereShape((Real)0.5), new JVector((Real)0.02, (Real)0.496, 0));
-        world.Step((Real)0.01, false);
+        world.Step((Real)0.01);
         Assert.That(ball.Contacts.Count, Is.EqualTo(1));
         Assert.That(ball.Velocity.X, Is.Zero.Within((Real)1e-5));
         Assert.That(ball.Velocity.Y, Is.Zero.Within((Real)1e-5));
@@ -62,7 +62,7 @@ public class SeamTests
     [Test]
     public void NearlyCoplanarSeam_LongEdgeDoesNotHideTheSupportingFace()
     {
-        using World world = new() { Gravity = JVector.Zero };
+        using World world = new(null) { Gravity = JVector.Zero };
         TriangleMesh mesh = new(
             [JVector.Zero, new(0, 0, 4), new(2, 0, 0), new(0, (Real)(-2e-6), -4), new(-2, (Real)0.06, 0)],
             [0, 1, 2, 0, 2, 3, 0, 3, 4]);
@@ -75,7 +75,7 @@ public class SeamTests
         wheel.Position = new JVector((Real)0.65, (Real)0.46, (Real)(-0.185));
         wheel.Velocity = -JVector.UnitY;
 
-        world.Step((Real)0.01, false);
+        world.Step((Real)0.01);
 
         Assert.That(wheel.Contacts, Is.Not.Empty);
     }
@@ -87,7 +87,7 @@ public class SeamTests
     [TestCase(true, true)]
     public void TwoSeamsUnderOneShape_ResolveToTheSupportingFace(bool reversed, bool parallel)
     {
-        using World world = new() { Gravity = JVector.Zero };
+        using World world = new(parallel ? JitterThreadPool.Shared : null) { Gravity = JVector.Zero };
         TriangleMesh mesh = new(
             [new JVector(-2, 0, 0), new JVector(0, 0, 2), new JVector(0, 0, -2),
                 new JVector((Real)0.04, 0, 0), new JVector(2, 0, 0)],
@@ -98,7 +98,7 @@ public class SeamTests
             ground.AddShape(new TriangleShape(mesh, reversed ? 2 - i : i), MassInertiaUpdateMode.Preserve);
 
         var ball = DropSphere(world, new SphereShape((Real)0.5), new JVector((Real)(-0.03), (Real)0.496, 1));
-        world.Step((Real)0.01, parallel);
+        world.Step((Real)0.01);
         Assert.That(ball.Contacts.Count, Is.EqualTo(1));
         Assert.That(JVector.MaxAbs(ball.Velocity), Is.LessThan((Real)1e-5));
     }
@@ -107,14 +107,14 @@ public class SeamTests
     [TestCase(true)]
     public void CoplanarSeam_BoxKeepsFullDepthAndSurfaceAnchors(bool boxFirst)
     {
-        using World world = new() { Gravity = JVector.Zero, EnableAuxiliaryContactPoints = false };
+        using World world = new(null) { Gravity = JVector.Zero, EnableAuxiliaryContactPoints = false };
         var shape = boxFirst ? new BoxShape(1) : null;
         FrictionlessGround(world, Diamond());
         var box = world.CreateRigidBody();
         box.AddShape(shape ?? new BoxShape(1));
         box.Position = new JVector((Real)0.35, (Real)0.48, 0);
 
-        world.Step((Real)0.001, false);
+        world.Step((Real)0.001);
         Assert.That(box.Contacts, Is.Not.Empty);
         foreach (var arbiter in box.Contacts)
         {
@@ -132,7 +132,7 @@ public class SeamTests
     [Test]
     public void OffsetGrid_InternalVertexDoesNotKickTheSphereSideways()
     {
-        using World world = new() { Gravity = JVector.Zero };
+        using World world = new(null) { Gravity = JVector.Zero };
         JVector center = new((Real)0.1, 0, (Real)0.1);
         var mesh = new TriangleMesh(
             [center, center + JVector.UnitZ, center + JVector.UnitX, center - JVector.UnitZ, center - JVector.UnitX],
@@ -146,7 +146,7 @@ public class SeamTests
         var ball = DropSphere(world, new SphereShape((Real)0.5),
             ground.Position + JVector.Transform(local, ground.Orientation));
         ball.Velocity = -up;
-        world.Step((Real)0.01, false);
+        world.Step((Real)0.01);
 
         Assert.That(ball.Contacts.Count, Is.EqualTo(1));
         Assert.That(JVector.MaxAbs(ball.Contacts.Single().Handle.Data.Normal - up), Is.LessThan((Real)1e-4));
@@ -160,7 +160,7 @@ public class SeamTests
     [Test]
     public void TangentWheelOnGrid_DiscreteContactDoesNotBecomeASweep()
     {
-        using World world = new() { SubstepCount = 10, SolverIterations = (6, 2) };
+        using World world = new(null) { SubstepCount = 10, SolverIterations = (6, 2) };
         TriangleMesh mesh = new(
             [new JVector(0.2f, 0, 1.4f), new JVector(0.2f, 0, 1.44f), new JVector(0.24f, 0, 1.4f),
                 new JVector(-1, 0, 1.4f), new JVector(-1, 0, 2), new JVector(0.2f, 0, 2),
@@ -177,7 +177,7 @@ public class SeamTests
         JVector axle = wheel.Orientation.GetBasisY();
         wheel.Velocity = (Real)9.4 * (JVector.UnitY % axle);
         wheel.AngularVelocity = -20 * axle;
-        world.Step((Real)0.01, false);
+        world.Step((Real)0.01);
 
         Assert.That(wheel.Contacts, Is.Not.Empty);
         Assert.That(MathR.Abs(wheel.Velocity.Y), Is.LessThan((Real)0.01));

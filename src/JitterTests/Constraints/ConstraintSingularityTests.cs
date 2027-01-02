@@ -71,7 +71,7 @@ public class ConstraintSingularityTests
         Assert.That(spring.Softness, Is.Zero);
     }
 
-    private static World CreateWorld() => new()
+    private static World CreateWorld() => new(null)
     {
         Gravity = JVector.Zero, AllowDeactivation = false,
         SubstepCount = 1, SolverIterations = (8, 0)
@@ -103,7 +103,7 @@ public class ConstraintSingularityTests
 
         for (int i = 0; i < 100; i++)
         {
-            world.Step((Real)0.01, false);
+            world.Step((Real)0.01);
             Assert.That(body.AngularVelocity.Length(), Is.LessThan((Real)100));
             Assert.That(Real.IsFinite(body.Orientation.LengthSquared()), Is.True);
         }
@@ -127,7 +127,7 @@ public class ConstraintSingularityTests
 
         for (int i = 0; i < 100; i++)
         {
-            world.Step((Real)0.01, false);
+            world.Step((Real)0.01);
             Assert.That(body.AngularVelocity.Length(), Is.LessThan((Real)100));
             Assert.That(Real.IsFinite(body.Orientation.LengthSquared()), Is.True);
         }
@@ -178,7 +178,7 @@ public class ConstraintSingularityTests
         twist.Initialize(JVector.UnitZ, JVector.UnitZ, AngularLimit.FromDegree(-30, 30));
         twist.Softness = 0;
         body.Orientation = new JQuaternion(0, 0, sign, 0);
-        for (int i = 0; i < 100; i++) world.Step((Real)0.01, false);
+        for (int i = 0; i < 100; i++) world.Step((Real)0.01);
         Assert.That(MathR.Abs((Real)twist.Angle), Is.LessThanOrEqualTo(MathR.PI / 6 + (Real)0.001));
     }
 

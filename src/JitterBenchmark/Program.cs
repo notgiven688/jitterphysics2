@@ -2,7 +2,6 @@
 using BenchmarkDotNet.Running;
 using BenchmarkDotNet.Jobs;
 using JitterTests;
-using ThreadPool = Jitter2.Parallelization.ThreadPool;
 
 BenchmarkRunner.Run<TowerStack>();
 
@@ -18,8 +17,8 @@ public class TowerStack
     [GlobalSetup]
     public void GlobalSetup()
     {
+        JitterThreadPool.Shared.ChangeThreadCount(ThreadCount);
         world = new World();
-        ThreadPool.Instance.ChangeThreadCount(ThreadCount);
         world.AllowDeactivation = false;
     }
 
@@ -30,7 +29,7 @@ public class TowerStack
         world.SubstepCount = 4;
 
         Helper.BuildTower(world, JVector.Zero, 400);
-        Helper.AdvanceWorld(world, 20, 1.0f / 100.0f, true);
+        Helper.AdvanceWorld(world, 20, 1.0f / 100.0f);
 
         world.Clear();
     }

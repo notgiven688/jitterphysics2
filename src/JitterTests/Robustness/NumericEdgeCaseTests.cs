@@ -5,7 +5,7 @@ public class NumericEdgeCaseTests
     [TestCase]
     public void Step_WithVerySmallDt_KeepsBodyStateFinite()
     {
-        var world = new World();
+        var world = new World(null);
         world.AllowDeactivation = false;
         world.Gravity = JVector.Zero;
 
@@ -14,7 +14,7 @@ public class NumericEdgeCaseTests
         body.Velocity = new JVector(10, 20, 30);
         body.AngularVelocity = new JVector(4, 5, 6);
 
-        world.Step((Real)1e-9, false);
+        world.Step((Real)1e-9);
 
         Assert.That(Real.IsFinite(body.Position.X));
         Assert.That(Real.IsFinite(body.Position.Y));
@@ -45,7 +45,7 @@ public class NumericEdgeCaseTests
     [TestCase]
     public void LargePosition_StepKeepsPositionFinite()
     {
-        var world = new World();
+        var world = new World(null);
         world.Gravity = JVector.Zero;
 
         var body = world.CreateRigidBody();
@@ -53,7 +53,7 @@ public class NumericEdgeCaseTests
         body.Position = new JVector((Real)1e6, (Real)(-1e6), (Real)1e6);
         body.Velocity = new JVector(100, -50, 25);
 
-        world.Step(1f / 60f, false);
+        world.Step(1f / 60f);
 
         Assert.That(Real.IsFinite(body.Position.X));
         Assert.That(Real.IsFinite(body.Position.Y));

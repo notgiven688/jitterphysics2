@@ -56,7 +56,7 @@ public class WorldTrimTests
     [Test]
     public void Trim_ReleasesContactSortingBuffersAndAllowsFurtherSteps()
     {
-        using var world = new World { Gravity = JVector.Zero };
+        using var world = new World(null) { Gravity = JVector.Zero };
         world.CreateRigidBody().AddShape(new BoxShape(1));
         var body = world.CreateRigidBody();
         body.Position = new JVector(0, (Real)0.9, 0);
@@ -68,9 +68,9 @@ public class WorldTrimTests
         void StepBothModes()
         {
             world.SolveMode = SolveMode.Deterministic;
-            world.Step((Real)0.01, false);
+            world.Step((Real)0.01);
             world.SolveMode = SolveMode.Regular;
-            world.Step((Real)0.01, false);
+            world.Step((Real)0.01);
             foreach (string name in buffers) Assert.That(GetField<Array>(coloring, name), Is.Not.Empty, name);
         }
 
@@ -83,7 +83,7 @@ public class WorldTrimTests
     [Test]
     public void Trim_ReleasesCcdBuffersAndPreservesLiveContacts()
     {
-        using var world = new World { Gravity = JVector.Zero };
+        using var world = new World(null) { Gravity = JVector.Zero };
         const int pairs = 8;
         for (int i = 0; i < pairs; i++)
         {
@@ -98,7 +98,7 @@ public class WorldTrimTests
             target.MotionType = MotionType.Static;
         }
 
-        world.Step((Real)0.01, multiThread: false);
+        world.Step((Real)0.01);
         var shapes = GetField<List<RigidBodyShape>>(world, "ccdShapes");
         var contacts = GetField<List<Arbiter>>(world, "ccdContacts");
         var lookup = GetField<Dictionary<ArbiterKey, Arbiter>>(world, "ccdPairs");
@@ -112,7 +112,7 @@ public class WorldTrimTests
         Assert.That(contacts.Capacity, Is.Zero);
         Assert.That(lookup.EnsureCapacity(0), Is.LessThan(pairs));
         Assert.That(world.RawData.Contacts.Length, Is.EqualTo(pairs));
-        world.Step((Real)0.01, multiThread: false);
+        world.Step((Real)0.01);
     }
 
     [Test]

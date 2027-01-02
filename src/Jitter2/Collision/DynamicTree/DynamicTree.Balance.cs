@@ -7,6 +7,7 @@
 using System;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
+using Jitter2.Parallelization;
 
 namespace Jitter2.Collision;
 
@@ -16,13 +17,13 @@ public partial class DynamicTree
     public const int DefaultIncrementalOptimizationBudget = 1;
 
     /// <summary>
-    /// Gets or sets whether <see cref="Update(bool, Real)"/> reinserts a bounded number of
+    /// Gets or sets whether <see cref="Update(Real, IParallelExecutor)"/> reinserts a bounded number of
     /// leaves from the root and applies non-cost-increasing rotations to their affected paths. Enabled by default.
     /// </summary>
     public bool EnableAutomaticOptimization { get; set; } = true;
 
     /// <summary>
-    /// Gets or sets the maximum number of leaves reinserted by each <see cref="Update(bool, Real)"/>.
+    /// Gets or sets the maximum number of leaves reinserted by each <see cref="Update(Real, IParallelExecutor)"/>.
     /// </summary>
     /// <exception cref="ArgumentOutOfRangeException">Thrown when the value is negative.</exception>
     public int AutomaticOptimizationBudget

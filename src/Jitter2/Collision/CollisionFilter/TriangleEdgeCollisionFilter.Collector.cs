@@ -17,11 +17,11 @@ namespace Jitter2.Collision;
 
 public partial class TriangleEdgeCollisionFilter
 {
-    // Single-threaded steps can run concurrently in different worlds.
+    // Different worlds can step concurrently even when sharing this filter.
     private readonly ConditionalWeakTable<World, Collection> collections = new();
 
-    void INarrowPhaseCollector.Begin(World world, bool multiThread) =>
-        collections.GetOrCreateValue(world).Begin(this, multiThread);
+    void INarrowPhaseCollector.Begin(World world, IParallelExecutor? executor) =>
+        collections.GetOrCreateValue(world).Begin(this, executor, world.DynamicTree.HashSetInfo.Count);
 
     void INarrowPhaseCollector.Flush(World world)
     {
@@ -37,16 +37,19 @@ public partial class TriangleEdgeCollisionFilter
         // Writers reserve slots independently. Only a resize needs exclusive access.
         private readonly ReaderWriterLock resizeLock = new();
         private readonly List<Bucket> buckets = [];
-        private readonly Action<Parallel.Batch> resolve;
+        private readonly Action<int> resolve;
+        private IParallelExecutor? executor;
         private int bucketCount;
         public TriangleEdgeCollisionFilter? Filter { get; private set; }
 
         public Collection() => resolve = Resolve;
 
-        public void Begin(TriangleEdgeCollisionFilter filter, bool multiThread)
+        public void Begin(TriangleEdgeCollisionFilter filter, IParallelExecutor? executor, int pairCount)
         {
+            this.executor = executor;
             // An odd count distributes IDs even when shapes and bodies are created in pairs.
-            bucketCount = multiThread ? 2 * ThreadPool.Instance.ThreadCount + 1 : 1;
+            int workers = Math.Min(executor?.ThreadCount ?? 0, pairCount);
+            bucketCount = 2 * workers + 1;
             while (buckets.Count < bucketCount) buckets.Add(new Bucket(resizeLock));
             Filter = filter;
         }
@@ -62,23 +65,21 @@ public partial class TriangleEdgeCollisionFilter
             int count = 0;
             for (int i = 0; i < bucketCount; i++) count += buckets[i].Hits.Count;
 
-            if (bucketCount > 1 && count >= 64)
-                Parallel.ForBatch(0, bucketCount, bucketCount, resolve);
+            if (executor != null && bucketCount > 1 && count >= 64)
+                executor.DispatchJobs(bucketCount, resolve);
             else
-                Resolve(new Parallel.Batch(0, bucketCount));
+                for (int i = 0; i < bucketCount; i++) Resolve(i);
 
+            executor = null;
             Filter = null;
         }
 
-        private void Resolve(Parallel.Batch batch)
+        private void Resolve(int index)
         {
-            for (int i = batch.Start; i < batch.End; i++)
-            {
-                var bucket = buckets[i];
-                bucket.Resolve(Filter!);
-                bucket.Hits.AsSpan().Clear();
-                bucket.Hits.Clear();
-            }
+            var bucket = buckets[index];
+            bucket.Resolve(Filter!);
+            bucket.Hits.AsSpan().Clear();
+            bucket.Hits.Clear();
         }
     }
 

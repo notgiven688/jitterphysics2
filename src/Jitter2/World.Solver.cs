@@ -15,7 +15,6 @@ using Jitter2.Dynamics;
 using Jitter2.Dynamics.Constraints;
 using Jitter2.Parallelization;
 using Jitter2.Unmanaged;
-using ThreadPool = Jitter2.Parallelization.ThreadPool;
 
 namespace Jitter2;
 
@@ -83,13 +82,13 @@ public sealed partial class World
         internal bool ApplyBias, WriteBack, UpdateContacts, Serial;
     }
 
-    // One worker loop per substep runs the whole solve on the participating pool threads: force
+    // One worker loop per substep runs the whole solve on the participating threads: force
     // integration, preparation, the biased sweeps, velocity integration and the relaxation
     // sweeps. Passes that must not overlap are separated by a spin barrier, which costs far less
     // than dispatching each pass through the task queues. Every worker owns the same share of
     // each pass in every sweep.
     private readonly List<SolverPass> solverPasses = [];
-    // The workers of the current solve, and of the last one that used the thread pool.
+    // The workers of the current solve, and of the last one that used an executor.
     private int solverWorkerCount, parallelWorkerCount;
     private int solverWorkerRaiseStreak;
     private int solverArrivals;
@@ -110,13 +109,13 @@ public sealed partial class World
     /// Solves contacts and constraints for one substep. With <paramref name="integrate"/> set, forces
     /// are integrated before and velocities after the biased sweeps.
     /// </summary>
-    /// <param name="multiThread">Whether to use the thread pool.</param>
+    /// <param name="executor">The executor for this solve, or null to run on the calling thread.</param>
     /// <param name="iterations">The number of biased sweeps.</param>
     /// <param name="relaxations">The number of relaxation sweeps.</param>
     /// <param name="integrate">Whether this is a full substep rather than a velocity-only solve.</param>
     /// <param name="regroup">Whether contacts or constraints may have changed since the previous solve.</param>
     /// <param name="updateContacts">Whether to finish with the contact update of the step.</param>
-    private void Solve(bool multiThread, int iterations, int relaxations, bool integrate,
+    private void Solve(IParallelExecutor? executor, int iterations, int relaxations, bool integrate,
         bool regroup = true, bool updateContacts = false)
     {
         // The groups of the previous solve are reused only when the caller knows that nothing
@@ -132,7 +131,7 @@ public sealed partial class World
         BuildSolverPasses(iterations, relaxations, integrate, updateContacts);
         if (solverPasses.Count == 0) return;
 
-        solverWorkerCount = multiThread ? ChooseSolverWorkers(ThreadPool.Instance.ThreadCount) : 1;
+        solverWorkerCount = executor == null ? 1 : ChooseSolverWorkers(executor.ThreadCount);
         solverArrivals = solverWorkerCount;
         solverEpoch = 0;
         solverFailure = null;
@@ -144,7 +143,7 @@ public sealed partial class World
         else
         {
             solverWorkerEntry ??= SolverWorkerEntry;
-            ThreadPool.Instance.ExecuteWorkerLoop(solverWorkerEntry, solverWorkerCount);
+            executor!.DispatchWorkers(solverWorkerCount, solverWorkerEntry);
         }
 
         solverFailure?.Throw();

@@ -82,7 +82,7 @@ public class FilterTests
         using World world = new() { NarrowPhaseFilter = filter };
         FrictionlessGround(world, Diamond());
         var ball = DropSphere(world, new SphereShape((Real)0.5), new JVector((Real)0.05, (Real)0.496, 0));
-        world.Step((Real)0.01, true);
+        world.Step((Real)0.01);
         Assert.That(filter.Calls, Is.EqualTo(2));
         Assert.That(ball.Contacts, Is.Empty);
     }
@@ -99,13 +99,13 @@ public class FilterTests
     [TestCase(0.05)]  // Exposed edge
     public void DerivedFilter_CanRejectAfterCallingBase(double x)
     {
-        using World world = new() { Gravity = JVector.Zero, NarrowPhaseFilter = new IgnoreGhosts() };
+        using World world = new(null) { Gravity = JVector.Zero, NarrowPhaseFilter = new IgnoreGhosts() };
         RemoveRightHalf(FrictionlessGround(world, Diamond()));
         var ghost = DropSphere(world, new SphereShape((Real)0.5), new((Real)x, (Real)0.496, (Real)(-0.75)));
         var solid = DropSphere(world, new SphereShape((Real)0.5), new((Real)x, (Real)0.496, (Real)0.75));
         ghost.Tag = "ghost";
 
-        world.Step((Real)0.001, false);
+        world.Step((Real)0.001);
 
         Assert.That(ghost.Contacts, Is.Empty);
         Assert.That(ghost.Velocity.Y, Is.LessThan((Real)(-0.99)));
@@ -117,7 +117,7 @@ public class FilterTests
     {
         private readonly INarrowPhaseCollector edges = new TriangleEdgeCollisionFilter();
 
-        public void Begin(World world, bool multiThread) => edges.Begin(world, multiThread);
+        public void Begin(World world, IParallelExecutor? executor) => edges.Begin(world, executor);
         public void Flush(World world) => edges.Flush(world);
         public void Reset(World world) => edges.Reset(world);
 
@@ -129,11 +129,11 @@ public class FilterTests
     [Test]
     public void WrappedCollector_CombinesHitsOnSharedRidge()
     {
-        using World world = new() { Gravity = JVector.Zero, NarrowPhaseFilter = new WrappedFilter() };
+        using World world = new(null) { Gravity = JVector.Zero, NarrowPhaseFilter = new WrappedFilter() };
         FrictionlessGround(world, Fold(-0.2, -0.2));
         var ball = DropSphere(world, new SphereShape((Real)0.5), (Real)0.496 * JVector.UnitY);
 
-        world.Step((Real)0.001, false);
+        world.Step((Real)0.001);
 
         Assert.That(ball.Contacts.Count, Is.EqualTo(1));
     }
@@ -182,7 +182,7 @@ public class FilterTests
         else RemoveRightHalf(ground);
         var ball = DropSphere(world, new SphereShape((Real)0.5), new JVector((Real)0.05, (Real)0.496, 0));
 
-        world.Step((Real)0.01, true);
+        world.Step((Real)0.01);
         Assert.That(filter.Calls, Is.EqualTo(filtered ? 2 : 1));
         Assert.That(ball.Contacts.Count, Is.EqualTo(1));
         Assert.That(ball.Velocity.Y, Is.GreaterThan((Real)(-0.03)));
@@ -204,7 +204,7 @@ public class FilterTests
         // The collector sees only the triangles that passed the broad phase for each shape.
         if (customFilter) world.NarrowPhaseFilter = filter;
 
-        world.Step((Real)0.01, true);
+        world.Step((Real)0.01);
 
         // The ordinary sphere uses the right face. The excluded sphere hits the left edge.
         Assert.That(filter.Calls, Is.EqualTo(4));
@@ -220,7 +220,7 @@ public class FilterTests
     [TestCase(true)]
     public void CollectedFloorContact_DoesNotHideAnExposedWall(bool sharedVertex)
     {
-        using World world = new()
+        using World world = new(null)
         {
             Gravity = JVector.Zero,
             BroadPhaseFilter = new CutDiamond()
@@ -237,7 +237,7 @@ public class FilterTests
         var ball = DropSphere(world, new SphereShape((Real)0.5), new((Real)0.496, (Real)0.496, 0));
         ball.Velocity = new JVector(-1, -1, 0);
 
-        world.Step((Real)0.001, false);
+        world.Step((Real)0.001);
 
         Assert.That(ball.Contacts.Count, Is.EqualTo(2));
         Assert.That(ball.Velocity.X, Is.GreaterThan((Real)(-0.01)));
@@ -248,7 +248,11 @@ public class FilterTests
     [TestCase(true)]
     public void ExposedWall_SeparateSupportsDoNotCoverTheDeferredEdge(bool multiThread)
     {
-        using World world = new() { Gravity = JVector.Zero, BroadPhaseFilter = new CutDiamond() };
+        using World world = new(multiThread ? JitterThreadPool.Shared : null)
+        {
+            Gravity = JVector.Zero,
+            BroadPhaseFilter = new CutDiamond()
+        };
         // Triangle 1 is hidden. The floor and side touch one endpoint each
         // of the exposed diagonal, so neither can replace the wall contact.
         const Real h = (Real)1.04;
@@ -259,7 +263,7 @@ public class FilterTests
         var ball = DropSphere(world, new SphereShape((Real)0.5), new((Real)0.496, (Real)0.496, (Real)0.496));
         ball.Velocity = -JVector.UnitX;
 
-        world.Step((Real)0.005, multiThread);
+        world.Step((Real)0.005);
 
         Assert.That(ball.Contacts.Count, Is.EqualTo(3));
         Assert.That(ball.Velocity.X, Is.GreaterThan((Real)(-0.01)));
@@ -271,7 +275,7 @@ public class FilterTests
     [TestCase(0.9, true)]
     public void SweptSphereAgainstExposedEdge_PreservesTheSweep(double relaxation, bool excluded)
     {
-        using World world = new() { Gravity = JVector.Zero };
+        using World world = new(null) { Gravity = JVector.Zero };
         world.ContactSettings.CcdRelaxationFactor = (Real)relaxation;
         if (excluded)
         {
@@ -292,7 +296,7 @@ public class FilterTests
         {
             foreach (var arbiter in ball.Contacts) normal = arbiter.Handle.Data.Normal;
         };
-        world.Step((Real)0.01, false);
+        world.Step((Real)0.01);
         Assert.That(normal.X, Is.GreaterThan((Real)0.05));
         Assert.That(normal.Y, Is.GreaterThan((Real)0.98));
         Assert.That(ball.Position.Y, Is.GreaterThanOrEqualTo((Real)0.5));

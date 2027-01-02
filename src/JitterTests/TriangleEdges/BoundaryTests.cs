@@ -53,13 +53,13 @@ public class BoundaryTests
         for (int i = 0; i < 3; i++)
         for (int j = 0; j < 3; j++)
         {
-            using World world = new() { Gravity = JVector.Zero };
+            using World world = new(parallel ? JitterThreadPool.Shared : null) { Gravity = JVector.Zero };
             SphereShape? sphere = sphereFirst ? new SphereShape((Real)0.5) : null;
             FrictionlessGround(world, Diamond(i, j));
             var ball = DropSphere(world, sphere ?? new SphereShape((Real)0.5),
                 new JVector(0, (Real)0.496, (Real)2.05));
 
-            world.Step((Real)0.01, parallel);
+            world.Step((Real)0.01);
             Assert.That(ball.Contacts.Count, Is.EqualTo(1), $"Orders {i}, {j}");
             Assert.That(ball.Velocity.Y, Is.GreaterThan((Real)(-0.03)));
             Assert.That(ball.Velocity.Z, Is.GreaterThan((Real)0.07));
@@ -69,7 +69,7 @@ public class BoundaryTests
     [Test]
     public void OpenNotch_RetainsBothBoundaryEdgesNearTheTip()
     {
-        using World world = new()
+        using World world = new(null)
         {
             Gravity = JVector.Zero,
             NarrowPhaseFilter = new TriangleEdgeCollisionFilter { EdgeThreshold = (Real)0.05 }
@@ -78,7 +78,7 @@ public class BoundaryTests
             [new JVector(-2, 0, 3), new JVector(0, 0, 1), new JVector(0, 0, -1), new JVector(2, 0, 3)],
             [0, 1, 2, 1, 3, 2]));
         var ball = DropSphere(world, new SphereShape((Real)0.5), new JVector(0, (Real)0.496, (Real)1.04));
-        world.Step((Real)0.01, false);
+        world.Step((Real)0.01);
 
         Assert.That(ball.Contacts.Count, Is.EqualTo(2));
         var normals = ball.Contacts.Select(a => a.Handle.Data.Normal).ToArray();
@@ -96,7 +96,7 @@ public class BoundaryTests
         const Real radius = (Real)0.1;
         for (int i = -1; i <= 1; i++)
         {
-            using World world = new() { Gravity = JVector.Zero };
+            using World world = new(splitMeshes ? JitterThreadPool.Shared : null) { Gravity = JVector.Zero };
             world.ContactSettings.BiasFactor = 0;
             if (splitMeshes)
             {
@@ -120,7 +120,7 @@ public class BoundaryTests
             Real sideways = capsule.Position.X + radius + 1;
             Real upwards = 1 + radius - capsule.Position.Y;
             JVector expected = sideways < upwards ? -JVector.UnitX : JVector.UnitY;
-            world.Step((Real)1 / 60, splitMeshes);
+            world.Step((Real)1 / 60);
 
             Assert.That(capsule.Contacts.Count, Is.Positive, $"Offset {offset}");
             foreach (var arbiter in capsule.Contacts)
@@ -136,13 +136,13 @@ public class BoundaryTests
     [Test]
     public void ShallowBoxAtOpenBoundary_UsesTheShortestSeparation()
     {
-        using World world = new() { Gravity = JVector.Zero };
+        using World world = new(null) { Gravity = JVector.Zero };
         FrictionlessGround(world, Diamond());
         var box = world.CreateRigidBody();
         box.AddShape(new BoxShape((Real)0.6, (Real)0.4, (Real)0.5));
         box.Orientation = JQuaternion.CreateRotationZ(91 * MathR.PI / 180);
         box.Position = new JVector((Real)0.225, (Real)0.297, (Real)2.2);
-        world.Step((Real)0.001, false);
+        world.Step((Real)0.001);
 
         // The lowest edge overlaps the right triangle. The shallow MPR
         // estimate alone can instead select a nearly horizontal axis.
@@ -156,14 +156,14 @@ public class BoundaryTests
     [TestCase(true)]
     public void TiltedWheelGrazingExposedTip_DoesNotProjectTheEndCap(bool wheelFirst)
     {
-        using World world = new() { Gravity = JVector.Zero };
+        using World world = new(null) { Gravity = JVector.Zero };
         var shape = wheelFirst ? new CylinderShape((Real)0.4, (Real)0.5) : null;
         FrictionlessGround(world, Ramp(-1));
         var wheel = world.CreateRigidBody();
         wheel.AddShape(shape ?? new CylinderShape((Real)0.4, (Real)0.5));
         wheel.Orientation = JQuaternion.CreateRotationZ(MathR.PI / 4);
         wheel.Position = new JVector((Real)0.4, (Real)0.3, 1);
-        world.Step((Real)0.001, false);
+        world.Step((Real)0.001);
 
         // The radial overlap is 5 mm. Projecting the cap onto the inclined
         // plane instead would give a depth of 271 mm in a perpendicular direction.
@@ -188,7 +188,7 @@ public class BoundaryTests
     [TestCase(true, false, true)]
     public void BoxAtSplitTip_SeparatesAlongTheOutsideOfThePatch(bool boxFirst, bool auxiliary, bool transformed)
     {
-        using World world = new() { Gravity = JVector.Zero, EnableAuxiliaryContactPoints = auxiliary };
+        using World world = new(null) { Gravity = JVector.Zero, EnableAuxiliaryContactPoints = auxiliary };
         var mesh = Diamond();
         var shape = boxFirst ? new BoxShape((Real)0.6, (Real)0.4, (Real)0.5) : null;
         var ground = FrictionlessGround(world, mesh);
@@ -204,7 +204,7 @@ public class BoundaryTests
         box.Orientation = ground.Orientation * JQuaternion.CreateRotationZ(93 * MathR.PI / 180);
         JVector position = new((Real)0.175, (Real)0.297, (Real)2.24);
         box.Position = ground.Position + JVector.Transform(position, ground.Orientation);
-        world.Step((Real)0.001, false);
+        world.Step((Real)0.001);
 
         Assert.That(box.Contacts.Count, Is.EqualTo(1));
         var contact = box.Contacts.Single().Handle.Data;
@@ -218,7 +218,7 @@ public class BoundaryTests
     [Test]
     public void RimInsideRightFace_RoundingAtTheTipCannotTurnSupportSideways()
     {
-        using World world = new() { Gravity = JVector.Zero };
+        using World world = new(null) { Gravity = JVector.Zero };
         var ground = FrictionlessGround(world, Diamond());
         var wheel = world.CreateRigidBody();
         var cylinder = new CylinderShape((Real)0.4, (Real)0.5);
@@ -228,7 +228,7 @@ public class BoundaryTests
         cylinder.SupportMap(JVector.ConjugatedTransform(-JVector.UnitY, wheel.Orientation), out var rim);
         JVector support = new((Real)0.002, (Real)(-0.005), (Real)1.94);
         wheel.Position = support - JVector.Transform(rim, wheel.Orientation);
-        world.Step((Real)0.001, false);
+        world.Step((Real)0.001);
 
         // The raw triangle witness can be one ULP shy of the vertex at z = 2.
         Assert.That(wheel.Contacts.Count, Is.EqualTo(1));
@@ -244,7 +244,7 @@ public class BoundaryTests
     [TestCase(true, true)]
     public void WheelAtSplitTip_MatchesTheUnsplitSurface(bool reverse, bool subdivide)
     {
-        using World world = new() { Gravity = JVector.Zero };
+        using World world = new(null) { Gravity = JVector.Zero };
         var mesh = subdivide
             ? new TriangleMesh(
                 [new JVector(-2, 0, 0), new JVector(0, 0, 2), new JVector(0, 0, -2), new JVector(2, 0, 0),
@@ -271,7 +271,7 @@ public class BoundaryTests
         var patch = new VertexSupportMap(mesh.Vertices);
         Assert.That(NarrowPhase.MprEpa(patch, cylinder, wheel.Orientation, wheel.Position,
             out var onPatch, out _, out var normal, out _, epaThreshold: 0), Is.True);
-        world.Step((Real)0.001, false);
+        world.Step((Real)0.001);
 
         Assert.That(wheel.Contacts.Count, Is.EqualTo(1));
         var contact = wheel.Contacts.Single().Handle.Data;
@@ -285,7 +285,7 @@ public class BoundaryTests
     [TestCase(true)]
     public void WheelOverSplitBoundary_KeepsTheContactOnTheOuterEdge(bool wheelFirst)
     {
-        using World world = new() { Gravity = JVector.Zero };
+        using World world = new(null) { Gravity = JVector.Zero };
         var cylinder = wheelFirst ? new CylinderShape((Real)0.4, (Real)0.5) : null;
         var mesh = Strip([new(-2, 0, 0), JVector.Zero, new(2, 0, 0)], [-2, 0, 2]);
         Ground(world, mesh);
@@ -297,7 +297,7 @@ public class BoundaryTests
         // The lowest point of the wheel is just beyond the straight edge at z = 2.
         wheel.Position = new JVector(0, (Real)(-0.01), (Real)2.005) - JVector.Transform(rim, wheel.Orientation);
         wheel.Velocity = -JVector.UnitY;
-        world.Step((Real)0.001, false);
+        world.Step((Real)0.001);
 
         Assert.That(wheel.Contacts.Count, Is.Positive);
         foreach (var arbiter in wheel.Contacts)
