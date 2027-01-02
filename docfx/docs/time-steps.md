@@ -1,6 +1,6 @@
 # Time steps
 
-Each call to [World.Step](xref:Jitter2.World.Step(System.Single,System.Boolean)) advances the simulation by a duration in seconds. Use a fixed interval so a slow frame doesn't turn into one large physics step.
+Each call to [World.Step](xref:Jitter2.World.Step(System.Single)) advances the simulation by a duration in seconds. Use a fixed interval so a slow frame doesn't turn into one large physics step.
 
 ## One second in 100 steps
 

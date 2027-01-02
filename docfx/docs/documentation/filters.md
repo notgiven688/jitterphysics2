@@ -103,7 +103,7 @@ The callback receives both shapes, the contact points, the normal and the penetr
 
 When a decision depends on other hits in the same step, implement `INarrowPhaseCollector` and assign it to `world.NarrowPhaseFilter`. It extends `INarrowPhaseFilter` with two required callbacks.
 
-1. `Begin(world, multiThread)` prepares an empty buffer for the world's discrete collision pass.
+1. `Begin(World world, IParallelExecutor? executor)` prepares an empty buffer for the world's discrete collision pass. The executor is the one selected for this step, or `null` for single-threaded execution.
 2. In `Filter`, return `true` for contacts to register immediately. To defer a contact, save a copy of the hit and return `false`. To discard it, just return `false`.
 3. `Flush(world)` runs after all discrete pairs have been tested, even if there were no hits. Choose which saved contacts to keep and call `world.RegisterContact` for each one, preserving the original order of the shape IDs, bodies and points. Registration bypasses the filter. These contacts participate in the current step.
 

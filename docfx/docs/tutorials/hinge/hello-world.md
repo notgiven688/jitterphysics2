@@ -20,7 +20,7 @@ dotnet run
 
 The program starts paused so you can inspect the boxes and the hinge. Press **Space** to release the right box, and press it again to pause. Restart the program to return to the initial pose. **Escape** closes the window.
 
-Like the earlier tutorials, this example uses `SetTargetFPS(100)` and calls `world.Step(1.0f / 100.0f, true)` once per unpaused frame. Each step advances the simulation by 0.01 seconds; `true` enables Jitter's multithreaded stepping. This simple loop runs at real-time speed when it reaches 100 frames per second and slows down if rendering falls below that target.
+Like the earlier tutorials, this example uses `SetTargetFPS(100)` and calls `world.Step(1.0f / 100.0f)` once per unpaused frame. Each step advances the simulation by 0.01 seconds using Jitter's shared thread pool. This simple loop runs at real-time speed when it reaches 100 frames per second and slows down if rendering falls below that target.
 
 `using World world` releases Jitter's resources when the program exits. `CloseWindow` releases Raylib's window; this drawer owns no meshes or textures to unload.
 
