@@ -45,7 +45,7 @@ public class ContactSubstepTests
     [TestCase(true)]
     public void CachedContact_KeepsOffsetsFixedUntilSolvingFinishes(bool multiThread)
     {
-        using World world = new();
+        using World world = new(multiThread ? JitterThreadPool.Shared : null);
         world.Gravity = JVector.Zero;
         world.SubstepCount = 3;
         world.NarrowPhaseFilter = new RejectContacts();
@@ -80,7 +80,7 @@ public class ContactSubstepTests
 
         for (int i = 0; i < 2; i++)
         {
-            world.Step((Real)0.01, multiThread);
+            world.Step((Real)0.01);
             // After solving, the lever arm follows the sphere's local anchor, including tangential motion.
             JVector currentOffset = JVector.Transform(point, body.Orientation);
             JVector refreshed = arbiter!.Handle.Data.Contact0.RelativePosition2;
@@ -100,7 +100,7 @@ public class ContactSubstepTests
     public void RollingSphere_DoesNotAccelerateWithSolverSubsteps(
         int substeps, bool auxiliaryContacts)
     {
-        using World world = new();
+        using World world = new(null);
         world.SubstepCount = substeps;
         world.SolverIterations = (4, 2);
         world.AllowDeactivation = false;
@@ -123,7 +123,7 @@ public class ContactSubstepTests
         ExactSphereFloorContact filter = new(floor);
         world.NarrowPhaseFilter = filter;
         const int steps = 1000;
-        for (int i = 0; i < steps; i++) world.Step((Real)0.01, false);
+        for (int i = 0; i < steps; i++) world.Step((Real)0.01);
 
         Assert.That(JVector.MaxAbs(sphere.Velocity - JVector.UnitX), Is.LessThan(20 * Tolerance));
         Assert.That(JVector.MaxAbs(sphere.AngularVelocity + 2 * JVector.UnitZ), Is.LessThan(20 * Tolerance));
@@ -146,7 +146,7 @@ public class ContactSubstepTests
     [TestCase(4, true, true)]
     public void RollingSphere_KeepsSpeedWithGeneratedContacts(int substeps, bool auxiliaryContacts, bool reversed)
     {
-        using World world = new();
+        using World world = new(null);
         world.Gravity = new JVector(0, (Real)(-9.81), 0);
         world.SubstepCount = substeps;
         world.SolverIterations = (6, 4);
@@ -177,11 +177,11 @@ public class ContactSubstepTests
         sphere.Position = new JVector(0, (Real)0.5, 0);
         sphere.SetMassInertia(1);
         sphere.Damping = (0, 0);
-        for (int step = 0; step < 100; step++) world.Step((Real)0.01, false);
+        for (int step = 0; step < 100; step++) world.Step((Real)0.01);
 
         sphere.Velocity = new JVector((Real)0.1, 0, 0);
         sphere.AngularVelocity = new JVector(0, 0, (Real)(-0.2));
-        for (int step = 0; step < 6000; step++) world.Step((Real)0.01, false);
+        for (int step = 0; step < 6000; step++) world.Step((Real)0.01);
 
         Assert.That((sphere.Velocity - new JVector((Real)0.1, 0, 0)).Length(), Is.LessThan((Real)1e-4));
         Assert.That((sphere.AngularVelocity - new JVector(0, 0, (Real)(-0.2))).Length(), Is.LessThan((Real)2e-4));
@@ -191,7 +191,7 @@ public class ContactSubstepTests
     [TestCase(3)]
     public void RestingCylinder_DoesNotStartRollingWithAuxiliaryContacts(int substeps)
     {
-        using World world = new();
+        using World world = new(null);
         world.SubstepCount = substeps;
         world.SolverIterations = (4, 2);
         world.AllowDeactivation = false;
@@ -209,7 +209,7 @@ public class ContactSubstepTests
         cylinder.Damping = (0, 0);
         cylinder.Restitution = floor.Restitution = 0;
 
-        for (int i = 0; i < 1000; i++) world.Step((Real)0.01, false);
+        for (int i = 0; i < 1000; i++) world.Step((Real)0.01);
 
         Assert.That(cylinder.Velocity.Length(), Is.LessThan((Real)0.02));
         Assert.That(cylinder.AngularVelocity.Length(), Is.LessThan((Real)0.04));

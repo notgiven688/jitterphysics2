@@ -2,11 +2,11 @@ namespace JitterTests;
 
 public static class Helper
 {
-    public static void AdvanceWorld(World world, int seconds, Real dt, bool multiThread)
+    public static void AdvanceWorld(World world, int seconds, Real dt)
     {
         int total = (int)(seconds / dt);
         for (int i = 0; i < total; i++)
-            world.Step(dt, multiThread);
+            world.Step(dt);
     }
 
     public static RigidBody BuildTower(World world, JVector pos, int size = 40)

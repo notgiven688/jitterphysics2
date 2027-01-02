@@ -19,7 +19,7 @@ public class MultiWorldThreadingTests
     }
 
     [Test]
-    public async Task SeparateWorlds_WithMultithreadedSteps_AreInternallySerialized()
+    public async Task SeparateWorlds_WithMultithreadedSteps_CanShareTheDefaultExecutor()
     {
         Task[] tasks = new Task[3];
 
@@ -34,7 +34,7 @@ public class MultiWorldThreadingTests
 
     private static void RunSingleThreadedWorld(int worldIndex)
     {
-        using var world = new World
+        using var world = new World(null)
         {
             Gravity = JVector.Zero,
             AllowDeactivation = false
@@ -53,11 +53,11 @@ public class MultiWorldThreadingTests
             var constraint = world.CreateConstraint<BallSocket>(bodyA, bodyB);
             constraint.Initialize(bodyA.Position);
 
-            world.Step((Real)(1.0 / 60.0), multiThread: false);
+            world.Step((Real)(1.0 / 60.0));
 
             world.Remove(constraint);
             bodyB.Position = bodyA.Position + new JVector(10, 0, 0);
-            world.Step((Real)(1.0 / 60.0), multiThread: false);
+            world.Step((Real)(1.0 / 60.0));
 
             world.Remove(bodyB);
             world.Remove(bodyA);
@@ -85,10 +85,10 @@ public class MultiWorldThreadingTests
 
         for (int i = 0; i < 8; i++)
         {
-            world.Step((Real)(1.0 / 120.0), multiThread: true);
+            world.Step((Real)(1.0 / 120.0));
         }
 
-        world.Stabilize((Real)(1.0 / 120.0), solverIterations: 1, multiThread: true);
+        world.Stabilize((Real)(1.0 / 120.0), solverIterations: 1);
 
         Assert.That(Real.IsFinite(bodyA.Position.X), Is.True);
         Assert.That(Real.IsFinite(bodyB.Position.X), Is.True);

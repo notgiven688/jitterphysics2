@@ -20,12 +20,6 @@ namespace Jitter2.Collision;
 /// <remarks>Supports moving objects and automatically improves the tree during updates.</remarks>
 public partial class DynamicTree
 {
-    private struct OverlapEnumerationParam
-    {
-        public Action<IDynamicTreeProxy, IDynamicTreeProxy> Action;
-        public Parallel.Batch Batch;
-    }
-
     private readonly PartitionedSet<IDynamicTreeProxy> proxies = [];
 
     private readonly SlimBag<int> movedLeaves = [];
@@ -40,6 +34,7 @@ public partial class DynamicTree
     {
         proxies.Trim();
         movedLeaves.Trim();
+        pruneBatches = [];
         tempList.TrimExcess();
         freeNodes.TrimExcess();
     }
@@ -113,7 +108,7 @@ public partial class DynamicTree
         public IDynamicTreeProxy? Proxy;
 
         /// <summary>
-        /// When set, forces the node to be updated in the next <see cref="DynamicTree.Update"/> call,
+        /// When set, forces the node to be updated in the next <see cref="DynamicTree.Update(Real, IParallelExecutor)"/> call,
         /// even if its bounding box hasn't changed.
         /// </summary>
         public bool ForceUpdate;
@@ -150,7 +145,7 @@ public partial class DynamicTree
     /// Return <c>false</c> to exclude a pair, for example shapes on the same body.
     /// Changing the filter rebuilds the list of potential pairs for registered proxies.
     /// If the filter throws while scanning for overlaps during an update, the exception
-    /// propagates. Run <see cref="Update(bool, Real)"/> successfully before enumerating
+    /// propagates. Run <see cref="Update(Real, IParallelExecutor)"/> successfully before enumerating
     /// overlaps again so the tree can retry incomplete scans.
     /// </remarks>
     /// <exception cref="ArgumentNullException">Thrown when the value is null.</exception>
@@ -190,10 +185,12 @@ public partial class DynamicTree
         }
     }
 
-    private readonly Action<OverlapEnumerationParam> enumerateOverlaps;
+    private readonly BatchRunner batchRunner = new();
+    private Action<IDynamicTreeProxy, IDynamicTreeProxy>? overlapAction;
+    private readonly Action<Parallel.Batch> enumerateOverlaps;
     private readonly Action<Parallel.Batch> updateBoundingBoxes;
     private readonly Action<Parallel.Batch> scanForOverlaps;
-    private readonly Action<Parallel.Batch> pruneInvalidPairs;
+    private readonly Action<int> pruneInvalidPairs;
 
     private readonly Random random = new(1234);
     private readonly Func<double> rndFunc;
@@ -210,10 +207,10 @@ public partial class DynamicTree
     /// </exception>
     public DynamicTree(Func<IDynamicTreeProxy, IDynamicTreeProxy, bool> filter)
     {
-        enumerateOverlaps = EnumerateOverlapsCallback;
+        enumerateOverlaps = batch => EnumerateOverlapsCallback(batch, overlapAction!);
         updateBoundingBoxes = UpdateBoundingBoxesCallback;
         scanForOverlaps = ScanForOverlapsCallback;
-        pruneInvalidPairs = PruneInvalidPairsCallback;
+        pruneInvalidPairs = index => PruneInvalidPairsCallback(pruneBatches[index]);
 
         rndFunc = () => random.NextDouble();
 
@@ -221,7 +218,7 @@ public partial class DynamicTree
     }
 
     /// <summary>
-    /// Profiling buckets for <see cref="DebugTimings"/>, representing stages of <see cref="Update"/>.
+    /// Profiling buckets for <see cref="DebugTimings"/>, representing stages of <see cref="Update(Real, IParallelExecutor)"/>.
     /// </summary>
     public enum Timings
     {
@@ -250,28 +247,27 @@ public partial class DynamicTree
     private readonly double[] debugTimings = new double[(int)Timings.Last];
 
     /// <summary>
-    /// Contains timings for the stages of the last call to <see cref="Update"/>.
+    /// Contains timings for the stages of the last call to <see cref="Update(Real, IParallelExecutor)"/>.
     /// Values are in milliseconds. Index using <c>(int)Timings.XYZ</c>.
     /// </summary>
     public ReadOnlySpan<double> DebugTimings => debugTimings;
 
     /// <summary>
     /// Gets the number of active proxies selected for reinsertion during the last
-    /// <see cref="Update(bool, Real)"/>. This includes newly activated proxies.
+    /// <see cref="Update(Real, IParallelExecutor)"/>. This includes newly activated proxies.
     /// </summary>
     public int UpdatedProxyCount => movedLeaves.Count;
 
     /// <summary>
     /// Gets the total allocated slot count and the number of entries in the internal hash set
     /// used to store potential overlaps. Entries can include stale pairs awaiting pruning.
-    /// Use <see cref="EnumerateOverlaps"/> to test the current proxy bounds.
+    /// Use <see cref="EnumerateOverlaps"/>
+    /// to test the current proxy bounds.
     /// </summary>
     public (int TotalSize, int Count) HashSetInfo => (potentialPairs.Slots.Length, potentialPairs.Count);
 
-    private void EnumerateOverlapsCallback(OverlapEnumerationParam parameter)
+    private void EnumerateOverlapsCallback(Parallel.Batch batch, Action<IDynamicTreeProxy, IDynamicTreeProxy> action)
     {
-        var batch = parameter.Batch;
-
         for (int e = batch.Start; e < batch.End; e++)
         {
             var node = potentialPairs.Slots[e];
@@ -285,7 +281,7 @@ public partial class DynamicTree
 
             if (!JBoundingBox.Disjoint(proxyA.WorldBoundingBox, proxyB.WorldBoundingBox))
             {
-                parameter.Action(proxyA, proxyB);
+                action(proxyA, proxyB);
             }
         }
     }
@@ -295,39 +291,30 @@ public partial class DynamicTree
     /// world bounding boxes overlap. This does not test the underlying shapes.
     /// </summary>
     /// <param name="action">The action to invoke for each overlapping pair.</param>
-    /// <param name="multiThread">If <c>true</c>, uses multithreading for enumeration.</param>
-    public void EnumerateOverlaps(Action<IDynamicTreeProxy, IDynamicTreeProxy> action, bool multiThread = false)
+    /// <param name="executor">The executor for this enumeration, or <see langword="null"/> to run serially.</param>
+    public void EnumerateOverlaps(Action<IDynamicTreeProxy, IDynamicTreeProxy> action, IParallelExecutor? executor = null)
     {
         if (potentialPairs.Count == 0) return;
 
-        OverlapEnumerationParam overlapEnumerationParam;
-        overlapEnumerationParam.Action = action;
-
         int slotsLength = potentialPairs.Slots.Length;
-
-        if (multiThread)
+        if (executor == null)
         {
-            var tpi = ThreadPool.Instance;
-
-            // Typically, this is the first multithreaded phase of a simulation step.
-            // Threads may still be asleep, so we use multiple tasks per thread
-            // to improve load distribution as they wake up.
-            const int taskMultiplier = 6;
-            int taskCount = tpi.ThreadCount * taskMultiplier;
-
-            for (int i = 0; i < taskCount; i++)
-            {
-                Parallel.GetBounds(slotsLength, taskCount, i, out int start, out int end);
-                overlapEnumerationParam.Batch = new Parallel.Batch(start, end);
-                tpi.AddTask(enumerateOverlaps, overlapEnumerationParam);
-            }
-
-            tpi.Execute();
+            EnumerateOverlapsCallback(new Parallel.Batch(0, slotsLength), action);
+            return;
         }
-        else
+
+        // This is usually the first parallel phase of a step. Several jobs per
+        // worker improve load distribution while workers are waking up.
+        if (overlapAction != null) throw new InvalidOperationException("A parallel overlap enumeration is already running.");
+        overlapAction = action;
+        try
         {
-            overlapEnumerationParam.Batch = new Parallel.Batch(0, slotsLength);
-            EnumerateOverlapsCallback(overlapEnumerationParam);
+            int jobs = (int)Math.Min(slotsLength, 6L * executor.ThreadCount);
+            batchRunner.Run(executor, slotsLength, jobs, enumerateOverlaps);
+        }
+        finally
+        {
+            overlapAction = null;
         }
     }
 
@@ -336,9 +323,9 @@ public partial class DynamicTree
     /// Each proxy is checked for movement immediately after its own bounds update.
     /// Other proxies may still be updating at that point.
     /// </summary>
-    /// <param name="multiThread">If <c>true</c>, uses multithreading for the update.</param>
     /// <param name="dt">The timestep in seconds, used for velocity-based bounding box expansion.</param>
-    public void Update(bool multiThread, Real dt)
+    /// <param name="executor">The executor for this update, or <see langword="null"/> to run serially.</param>
+    public void Update(Real dt, IParallelExecutor? executor = null)
     {
         long time = Stopwatch.GetTimestamp();
         double invFrequency = 1.0d / Stopwatch.Frequency;
@@ -354,15 +341,13 @@ public partial class DynamicTree
         this.stepDt = dt;
 
         Tracer.ProfileBegin(TraceName.PruneInvalidPairs);
-        PruneInvalidPairs(multiThread);
+        PruneInvalidPairs(executor);
         Tracer.ProfileEnd(TraceName.PruneInvalidPairs);
         SetTime(Timings.PruneInvalidPairs);
 
         Tracer.ProfileBegin(TraceName.UpdateBoundingBoxes);
         movedLeaves.Clear();
-        var batch = new Parallel.Batch(0, proxies.ActiveCount);
-        if (multiThread) proxies.ParallelForBatch(256, updateBoundingBoxes);
-        else UpdateBoundingBoxesCallback(batch);
+        batchRunner.RunBatches(executor, proxies.ActiveCount, 256, updateBoundingBoxes);
         Tracer.ProfileEnd(TraceName.UpdateBoundingBoxes);
         SetTime(Timings.UpdateBoundingBoxes);
 
@@ -383,8 +368,7 @@ public partial class DynamicTree
         try
         {
             if (retryOverlapScan) RetryInactiveOverlaps();
-            if (multiThread) movedLeaves.ParallelForBatch(24, scanForOverlaps);
-            else ScanForOverlapsCallback(new Parallel.Batch(0, movedLeaves.Count));
+            batchRunner.RunBatches(executor, movedLeaves.Count, 24, scanForOverlaps);
         }
         catch
         {
@@ -552,7 +536,7 @@ public partial class DynamicTree
     }
 
     /// <summary>
-    /// Marks a proxy as active. The next <see cref="Update(bool, Real)"/> reinserts a
+    /// Marks a proxy as active. The next <see cref="Update(Real, IParallelExecutor)"/> reinserts a
     /// newly activated proxy to restore pairs pruned while it was inactive.
     /// </summary>
     /// <typeparam name="T">The proxy type.</typeparam>
@@ -624,26 +608,28 @@ public partial class DynamicTree
     }
 
     private int pruneCursor;
+    private Parallel.Batch[] pruneBatches = [];
 
     /// <summary>
     /// Removes entries from the internal bookkeeping when both proxies are inactive or
     /// their expanded bounding boxes no longer overlap.
     /// Only searches a small subset of all elements per call to reduce overhead.
     /// </summary>
-    private void PruneInvalidPairs(bool multiThread)
+    private void PruneInvalidPairs(IParallelExecutor? executor)
     {
         var slots = potentialPairs.Slots;
         int mask = slots.Length - 1;
         int count = slots.Length / PruningFraction;
         int start = pruneCursor & mask;
 
-        // A single-threaded update must not create the thread pool.
-        int tasks = multiThread ? Math.Min(ThreadPool.Instance.ThreadCount, Math.Max(1, count / MinimumPruneBatch)) : 1;
+        int tasks = Math.Min(executor?.ThreadCount ?? 1, Math.Max(1, count / MinimumPruneBatch));
+        if (tasks > 1 && pruneBatches.Length < tasks) pruneBatches = new Parallel.Batch[tasks];
 
         // Backward-shift deletion needs the empty slot after a probe run. End each
         // batch there so even runs longer than a batch can be pruned. Plan all
         // boundaries before starting the workers, while the table is unchanged.
         int next = start;
+        int batchCount = 0;
         for (int i = 0; i < tasks; i++)
         {
             Parallel.GetBounds(count, tasks, i, out _, out int offset);
@@ -653,11 +639,11 @@ public partial class DynamicTree
 
             var batch = new Parallel.Batch(next, end);
             if (tasks == 1) PruneInvalidPairsCallback(batch);
-            else ThreadPool.Instance.AddTask(pruneInvalidPairs, batch);
+            else pruneBatches[batchCount++] = batch;
             next = end;
         }
 
-        if (tasks > 1) ThreadPool.Instance.Execute();
+        if (batchCount > 0) executor!.DispatchJobs(batchCount, pruneInvalidPairs);
         pruneCursor = next;
         potentialPairs.Trim();
     }

@@ -10,27 +10,14 @@ public class SolverTests(SolveMode mode)
 {
     private const Real Dt = (Real)0.01;
     private const int Threads = 4;
-    private int previousThreadCount;
-
-    [OneTimeSetUp]
-    public void EnableWorkers()
-    {
-        var pool = Jitter2.Parallelization.ThreadPool.Instance;
-        previousThreadCount = pool.ThreadCount;
-        pool.ChangeThreadCount(Threads);
-    }
+    private readonly JitterThreadPool pool = new(Threads);
 
     [OneTimeTearDown]
-    public void RestoreWorkers()
-    {
-        var pool = Jitter2.Parallelization.ThreadPool.Instance;
-        pool.ChangeThreadCount(previousThreadCount);
-        pool.PauseWorkers();
-    }
+    public void DisposeWorkers() => pool.Dispose();
 
     private World NewWorld(int substeps = 1)
     {
-        var world = new World { AllowDeactivation = false, SubstepCount = substeps, SolveMode = mode };
+        var world = new World(pool) { AllowDeactivation = false, SubstepCount = substeps, SolveMode = mode };
         var floor = world.CreateRigidBody();
         floor.AddShape(new BoxShape(200, 2, 200));
         floor.Position = new JVector(0, -1, 0);
@@ -80,10 +67,11 @@ public class SolverTests(SolveMode mode)
     public void Pyramid_StaysStanding(bool multiThread, int substeps)
     {
         using var world = NewWorld(substeps);
+        if (!multiThread) world.ParallelExecutor = null;
         var bodies = AddPyramid(world, 12);
         var start = bodies.ConvertAll(b => b.Position);
 
-        for (int step = 0; step < 300; step++) world.Step(Dt, multiThread);
+        for (int step = 0; step < 300; step++) world.Step(Dt);
 
         for (int i = 0; i < bodies.Count; i++)
         {
@@ -101,7 +89,7 @@ public class SolverTests(SolveMode mode)
         int calls = 0;
         world.PostSubStep += _ => calls++;
 
-        for (int step = 0; step < 100; step++) world.Step(Dt, multiThread: true);
+        for (int step = 0; step < 100; step++) world.Step(Dt);
 
         Assert.That(calls, Is.EqualTo(200));
         for (int i = 0; i < bodies.Count; i++)
@@ -120,7 +108,7 @@ public class SolverTests(SolveMode mode)
         var constraint = world.CreateConstraint<BallSocket>(world.NullBody, body);
         constraint.Initialize(body.Position);
 
-        for (int step = 0; step < 10; step++) world.Step(Dt, multiThread: true);
+        for (int step = 0; step < 10; step++) world.Step(Dt);
         Assert.That((body.Position - new JVector(0, 5, 0)).Length(), Is.LessThan((Real)0.01));
 
         int substep = 0;
@@ -129,9 +117,9 @@ public class SolverTests(SolveMode mode)
             if (++substep == 1) constraint.IsEnabled = false;
         };
 
-        world.Step(Dt, multiThread: true);
+        world.Step(Dt);
         Real fallen = 5 - body.Position.Y;
-        for (int step = 0; step < 20; step++) world.Step(Dt, multiThread: true);
+        for (int step = 0; step < 20; step++) world.Step(Dt);
 
         Assert.That(fallen, Is.GreaterThan(0), "the constraint held the body after it was disabled");
         Assert.That(5 - body.Position.Y, Is.GreaterThan((Real)0.1));
@@ -208,7 +196,7 @@ public class SolverTests(SolveMode mode)
                 bouncing.Insert(0, AddBox(world, new JVector(step % 7, 14, 0)));
             }
 
-            world.Step(Dt, multiThread: true);
+            world.Step(Dt);
             AssertColoringIsValid(world, $"step {step}");
         }
     }
@@ -220,7 +208,7 @@ public class SolverTests(SolveMode mode)
         world.AllowDeactivation = true;
         var bodies = AddPyramid(world, 6);
 
-        for (int step = 0; step < 600; step++) world.Step(Dt, multiThread: true);
+        for (int step = 0; step < 600; step++) world.Step(Dt);
         Assert.That(bodies.TrueForAll(b => !b.IsActive), Is.True, "the pyramid should have gone to sleep");
         AssertColoringIsValid(world, "asleep");
 
@@ -229,7 +217,7 @@ public class SolverTests(SolveMode mode)
         bool woken = false;
         for (int step = 0; step < 200; step++)
         {
-            world.Step(Dt, multiThread: true);
+            world.Step(Dt);
             AssertColoringIsValid(world, $"waking, step {step}");
             woken |= bodies.Exists(b => b.IsActive);
         }
@@ -251,7 +239,7 @@ public class SolverTests(SolveMode mode)
         {
             if (step == 50) anchor.MotionType = MotionType.Dynamic;
             if (step == 100) bodies[1].MotionType = MotionType.Kinematic;
-            world.Step(Dt, multiThread: true);
+            world.Step(Dt);
             AssertColoringIsValid(world, $"step {step}");
         }
     }
@@ -268,7 +256,7 @@ public class SolverTests(SolveMode mode)
         var boxes = new List<RigidBody>();
         for (int i = 0; i < 100; i++) boxes.Add(AddBox(world, new JVector(-12 + (Real)2.5 * (i % 10), (Real)1.5, -12 + (Real)2.5 * (i / 10))));
 
-        for (int step = 0; step < 200; step++) world.Step(Dt, multiThread: true);
+        for (int step = 0; step < 200; step++) world.Step(Dt);
 
         AssertColoringIsValid(world, "resting");
         Assert.That(ColoringOf(world).Overflow.Length, Is.GreaterThan(0), "the scene should exceed the colors");
@@ -351,7 +339,7 @@ public class SolverTests(SolveMode mode)
             if (step == 260) bodies[3].MotionType = MotionType.Dynamic;
             if (step % 90 == 45 && extra.Count > 0) extra[^1].IsEnabled = !extra[^1].IsEnabled;
 
-            world.Step(Dt, multiThread: true);
+            world.Step(Dt);
             AssertConstraintColoringIsValid(world, $"step {step}");
             AssertColoringIsValid(world, $"step {step}");
         }
@@ -376,7 +364,7 @@ public class SolverTests(SolveMode mode)
             }
         }
 
-        for (int step = 0; step < 800; step++) world.Step(Dt, multiThread: true);
+        for (int step = 0; step < 800; step++) world.Step(Dt);
         Assert.That(bodies.TrueForAll(b => !b.IsActive), Is.True, "the chains should have gone to sleep");
         AssertConstraintColoringIsValid(world, "asleep");
 
@@ -386,7 +374,7 @@ public class SolverTests(SolveMode mode)
         bool woken = false;
         for (int step = 0; step < 100; step++)
         {
-            world.Step(Dt, multiThread: true);
+            world.Step(Dt);
             AssertConstraintColoringIsValid(world, $"waking, step {step}");
             woken |= bodies[2].IsActive;
         }
@@ -413,7 +401,7 @@ public class SolverTests(SolveMode mode)
             previous = body;
         }
 
-        for (int step = 0; step < 200; step++) world.Step(Dt, multiThread: true);
+        for (int step = 0; step < 200; step++) world.Step(Dt);
 
         AssertConstraintColoringIsValid(world, "hanging");
         Assert.That(Field<ConstraintColoring>(world, "constraintColoring").ColorCount, Is.GreaterThanOrEqualTo(2));
@@ -434,7 +422,7 @@ public class SolverTests(SolveMode mode)
         {
             if (step % 25 == 0)
                 world.SolveMode = world.SolveMode == SolveMode.Regular ? SolveMode.Deterministic : SolveMode.Regular;
-            world.Step(Dt, multiThread: true);
+            world.Step(Dt);
             AssertColoringIsValid(world, $"step {step}");
         }
 
@@ -466,7 +454,7 @@ public class SolverTests(SolveMode mode)
             last.Add(previous!);
         }
 
-        for (int step = 0; step < 300; step++) world.Step(Dt, multiThread: true);
+        for (int step = 0; step < 300; step++) world.Step(Dt);
 
         foreach (var body in last)
         {
@@ -515,8 +503,8 @@ public class SolverTests(SolveMode mode)
         // Kept colors depend on the order in which the collision threads report new contacts.
         if (mode == SolveMode.Regular) Assert.Ignore("Only coloring from scratch is independent of thread timing.");
 
-        var pool = Jitter2.Parallelization.ThreadPool.Instance;
         using var serial = NewWorld(substeps: 2);
+        serial.ParallelExecutor = null;
         using var parallel = NewWorld(substeps: 2);
         var expected = BuildMixedScene(serial);
         var actual = BuildMixedScene(parallel);
@@ -527,8 +515,8 @@ public class SolverTests(SolveMode mode)
             {
                 // Change the worker count as the scene runs.
                 if (step % 50 == 0) pool.ChangeThreadCount(2 + step / 50 % 3 * 3);
-                serial.Step(Dt, multiThread: false);
-                parallel.Step(Dt, multiThread: true);
+                serial.Step(Dt);
+                parallel.Step(Dt);
 
                 for (int i = 0; i < expected.Count; i++)
                 {
@@ -579,8 +567,8 @@ public class SolverTests(SolveMode mode)
 
         for (int step = 0; step < 200; step++)
         {
-            alone.Step(Dt, multiThread: true);
-            crowded.Step(Dt, multiThread: true);
+            alone.Step(Dt);
+            crowded.Step(Dt);
 
             for (int i = 0; i < expected.Count; i++)
             {
@@ -597,11 +585,11 @@ public class SolverTests(SolveMode mode)
         world.AllowDeactivation = true;
         var bodies = AddPyramid(world, 5);
 
-        for (int step = 0; step < 600; step++) world.Step(Dt, multiThread: true);
+        for (int step = 0; step < 600; step++) world.Step(Dt);
         Assert.That(bodies.TrueForAll(b => !b.IsActive), Is.True, "the pyramid should have gone to sleep");
 
         var falling = AddBox(world, new JVector(30, 5, 0));
-        for (int step = 0; step < 100; step++) world.Step(Dt, multiThread: true);
+        for (int step = 0; step < 100; step++) world.Step(Dt);
 
         Assert.That(bodies.TrueForAll(b => !b.IsActive), Is.True);
         Assert.That(falling.Position.Y, Is.LessThan((Real)1.0));
@@ -611,13 +599,15 @@ public class SolverTests(SolveMode mode)
     public void Stabilize_RemovesApproachVelocity()
     {
         using var world = NewWorld();
+        world.ParallelExecutor = null;
         var bodies = new List<RigidBody>();
         for (int i = 0; i < 12; i++) bodies.Add(AddBox(world, new JVector(3 * i, (Real)0.5, 0)));
-        for (int step = 0; step < 20; step++) world.Step(Dt, multiThread: false);
+        for (int step = 0; step < 20; step++) world.Step(Dt);
         Assert.That(world.RawData.ActiveContacts.Length, Is.EqualTo(12));
         foreach (var body in bodies) body.Velocity = new JVector(0, -3, 0);
 
-        world.Stabilize(Dt, 8, 0, multiThread: true);
+        world.ParallelExecutor = pool;
+        world.Stabilize(Dt, 8, 0);
 
         foreach (var body in bodies) Assert.That(body.Velocity.Y, Is.GreaterThan((Real)(-0.5)));
     }

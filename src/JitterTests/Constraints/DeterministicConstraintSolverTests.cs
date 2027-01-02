@@ -11,11 +11,7 @@ public class DeterministicConstraintSolverTests
         const int islandCount = 16;
         const int solverIterations = 2;
 
-        var threadPool = Jitter2.Parallelization.ThreadPool.Instance;
-        int previousThreadCount = threadPool.ThreadCount;
-        threadPool.ChangeThreadCount(Math.Max(previousThreadCount, 2));
-
-        var world = new World
+        var world = new World(null)
         {
             Gravity = JVector.Zero,
             AllowDeactivation = false,
@@ -35,11 +31,11 @@ public class DeterministicConstraintSolverTests
 
             if (stabilize)
             {
-                world.Stabilize(1f / 60f, solverIterations, multiThread: false);
+                world.Stabilize(1f / 60f, solverIterations);
             }
             else
             {
-                world.Step(1f / 60f, multiThread: false);
+                world.Step(1f / 60f);
             }
 
             Assert.That(CountingConstraint.UnexpectedThreadCount, Is.EqualTo(0));
@@ -50,15 +46,13 @@ public class DeterministicConstraintSolverTests
         {
             CountingConstraint.ResetCounters();
             world.Dispose();
-            threadPool.ChangeThreadCount(previousThreadCount);
-            threadPool.PauseWorkers();
         }
     }
 
     [TestCase]
     public void Stabilize_UsesRequestedIterationsInDeterministicSolver()
     {
-        var world = new World
+        var world = new World(null)
         {
             Gravity = JVector.Zero,
             AllowDeactivation = false,
@@ -76,7 +70,7 @@ public class DeterministicConstraintSolverTests
         CountingConstraint.ResetCounters();
         world.CreateConstraint<CountingConstraint>(bodyA, bodyB);
 
-        world.Stabilize(1f / 60f, solverIterations: 2, relaxationIterations: 0, multiThread: false);
+        world.Stabilize(1f / 60f, solverIterations: 2, relaxationIterations: 0);
 
         Assert.That(CountingConstraint.PrepareCount, Is.EqualTo(world.SubstepCount));
         Assert.That(CountingConstraint.IterateCount, Is.EqualTo(world.SubstepCount * 2));
@@ -105,7 +99,7 @@ public class DeterministicConstraintSolverTests
         limit.Initialize(bodyA.Position, bodyB.Position);
         limit.TargetDistance = (Real)2.0;
 
-        Helper.AdvanceWorld(world, 2, 1f / 100f, true);
+        Helper.AdvanceWorld(world, 2, 1f / 100f);
 
         Assert.That(limit.Distance, Is.EqualTo((Real)2.0).Within((Real)0.1));
         world.Dispose();
@@ -133,7 +127,7 @@ public class DeterministicConstraintSolverTests
         var socket = world.CreateConstraint<BallSocket>(bodyA, bodyB);
         socket.Initialize(anchor);
 
-        Helper.AdvanceWorld(world, 2, 1f / 100f, true);
+        Helper.AdvanceWorld(world, 2, 1f / 100f);
 
         var delta = socket.Anchor2 - socket.Anchor1;
         Assert.That(delta.Length(), Is.LessThan((Real)0.1));
@@ -166,7 +160,7 @@ public class DeterministicConstraintSolverTests
             }
 
             bodyB.AngularVelocity = new JVector(0, (Real)8.0, 0);
-            Helper.AdvanceWorld(world, 1, 1f / 100f, true);
+            Helper.AdvanceWorld(world, 1, 1f / 100f);
 
             var result = MathR.Abs(JQuaternion.Dot(bodyA.Orientation, bodyB.Orientation));
             world.Dispose();
@@ -197,7 +191,7 @@ public class DeterministicConstraintSolverTests
         motor.TargetVelocity = (Real)2.0;
         motor.MaximumForce = (Real)100.0;
 
-        Helper.AdvanceWorld(world, 1, 1f / 100f, true);
+        Helper.AdvanceWorld(world, 1, 1f / 100f);
 
         Assert.That(body.Velocity.X, Is.EqualTo((Real)2.0).Within((Real)0.2));
         world.Dispose();
@@ -221,7 +215,7 @@ public class DeterministicConstraintSolverTests
         motor.TargetVelocity = (Real)3.0;
         motor.MaximumTorque = (Real)100.0;
 
-        Helper.AdvanceWorld(world, 1, 1f / 100f, true);
+        Helper.AdvanceWorld(world, 1, 1f / 100f);
 
         Assert.That(body.AngularVelocity.Y, Is.EqualTo((Real)3.0).Within((Real)0.3));
         world.Dispose();
@@ -249,7 +243,7 @@ public class DeterministicConstraintSolverTests
         pointOnPlane.Initialize(JVector.UnitY, JVector.Zero, body.Position, LinearLimit.Fixed);
 
         var before = MathR.Abs(body.Position.Y);
-        Helper.AdvanceWorld(world, 2, 1f / 100f, true);
+        Helper.AdvanceWorld(world, 2, 1f / 100f);
         var after = MathR.Abs(body.Position.Y);
 
         Assert.That(after, Is.LessThan(before));
@@ -279,7 +273,7 @@ public class DeterministicConstraintSolverTests
         pointOnLine.Initialize(JVector.UnitX, JVector.Zero, body.Position, LinearLimit.Full);
 
         var before = MathR.Sqrt(body.Position.Y * body.Position.Y + body.Position.Z * body.Position.Z);
-        Helper.AdvanceWorld(world, 2, 1f / 100f, true);
+        Helper.AdvanceWorld(world, 2, 1f / 100f);
         var after = MathR.Sqrt(body.Position.Y * body.Position.Y + body.Position.Z * body.Position.Z);
 
         Assert.That(after, Is.LessThan(before));
@@ -312,7 +306,7 @@ public class DeterministicConstraintSolverTests
             body.AngularVelocity = new JVector(0, (Real)8.0, 0);
             for (int i = 0; i < 10; i++)
             {
-                world.Step(1f / 100f, true);
+                world.Step(1f / 100f);
             }
 
             var clampedW = Math.Clamp(MathR.Abs(body.Orientation.W), (Real)0.0, (Real)1.0);

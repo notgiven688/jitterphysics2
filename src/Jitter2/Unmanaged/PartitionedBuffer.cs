@@ -115,9 +115,9 @@ public readonly unsafe struct JHandle<T> : IEquatable<JHandle<T>> where T : unma
 /// }
 /// </code>
 /// <para>
-/// Do not modify the buffer concurrently. Readers that may run during an allocation must hold
-/// a read lock on <see cref="ResizeLock"/>. This protects against resizing only; callers must
-/// also prevent reads from conflicting with element moves or writes.
+/// Do not modify the buffer concurrently. Readers that may run during an allocation must
+/// call <see cref="EnterResizeReadLock"/> before accessing data and <see cref="ExitResizeReadLock"/>
+/// afterward. Callers must also prevent reads from conflicting with element moves or writes.
 /// </para>
 /// <para>
 /// Dispose the buffer when it is no longer needed to release its unmanaged memory.
@@ -150,11 +150,17 @@ public sealed unsafe class PartitionedBuffer<T> : IDisposable where T : unmanage
     private int pageCount;
     private bool disposed;
 
-    /// <summary>
-    /// Protects data access while an allocation may resize the buffer.
-    /// </summary>
-    /// <remarks>Acquire a read lock before accessing data concurrently with <see cref="Allocate"/>.</remarks>
-    public readonly ReaderWriterLock ResizeLock = new();
+    internal readonly ReaderWriterLock ResizeLock = new();
+
+    /// <summary>Prevents <see cref="Allocate"/> from resizing the buffer while this thread reads it.</summary>
+    /// <remarks>
+    /// Release the lock on the same thread with <see cref="ExitResizeReadLock"/> in a finally block.
+    /// Do not acquire the lock recursively or modify the buffer while holding it.
+    /// </remarks>
+    public void EnterResizeReadLock() => ResizeLock.EnterReadLock();
+
+    /// <summary>Releases the read lock acquired by <see cref="EnterResizeReadLock"/>.</summary>
+    public void ExitResizeReadLock() => ResizeLock.ExitReadLock();
 
     /// <summary>
     /// Gets the number of allocated elements in the buffer.
@@ -400,8 +406,8 @@ public sealed unsafe class PartitionedBuffer<T> : IDisposable where T : unmanage
     /// <returns>A handle to the newly allocated element.</returns>
     /// <remarks>
     /// Do not call concurrently with other modifications. This method can move existing elements;
-    /// obtain fresh data references afterward. Use <see cref="ResizeLock"/> to protect concurrent readers
-    /// against resizing.
+    /// obtain fresh data references afterward. Concurrent readers must use
+    /// <see cref="EnterResizeReadLock"/> and <see cref="ExitResizeReadLock"/> to prevent resizing.
     /// </remarks>
     /// <exception cref="MaximumSizeException">
     /// Thrown when the internal indirection table limit is reached.

@@ -96,7 +96,7 @@ public class JointDriveTests
     [Test]
     public void ServoTargetUsesJointCoordinateAndRespectsLimits([Values] bool prismatic)
     {
-        using var world = new World { Gravity = JVector.Zero, AllowDeactivation = false, SubstepCount = 4 };
+        using var world = new World(null) { Gravity = JVector.Zero, AllowDeactivation = false, SubstepCount = 4 };
         var body = CreateBody(world);
         Func<Real> coordinate;
         Action<Real> setTarget;
@@ -117,10 +117,10 @@ public class JointDriveTests
             setTarget = target => joint.Servo.TargetAngle = (JAngle)target;
         }
         setTarget((Real)0.9);
-        for (int i = 0; i < 300; i++) world.Step((Real)0.01, false);
+        for (int i = 0; i < 300; i++) world.Step((Real)0.01);
         Assert.That(coordinate(), Is.EqualTo((Real)0.5).Within((Real)0.01));
         setTarget((Real)(-0.25));
-        for (int i = 0; i < 300; i++) world.Step((Real)0.01, false);
+        for (int i = 0; i < 300; i++) world.Step((Real)0.01);
         Assert.That(coordinate(), Is.EqualTo((Real)(-0.25)).Within((Real)0.001));
     }
 
@@ -128,7 +128,7 @@ public class JointDriveTests
     public void HingeServoTravelsThroughItsAllowedAngularInterval(
         [Values(-1, 1)] int direction, [Values(1, 4)] int substeps)
     {
-        using var world = new World
+        using var world = new World(null)
         {
             Gravity = JVector.Zero,
             AllowDeactivation = false,
@@ -157,7 +157,7 @@ public class JointDriveTests
             bool passedThroughZero = false;
             for (int i = 0; i < 600; i++)
             {
-                world.Step((Real)0.01, false);
+                world.Step((Real)0.01);
                 Real angle = joint.HingeAngle.Angle.Degree;
                 passedThroughZero |= MathR.Abs(angle) < (Real)5;
                 Assert.That(MathR.Abs(angle), Is.LessThan((Real)175));
@@ -366,7 +366,12 @@ public class JointDriveTests
     [Test]
     public void UniversalServoDrivesBothFreeRotationsAndPreservesTwistLock([Values] bool multiThread)
     {
-        using var world = new World { Gravity = JVector.Zero, AllowDeactivation = false, SubstepCount = 4 };
+        using var world = new World(multiThread ? JitterThreadPool.Shared : null)
+        {
+            Gravity = JVector.Zero,
+            AllowDeactivation = false,
+            SubstepCount = 4
+        };
         var first = CreateBody(world);
         first.MotionType = MotionType.Kinematic;
         first.Position = new JVector(3, 2, 1);
@@ -390,7 +395,7 @@ public class JointDriveTests
             joint.Servo.TargetRelativeOrientation = target;
             for (int i = 0; i < 300; i++)
             {
-                world.Step((Real)0.01, multiThread);
+                world.Step((Real)0.01);
                 Assert.That(joint.Servo.Impulse.Length(), Is.LessThanOrEqualTo((Real)0.05 + (Real)1e-6));
             }
             JQuaternion expected = first.Orientation * target;
@@ -401,7 +406,7 @@ public class JointDriveTests
 
         // A target in the forbidden direction must not unlock the mechanical joint.
         joint.Servo.TargetRelativeOrientation = JQuaternion.CreateRotationZ((Real)0.7);
-        for (int i = 0; i < 300; i++) world.Step((Real)0.01, multiThread);
+        for (int i = 0; i < 300; i++) world.Step((Real)0.01);
         Assert.That(MathR.Abs(joint.TwistAngle.Angle.Radian), Is.LessThan((Real)0.003));
         Assert.That((joint.BallSocket.Anchor1 - joint.BallSocket.Anchor2).Length(), Is.LessThan((Real)0.001));
     }

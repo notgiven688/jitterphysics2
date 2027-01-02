@@ -102,7 +102,7 @@ public class ContactLifecycleTests
     [TestCase(8)]
     public void GeneratedCcdContactRespondsToRotation(double initialSpin)
     {
-        using var world = new World
+        using var world = new World(null)
         {
             Gravity = JVector.Zero,
             SubstepCount = 1,
@@ -161,7 +161,7 @@ public class ContactLifecycleTests
             generated = true;
         };
 
-        world.Step(dt, false);
+        world.Step(dt);
 
         Assert.That(generated, Is.True);
         Assert.That((body.AngularVelocity - new JVector(0, 0, (Real)initialSpin)).Length(), Is.GreaterThan(1));
@@ -338,7 +338,7 @@ public class ContactLifecycleTests
     [TestCase]
     public void BeginCollide_FiresOnce_WhenBodiesStartTouching()
     {
-        var world = new World();
+        var world = new World(null);
         world.Gravity = JVector.Zero;
 
         var bodyA = world.CreateRigidBody();
@@ -352,7 +352,7 @@ public class ContactLifecycleTests
         bodyA.BeginCollide += _ => beginA++;
         bodyB.BeginCollide += _ => beginB++;
 
-        world.Step(1f / 60f, false);
+        world.Step(1f / 60f);
 
         Assert.That(beginA, Is.EqualTo(1));
         Assert.That(beginB, Is.EqualTo(1));
@@ -363,9 +363,9 @@ public class ContactLifecycleTests
         world.Dispose();
     }
 
-    private static (World world, RigidBody floor) CreateFloorWorld()
+    private static (World world, RigidBody floor) CreateFloorWorld(IParallelExecutor? executor)
     {
-        var world = new World { Gravity = JVector.Zero };
+        var world = new World(executor) { Gravity = JVector.Zero };
         var floor = world.CreateRigidBody();
         floor.AddShape(new BoxShape(20, 1, 20));
         floor.Position = new JVector(0, -0.5f, 0);
@@ -385,7 +385,7 @@ public class ContactLifecycleTests
     [TestCase(true)]
     public void BeginCollide_CustomFrictionMixing_AffectsFirstImpact(bool multiThread)
     {
-        var (world, floor) = CreateFloorWorld();
+        var (world, floor) = CreateFloorWorld(multiThread ? JitterThreadPool.Shared : null);
         using (world)
         {
             var sphere = AddSphereOnFloor(world, -2);
@@ -401,7 +401,7 @@ public class ContactLifecycleTests
                 arbiter.Handle.Data.Friction = MathR.Sqrt(arbiter.Body1.Friction * arbiter.Body2.Friction);
             };
 
-            world.Step(1f / 60f, multiThread);
+            world.Step(1f / 60f);
 
             // Both spheres keep sliding, so the horizontal speed drops by 4 times the friction coefficient.
             Assert.That(sphere.Velocity.X, Is.EqualTo(slidingSpeed - 2).Within(slidingSpeed * Tolerance));
@@ -413,7 +413,7 @@ public class ContactLifecycleTests
     [TestCase(true)]
     public void BeginCollide_CustomRestitutionMixing_AffectsFirstImpact(bool multiThread)
     {
-        var (world, floor) = CreateFloorWorld();
+        var (world, floor) = CreateFloorWorld(multiThread ? JitterThreadPool.Shared : null);
         using (world)
         {
             var sphere = AddSphereOnFloor(world, -2);
@@ -428,7 +428,7 @@ public class ContactLifecycleTests
                 arbiter.Handle.Data.Restitution = (arbiter.Body1.Restitution + arbiter.Body2.Restitution) / 2;
             };
 
-            world.Step(1f / 60f, multiThread);
+            world.Step(1f / 60f);
 
             Assert.That(sphere.Velocity.Y, Is.EqualTo(2).Within(Tolerance));
             Assert.That(control.Velocity.Y, Is.EqualTo(3).Within(Tolerance));
@@ -439,7 +439,7 @@ public class ContactLifecycleTests
     [TestCase(true)]
     public void CollideEvents_InDeterministicMode_FollowTheOrderOfTheArbiterKeys(bool multiThread)
     {
-        var (world, floor) = CreateFloorWorld();
+        var (world, floor) = CreateFloorWorld(multiThread ? JitterThreadPool.Shared : null);
         using (world)
         {
             world.SolveMode = SolveMode.Deterministic;
@@ -457,11 +457,11 @@ public class ContactLifecycleTests
             floor.BeginCollide += arbiter => begun.Add((arbiter.Handle.Data.Key.Key1, arbiter.Handle.Data.Key.Key2));
             floor.EndCollide += arbiter => ended.Add((arbiter.Handle.Data.Key.Key1, arbiter.Handle.Data.Key.Key2));
 
-            world.Step(1f / 60f, multiThread);
+            world.Step(1f / 60f);
 
             // All contacts end in the same step.
             foreach (var sphere in spheres) sphere.Position += new JVector(0, 5, 0);
-            for (int i = 0; i < 3; i++) world.Step(1f / 60f, multiThread);
+            for (int i = 0; i < 3; i++) world.Step(1f / 60f);
 
             Assert.That(begun, Has.Count.EqualTo(spheres.Count));
             Assert.That(ended, Has.Count.EqualTo(spheres.Count));
@@ -474,16 +474,16 @@ public class ContactLifecycleTests
     [TestCase(true)]
     public void BeginCollide_RemovingTheBodyInTheHandler_LeavesTheWorldConsistent(bool multiThread)
     {
-        var (world, floor) = CreateFloorWorld();
+        var (world, floor) = CreateFloorWorld(multiThread ? JitterThreadPool.Shared : null);
         using (world)
         {
             var sphere = AddSphereOnFloor(world, 0);
             sphere.BeginCollide += _ => world.Remove(sphere);
 
-            Assert.DoesNotThrow(() => world.Step(1f / 60f, multiThread));
+            Assert.DoesNotThrow(() => world.Step(1f / 60f));
             Assert.That(sphere.IsValid, Is.False);
             Assert.That(floor.Contacts, Is.Empty);
-            Assert.DoesNotThrow(() => world.Step(1f / 60f, multiThread));
+            Assert.DoesNotThrow(() => world.Step(1f / 60f));
         }
     }
 
@@ -494,7 +494,7 @@ public class ContactLifecycleTests
     public void BeginCollide_RemovingTheArbiterInEitherHandler_LeavesTheWorldConsistent(
         bool multiThread, bool inFirstHandler)
     {
-        var (world, floor) = CreateFloorWorld();
+        var (world, floor) = CreateFloorWorld(multiThread ? JitterThreadPool.Shared : null);
         using (world)
         {
             var sphere = AddSphereOnFloor(world, 0);
@@ -508,14 +508,14 @@ public class ContactLifecycleTests
             floor.BeginCollide += arbiter => Handler(floor, arbiter);
             sphere.BeginCollide += arbiter => Handler(sphere, arbiter);
 
-            Assert.DoesNotThrow(() => world.Step(1f / 60f, multiThread));
+            Assert.DoesNotThrow(() => world.Step(1f / 60f));
             Assert.That(floor.Contacts, Is.Empty);
             Assert.That(sphere.Contacts, Is.Empty);
             Assert.That(begins, Is.EqualTo(inFirstHandler ? 1 : 2));
 
-            Assert.DoesNotThrow(() => world.Step(1f / 60f, multiThread));
+            Assert.DoesNotThrow(() => world.Step(1f / 60f));
             Assert.DoesNotThrow(() => world.Remove(sphere));
-            Assert.DoesNotThrow(() => world.Step(1f / 60f, multiThread));
+            Assert.DoesNotThrow(() => world.Step(1f / 60f));
         }
     }
 
@@ -523,7 +523,7 @@ public class ContactLifecycleTests
     [TestCase(true)]
     public void BeginCollide_RemovingBody2InBody1Handler_SkipsItsOtherQueuedCollisions(bool multiThread)
     {
-        using var world = new World { Gravity = JVector.Zero };
+        using var world = new World(multiThread ? JitterThreadPool.Shared : null) { Gravity = JVector.Zero };
         var first = world.CreateRigidBody();
         var second = world.CreateRigidBody();
         var third = world.CreateRigidBody();
@@ -546,7 +546,7 @@ public class ContactLifecycleTests
         second.BeginCollide += _ => secondBegins++;
         third.BeginCollide += _ => thirdBegins++;
 
-        world.Step(1f / 60f, multiThread);
+        world.Step(1f / 60f);
 
         Assert.That(firstBegins, Is.EqualTo(2));
         Assert.That(secondBegins, Is.Zero);
@@ -558,14 +558,14 @@ public class ContactLifecycleTests
         Assert.That(third.Contacts.Single(), Is.SameAs(survivor));
         Assert.That(first.Connections, Does.Not.Contain(second));
         Assert.That(third.Connections, Does.Not.Contain(second));
-        Assert.DoesNotThrow(() => world.Step(1f / 60f, multiThread));
+        Assert.DoesNotThrow(() => world.Step(1f / 60f));
     }
 
     [TestCase(false)]
     [TestCase(true)]
     public void BeginCollide_RemovingOneArbiter_StillLinksAndReportsTheOthers(bool multiThread)
     {
-        var (world, floor) = CreateFloorWorld();
+        var (world, floor) = CreateFloorWorld(multiThread ? JitterThreadPool.Shared : null);
         using (world)
         {
             var first = AddSphereOnFloor(world, -3);
@@ -581,7 +581,7 @@ public class ContactLifecycleTests
             first.BeginCollide += _ => survivorBegins++;
             second.BeginCollide += _ => survivorBegins++;
 
-            world.Step(1f / 60f, multiThread);
+            world.Step(1f / 60f);
 
             RigidBody survivor = first.Contacts.Count == 1 ? first : second;
             RigidBody other = survivor == first ? second : first;
@@ -592,7 +592,7 @@ public class ContactLifecycleTests
 
             Assert.DoesNotThrow(() => world.Remove(survivor));
             Assert.That(floor.Contacts, Is.Empty);
-            Assert.DoesNotThrow(() => world.Step(1f / 60f, multiThread));
+            Assert.DoesNotThrow(() => world.Step(1f / 60f));
         }
     }
 
@@ -600,7 +600,7 @@ public class ContactLifecycleTests
     [TestCase(true)]
     public void BeginCollide_RecreatingTheSameContact_SkipsTheRemovedNotification(bool multiThread)
     {
-        using var world = new World { Gravity = JVector.Zero };
+        using var world = new World(multiThread ? JitterThreadPool.Shared : null) { Gravity = JVector.Zero };
         var first = world.CreateRigidBody();
         var second = world.CreateRigidBody();
         world.GetOrCreateArbiter(100, 101, first, second, out var original);
@@ -618,14 +618,14 @@ public class ContactLifecycleTests
         };
         second.BeginCollide += _ => secondBegins++;
 
-        world.Step(1f / 60f, multiThread);
+        world.Step(1f / 60f);
 
         Assert.That(firstBegins, Is.EqualTo(2));
         Assert.That(secondBegins, Is.EqualTo(1));
         Assert.That(first.Contacts.Single(), Is.SameAs(replacement));
         Assert.That(second.Contacts.Single(), Is.SameAs(replacement));
 
-        world.Step(1f / 60f, multiThread);
+        world.Step(1f / 60f);
         Assert.That(firstBegins, Is.EqualTo(2));
         Assert.That(secondBegins, Is.EqualTo(1));
         world.Remove(first);
@@ -637,7 +637,7 @@ public class ContactLifecycleTests
     [TestCase(true)]
     public void BeginCollide_RecreatingALaterContact_ReportsTheReplacementOnlyOnce(bool multiThread)
     {
-        using var world = new World { Gravity = JVector.Zero };
+        using var world = new World(multiThread ? JitterThreadPool.Shared : null) { Gravity = JVector.Zero };
         var first = world.CreateRigidBody();
         var second = world.CreateRigidBody();
         var third = world.CreateRigidBody();
@@ -659,7 +659,7 @@ public class ContactLifecycleTests
         second.BeginCollide += _ => secondBegins++;
         third.BeginCollide += _ => thirdBegins++;
 
-        world.Step(1f / 60f, multiThread);
+        world.Step(1f / 60f);
 
         Assert.That(firstBegins, Is.EqualTo(2));
         Assert.That(secondBegins, Is.EqualTo(1));
@@ -669,14 +669,14 @@ public class ContactLifecycleTests
         world.Remove(first);
         Assert.That(second.Contacts, Is.Empty);
         Assert.That(third.Contacts, Is.Empty);
-        Assert.DoesNotThrow(() => world.Step(1f / 60f, multiThread));
+        Assert.DoesNotThrow(() => world.Step(1f / 60f));
     }
 
     [TestCase(false)]
     [TestCase(true)]
     public void BeginCollide_ThrowingAfterRemoval_StillReturnsTheArbiterToThePool(bool multiThread)
     {
-        using var world = new World { Gravity = JVector.Zero };
+        using var world = new World(multiThread ? JitterThreadPool.Shared : null) { Gravity = JVector.Zero };
         var first = world.CreateRigidBody();
         var second = world.CreateRigidBody();
         world.GetOrCreateArbiter(100, 101, first, second, out var original);
@@ -688,7 +688,7 @@ public class ContactLifecycleTests
             throw new InvalidOperationException("Callback failed.");
         };
         first.BeginCollide += handler;
-        Assert.Throws<InvalidOperationException>(() => world.Step(1f / 60f, multiThread));
+        Assert.Throws<InvalidOperationException>(() => world.Step(1f / 60f));
         first.BeginCollide -= handler;
 
         Assert.That(first.Contacts, Is.Empty);
@@ -700,7 +700,7 @@ public class ContactLifecycleTests
         int begins = 0;
         first.BeginCollide += _ => begins++;
         second.BeginCollide += _ => begins++;
-        world.Step(1f / 60f, multiThread);
+        world.Step(1f / 60f);
         Assert.That(begins, Is.EqualTo(2));
         Assert.That(first.Contacts.Single(), Is.SameAs(replacement));
         Assert.That(second.Contacts.Single(), Is.SameAs(replacement));
@@ -709,7 +709,7 @@ public class ContactLifecycleTests
     [TestCase]
     public void EndCollide_FiresOnce_WhenBodiesSeparate()
     {
-        var world = new World();
+        var world = new World(null);
         world.Gravity = JVector.Zero;
 
         var bodyA = world.CreateRigidBody();
@@ -723,10 +723,10 @@ public class ContactLifecycleTests
         bodyA.EndCollide += _ => endA++;
         bodyB.EndCollide += _ => endB++;
 
-        world.Step(1f / 60f, false);
+        world.Step(1f / 60f);
         bodyB.Position = new JVector(5, 0, 0);
-        world.Step(1f / 60f, false);
-        world.Step(1f / 60f, false);
+        world.Step(1f / 60f);
+        world.Step(1f / 60f);
 
         Assert.That(endA, Is.EqualTo(1));
         Assert.That(endB, Is.EqualTo(1));
@@ -740,7 +740,7 @@ public class ContactLifecycleTests
     [TestCase]
     public void RemovingBody_InContact_CleansOtherBodyContactsAndConnections()
     {
-        var world = new World();
+        var world = new World(null);
         world.Gravity = JVector.Zero;
 
         var bodyA = world.CreateRigidBody();
@@ -750,7 +750,7 @@ public class ContactLifecycleTests
         bodyB.AddShape(new SphereShape(1));
         bodyB.Position = new JVector(1.5f, 0, 0);
 
-        world.Step(1f / 60f, false);
+        world.Step(1f / 60f);
         Assert.That(bodyA.Contacts, Has.Count.EqualTo(1));
 
         world.Remove(bodyB);
@@ -763,7 +763,7 @@ public class ContactLifecycleTests
     [TestCase]
     public void MovingBody_ClearsCachedContactState()
     {
-        using var world = new World();
+        using var world = new World(null);
         world.Gravity = JVector.Zero;
 
         var bodyA = world.CreateRigidBody();
@@ -773,7 +773,7 @@ public class ContactLifecycleTests
         bodyB.AddShape(new SphereShape(1));
         bodyB.Position = new JVector(1.5f, 0, 0);
 
-        world.Step(1f / 60f, false);
+        world.Step(1f / 60f);
 
         Arbiter arbiter = bodyA.Contacts.Single();
         Assert.That(arbiter.Handle.Data.UsageMask & ContactData.MaskContactAll, Is.Not.EqualTo(0u));
@@ -782,7 +782,7 @@ public class ContactLifecycleTests
 
         Assert.That(arbiter.Handle.Data.UsageMask & ContactData.MaskContactAll, Is.EqualTo(0u));
 
-        world.Step(1f / 60f, false);
+        world.Step(1f / 60f);
 
         Assert.That(bodyA.Contacts, Has.Count.EqualTo(1));
         Assert.That(arbiter.Handle.Data.UsageMask & ContactData.MaskContactAll, Is.Not.EqualTo(0u));

@@ -5,20 +5,20 @@ public class SleepTests
     [Test]
     public void ThrowingDeactivationCallbackDoesNotSleepBodyAgainAfterWake()
     {
-        using var world = new World { Gravity = JVector.Zero };
+        using var world = new World(null) { Gravity = JVector.Zero };
         var body = world.CreateRigidBody();
         body.AddShape(new BoxShape(1));
         body.DeactivationTime = TimeSpan.Zero;
-        world.Step((Real)0.01, false);
+        world.Step((Real)0.01);
 
         static void Interrupt(Island _) => throw new InvalidOperationException();
         world.IslandDeactivated += Interrupt;
-        Assert.Throws<InvalidOperationException>(() => world.Step((Real)0.01, false));
+        Assert.Throws<InvalidOperationException>(() => world.Step((Real)0.01));
         world.IslandDeactivated -= Interrupt;
         Assert.That(body.IsActive, Is.False);
 
         body.Velocity = JVector.UnitX;
-        world.Step((Real)0.01, false);
+        world.Step((Real)0.01);
 
         Assert.That(body.IsActive, Is.True);
         Assert.That(body.Position.X, Is.GreaterThan((Real)0));
@@ -27,14 +27,14 @@ public class SleepTests
     [Test]
     public void DeactivationCallbackCanWakeAnotherIslandQueuedForSleep()
     {
-        using var world = new World { Gravity = JVector.Zero };
+        using var world = new World(null) { Gravity = JVector.Zero };
         var first = world.CreateRigidBody();
         var second = world.CreateRigidBody();
         first.AddShape(new BoxShape(1));
         second.AddShape(new BoxShape(1));
         second.Position = new JVector(0, 4, 0);
         first.DeactivationTime = second.DeactivationTime = TimeSpan.Zero;
-        world.Step((Real)0.01, false);
+        world.Step((Real)0.01);
 
         RigidBody? woken = null;
         world.IslandDeactivated += island =>
@@ -43,7 +43,7 @@ public class SleepTests
             woken = island == first.Island ? second : first;
             woken.Velocity = JVector.UnitX;
         };
-        world.Step((Real)0.01, false);
+        world.Step((Real)0.01);
 
         Assert.That(woken, Is.Not.Null);
         Assert.That(woken!.IsActive, Is.True);
@@ -57,7 +57,7 @@ public class SleepTests
 
         static (World World, RigidBody Body) Build()
         {
-            var world = new World { Gravity = JVector.Zero };
+            var world = new World(null) { Gravity = JVector.Zero };
             var body = world.CreateRigidBody();
             body.AddShape(new SphereShape(1));
             body.DeactivationTime = TimeSpan.FromSeconds((Real)0.5);
@@ -69,7 +69,7 @@ public class SleepTests
         int sleepStep = 0;
         while (probe.IsActive)
         {
-            probeWorld.Step(dt, false);
+            probeWorld.Step(dt);
             sleepStep++;
             Assert.That(sleepStep, Is.LessThan(1000));
         }
@@ -77,11 +77,11 @@ public class SleepTests
 
         // Apply an impulse right before that step: the island must stay awake and carry it.
         var (world, body) = Build();
-        for (int i = 0; i < sleepStep - 1; i++) world.Step(dt, false);
+        for (int i = 0; i < sleepStep - 1; i++) world.Step(dt);
         Assert.That(body.IsActive);
 
         body.ApplyImpulse(new JVector(1, 0, 0));
-        world.Step(dt, false);
+        world.Step(dt);
 
         Assert.That(body.IsActive);
         Assert.That(body.Position.X, Is.GreaterThan((Real)0));
@@ -93,7 +93,11 @@ public class SleepTests
     [TestCase(true)]
     public void DisablingSleepStillRetiresStaticPairs(bool multiThread)
     {
-        using var world = new World { AllowDeactivation = false, Gravity = JVector.Zero };
+        using var world = new World(multiThread ? JitterThreadPool.Shared : null)
+        {
+            AllowDeactivation = false,
+            Gravity = JVector.Zero
+        };
         var first = world.CreateRigidBody();
         var second = world.CreateRigidBody();
         var shape = new BoxShape(1);
@@ -108,7 +112,7 @@ public class SleepTests
         kinematic.MotionType = MotionType.Kinematic;
         dynamicBody.DeactivationTime = kinematic.DeactivationTime = TimeSpan.Zero;
         for (int i = 0; i < DynamicTree.PruningFraction + 2; i++)
-            world.Step((Real)0.01, multiThread);
+            world.Step((Real)0.01);
 
         Assert.That(first.IsActive || second.IsActive, Is.False);
         Assert.That(world.DynamicTree.IsActive(shape), Is.False);
@@ -116,7 +120,7 @@ public class SleepTests
         Assert.That(dynamicBody.IsActive && kinematic.IsActive, Is.True);
 
         first.MotionType = MotionType.Dynamic;
-        world.Step((Real)0.01, multiThread);
+        world.Step((Real)0.01);
         Assert.That(first.IsActive, Is.True);
         Assert.That(world.DynamicTree.IsActive(shape), Is.True);
         Assert.That(world.DynamicTree.HashSetInfo.Count, Is.EqualTo(1));
@@ -124,15 +128,15 @@ public class SleepTests
         world.Remove(second);
         var replacement = world.CreateRigidBody();
         replacement.DeactivationTime = TimeSpan.Zero;
-        world.Step((Real)0.01, multiThread);
-        world.Step((Real)0.01, multiThread);
+        world.Step((Real)0.01);
+        world.Step((Real)0.01);
         Assert.That(replacement.IsActive, Is.True);
     }
 
     [TestCase]
     public void StaticBodySleepingAndWake()
     {
-        var world = new World();
+        var world = new World(null);
 
         // Create a static body
         var body = world.CreateRigidBody();
@@ -140,23 +144,23 @@ public class SleepTests
         body.MotionType = MotionType.Static;
         body.DeactivationTime = TimeSpan.FromSeconds(1);
 
-        Helper.AdvanceWorld(world, 1, (Real)(1.0 / 100.0), false);
+        Helper.AdvanceWorld(world, 1, (Real)(1.0 / 100.0));
         Assert.That(!body.IsActive, "Static body should always be inactive.");
 
         body.SetActivationState(true);
         Assert.That(!body.IsActive, "Static body should always be inactive.");
-        Helper.AdvanceWorld(world, 1, (Real)(1.0 / 100.0), false);
+        Helper.AdvanceWorld(world, 1, (Real)(1.0 / 100.0));
         Assert.That(!body.IsActive, "Static body should always be inactive.");
 
         body.Position = new JVector(0, 10, 0);
         Assert.That(!body.IsActive, "Static body should always be inactive.");
-        Helper.AdvanceWorld(world, 1, (Real)(1.0 / 100.0), false);
+        Helper.AdvanceWorld(world, 1, (Real)(1.0 / 100.0));
         Assert.That(!body.IsActive, "Static body should always be inactive.");
 
         var dynamicBody = world.CreateRigidBody();
         dynamicBody.AddShape(new BoxShape(1));
         dynamicBody.Position = new JVector(0, 12, 0);
-        Helper.AdvanceWorld(world, 1, (Real)(1.0 / 100.0), false);
+        Helper.AdvanceWorld(world, 1, (Real)(1.0 / 100.0));
         Assert.That(!body.IsActive, "Static body should always be inactive.");
 
         world.Dispose();
@@ -165,7 +169,7 @@ public class SleepTests
     [TestCase]
     public void DeactivationTime()
     {
-        var world = new World();
+        var world = new World(null);
         world.Gravity = JVector.Zero;
 
         var body = world.CreateRigidBody();
@@ -176,12 +180,12 @@ public class SleepTests
 
         // Advance simulation by 1 second — should still be active,
         // because the deactivation timeout (3s) hasn’t elapsed yet.
-        Helper.AdvanceWorld(world, 1, (Real)(1.0 / 100.0), false);
+        Helper.AdvanceWorld(world, 1, (Real)(1.0 / 100.0));
         Assert.That(body.IsActive);
 
         // After 3 more seconds (total 4s), the body should deactivate,
         // since it hasn’t moved and its timeout was 3s.
-        Helper.AdvanceWorld(world, 3, (Real)(1.0 / 100.0), false);
+        Helper.AdvanceWorld(world, 3, (Real)(1.0 / 100.0));
         Assert.That(!body.IsActive);
 
         // Change the deactivation timeout to 5 seconds and try to
@@ -195,16 +199,16 @@ public class SleepTests
 
         // Step the world once — now the activation flag is processed,
         // and the body should become active again.
-        Helper.AdvanceWorld(world, 1, (Real)(1.0 / 100.0), false);
+        Helper.AdvanceWorld(world, 1, (Real)(1.0 / 100.0));
         Assert.That(body.IsActive);
 
         // Advance 3 seconds — still within the 5-second timeout, so active.
-        Helper.AdvanceWorld(world, 3, (Real)(1.0 / 100.0), false);
+        Helper.AdvanceWorld(world, 3, (Real)(1.0 / 100.0));
         Assert.That(body.IsActive);
 
         // Advance 2 more seconds (total 6s) — exceeds the timeout,
         // so the body should deactivate again.
-        Helper.AdvanceWorld(world, 2, (Real)(1.0 / 100.0), false);
+        Helper.AdvanceWorld(world, 2, (Real)(1.0 / 100.0));
         Assert.That(!body.IsActive);
 
         world.Dispose();
@@ -213,7 +217,7 @@ public class SleepTests
     [TestCase]
     public void KinematicTriggerWake()
     {
-        var world = new World();
+        var world = new World(null);
         world.Gravity = JVector.Zero;
 
         // Static (infinite mass) body acting as a moving platform.
@@ -230,14 +234,14 @@ public class SleepTests
         box.DeactivationTime = TimeSpan.FromSeconds(1);
 
         // Let the dynamic body settle and go to sleep.
-        Helper.AdvanceWorld(world, 3, (Real)(1.0 / 100.0), false);
+        Helper.AdvanceWorld(world, 3, (Real)(1.0 / 100.0));
         Assert.That(!box.IsActive, "Box should be inactive after settling.");
 
         // Give the static body an upward velocity — simulating a moving platform.
         platform.Velocity = new JVector(0, 1, 0);
 
         // Advance one step to process motion and new contact generation.
-        Helper.AdvanceWorld(world, 1, (Real)(1.0 / 100.0), false);
+        Helper.AdvanceWorld(world, 1, (Real)(1.0 / 100.0));
 
         // The sleeping box should wake up due to contact with the moving platform.
         Assert.That(box.IsActive, "Box should wake up after being touched by moving static body.");
@@ -252,7 +256,7 @@ public class SleepTests
     [TestCase]
     public void StackedSleeping()
     {
-        var world = new World();
+        var world = new World(null);
 
         List<RigidBody> bodies = new();
 
@@ -266,7 +270,7 @@ public class SleepTests
         }
 
         bodies[0].MotionType = MotionType.Static;
-        Helper.AdvanceWorld(world, 3, (Real)(1.0 / 100.0), false);
+        Helper.AdvanceWorld(world, 3, (Real)(1.0 / 100.0));
 
         // Make sure all bodies are inactive
         foreach (var body in bodies)
@@ -278,14 +282,14 @@ public class SleepTests
         bodies[1].SetActivationState(true);
 
         // Process activation in the next step
-        Helper.AdvanceWorld(world, 1, (Real)(1.0 / 100.0), false);
+        Helper.AdvanceWorld(world, 1, (Real)(1.0 / 100.0));
 
         // Now both the middle and top bodies should be active
         Assert.That(bodies[1].IsActive, "Middle body should be reactivated.");
         Assert.That(bodies[2].IsActive, "Top body should be reactivated due to contact propagation.");
 
         // Advance world to allow them to fall asleep again
-        Helper.AdvanceWorld(world, 2, (Real)(1.0 / 100.0), false);
+        Helper.AdvanceWorld(world, 2, (Real)(1.0 / 100.0));
 
         // Verify that both dynamic bodies went inactive again
         Assert.That(!bodies[1].IsActive, "Middle body should be inactive again.");
@@ -297,7 +301,7 @@ public class SleepTests
     [TestCase]
     public void StackedWakeOnRemoval()
     {
-        var world = new World();
+        var world = new World(null);
 
         List<RigidBody> bodies = new();
 
@@ -315,7 +319,7 @@ public class SleepTests
         bodies[0].MotionType = MotionType.Static;
 
         // Let them settle and go to sleep
-        Helper.AdvanceWorld(world, 3, (Real)(1.0 / 100.0), false);
+        Helper.AdvanceWorld(world, 3, (Real)(1.0 / 100.0));
 
         // Ensure all non-static bodies are inactive
         foreach (var body in bodies)
@@ -327,7 +331,7 @@ public class SleepTests
         world.Remove(bodies[1]);
 
         // After removing it, the island should update on the next step
-        Helper.AdvanceWorld(world, 1, (Real)(1.0 / 100.0), false);
+        Helper.AdvanceWorld(world, 1, (Real)(1.0 / 100.0));
 
         // The top body should now be awake because its supporting contact vanished
         Assert.That(bodies[2].IsActive, "Top body should wake up after its support is removed.");
@@ -338,7 +342,7 @@ public class SleepTests
     [TestCase]
     public void StaticBaseMovementWakesDynamic()
     {
-        var world = new World();
+        var world = new World(null);
 
         // Bottom body: static (infinite mass) base
         var bottom = world.CreateRigidBody();
@@ -354,7 +358,7 @@ public class SleepTests
         top.DeactivationTime = TimeSpan.FromSeconds(1);
 
         // Let them settle — both should go to sleep
-        Helper.AdvanceWorld(world, 3, (Real)(1.0 / 100.0), false);
+        Helper.AdvanceWorld(world, 3, (Real)(1.0 / 100.0));
         Assert.That(!bottom.IsActive, "Bottom (static) body should be inactive after settling.");
         Assert.That(!top.IsActive, "Top body should be inactive after settling.");
 
@@ -362,7 +366,7 @@ public class SleepTests
         bottom.Position -= new JVector(0, 0.5f, 0);
 
         // Process one step so the contact system updates
-        Helper.AdvanceWorld(world, 1, (Real)(1.0 / 100.0), false);
+        Helper.AdvanceWorld(world, 1, (Real)(1.0 / 100.0));
 
         // The top body should now wake up because its contact was disturbed
         Assert.That(top.IsActive, "Top body should wake up after its static support moves.");
@@ -420,7 +424,7 @@ public class SleepTests
         [Values(0.2, 1e-7, 1e-25)] double speed,
         [Values(0.0, 0.5)] double deactivationSeconds)
     {
-        using var world = new World { Gravity = JVector.Zero };
+        using var world = new World(null) { Gravity = JVector.Zero };
         var body = world.CreateRigidBody();
         body.AddShape(new BoxShape(1));
         body.MotionType = MotionType.Kinematic;
@@ -430,7 +434,7 @@ public class SleepTests
         if (angular) body.AngularVelocity = velocity;
         else body.Velocity = velocity;
 
-        Helper.AdvanceWorld(world, 3, (Real)0.01, false);
+        Helper.AdvanceWorld(world, 3, (Real)0.01);
 
         Assert.That(body.IsActive, Is.True);
         Assert.That(angular ? body.AngularVelocity : body.Velocity, Is.EqualTo(velocity));
@@ -453,21 +457,21 @@ public class SleepTests
         [Values] bool angular,
         [Values(1e-7, 1e-9, 1e-25)] double speed)
     {
-        using var world = new World { Gravity = JVector.Zero };
+        using var world = new World(null) { Gravity = JVector.Zero };
         var body = world.CreateRigidBody();
         body.AddShape(new BoxShape(1));
         body.MotionType = MotionType.Kinematic;
         body.DeactivationTime = TimeSpan.FromSeconds(0.1);
-        Helper.AdvanceWorld(world, 1, (Real)0.01, false);
+        Helper.AdvanceWorld(world, 1, (Real)0.01);
         Assert.That(body.IsActive, Is.False);
 
         var velocity = new JVector((Real)speed, 0, 0);
         if (angular) body.AngularVelocity = velocity;
         else body.Velocity = velocity;
 
-        world.Step((Real)0.01, false);
+        world.Step((Real)0.01);
         Assert.That(body.IsActive, Is.True);
-        Helper.AdvanceWorld(world, 1, (Real)0.01, false);
+        Helper.AdvanceWorld(world, 1, (Real)0.01);
         Assert.That(body.IsActive, Is.True);
         Assert.That(angular ? body.AngularVelocity : body.Velocity, Is.EqualTo(velocity));
     }
@@ -475,7 +479,7 @@ public class SleepTests
     [Test]
     public void KinematicBodySleepsAfterMotionStops([Values] bool angular)
     {
-        using var world = new World { Gravity = JVector.Zero };
+        using var world = new World(null) { Gravity = JVector.Zero };
         var body = world.CreateRigidBody();
         body.AddShape(new BoxShape(1));
         body.MotionType = MotionType.Kinematic;
@@ -483,30 +487,30 @@ public class SleepTests
 
         if (angular) body.AngularVelocity = new JVector(0, (Real)0.2, 0);
         else body.Velocity = new JVector((Real)0.2, 0, 0);
-        Helper.AdvanceWorld(world, 1, (Real)0.01, false);
+        Helper.AdvanceWorld(world, 1, (Real)0.01);
         Assert.That(body.IsActive, Is.True);
 
         if (angular) body.AngularVelocity = JVector.Zero;
         else body.Velocity = JVector.Zero;
-        Helper.AdvanceWorld(world, 1, (Real)0.01, false);
+        Helper.AdvanceWorld(world, 1, (Real)0.01);
         Assert.That(body.IsActive, Is.False);
     }
 
     [Test]
     public void SwitchingToKinematicPreservesMotionAndStaysAwake()
     {
-        using var world = new World { Gravity = JVector.Zero };
+        using var world = new World(null) { Gravity = JVector.Zero };
         var body = world.CreateRigidBody();
         body.AddShape(new BoxShape(1));
         body.DeactivationTime = TimeSpan.FromSeconds(0.1);
         body.Velocity = new JVector((Real)0.2, 0, 0);
         body.AngularVelocity = new JVector(0, (Real)0.2, 0);
-        world.Step((Real)0.01, false);
+        world.Step((Real)0.01);
         JVector velocity = body.Velocity;
         JVector angularVelocity = body.AngularVelocity;
 
         body.MotionType = MotionType.Kinematic;
-        Helper.AdvanceWorld(world, 1, (Real)0.01, false);
+        Helper.AdvanceWorld(world, 1, (Real)0.01);
 
         Assert.That(body.IsActive, Is.True);
         Assert.That(body.Velocity, Is.EqualTo(velocity));
@@ -516,18 +520,18 @@ public class SleepTests
     [Test]
     public void LockedKinematicMotionDoesNotWakeBody()
     {
-        using var world = new World { Gravity = JVector.Zero };
+        using var world = new World(null) { Gravity = JVector.Zero };
         var body = world.CreateRigidBody();
         body.AddShape(new BoxShape(1));
         body.MotionType = MotionType.Kinematic;
         body.AllowedMotion = MotionAxes.None;
         body.DeactivationTime = TimeSpan.FromSeconds(0.1);
-        Helper.AdvanceWorld(world, 1, (Real)0.01, false);
+        Helper.AdvanceWorld(world, 1, (Real)0.01);
         Assert.That(body.IsActive, Is.False);
 
         body.Velocity = new JVector((Real)0.2, 0, 0);
         body.AngularVelocity = new JVector(0, (Real)0.2, 0);
-        world.Step((Real)0.01, false);
+        world.Step((Real)0.01);
 
         Assert.That(body.Velocity, Is.EqualTo(JVector.Zero));
         Assert.That(body.AngularVelocity, Is.EqualTo(JVector.Zero));
@@ -537,7 +541,7 @@ public class SleepTests
     [Test]
     public void SlowKinematicPlatformCarriesItsRider()
     {
-        using var world = new World();
+        using var world = new World(null);
         var platform = world.CreateRigidBody();
         platform.AddShape(new BoxShape(4, 1, 4));
         platform.MotionType = MotionType.Kinematic;
@@ -547,11 +551,11 @@ public class SleepTests
         rider.AddShape(new BoxShape(1));
         rider.Position = new JVector(0, 1, 0);
         rider.DeactivationTime = TimeSpan.FromSeconds(0.5);
-        Helper.AdvanceWorld(world, 1, (Real)0.01, false);
+        Helper.AdvanceWorld(world, 1, (Real)0.01);
         Real gap = rider.Position.Y - platform.Position.Y;
 
         platform.Velocity = new JVector(0, (Real)0.1, 0);
-        Helper.AdvanceWorld(world, 4, (Real)0.01, false);
+        Helper.AdvanceWorld(world, 4, (Real)0.01);
 
         Assert.That(platform.Position.Y, Is.EqualTo((Real)0.4).Within((Real)0.02));
         Assert.That(rider.Position.Y - platform.Position.Y, Is.EqualTo(gap).Within((Real)0.02));
@@ -594,7 +598,7 @@ public class SleepTests
     [TestCase]
     public void IslandDeactivatedEventIsRaisedAfterIslandSleeps()
     {
-        var world = new World();
+        var world = new World(null);
         world.Gravity = JVector.Zero;
 
         var body = world.CreateRigidBody();
@@ -614,7 +618,7 @@ public class SleepTests
             callbackSawInactivePartition = !world.Islands.IsActive(island);
         };
 
-        Helper.AdvanceWorld(world, 2, (Real)(1.0 / 100.0), false);
+        Helper.AdvanceWorld(world, 2, (Real)(1.0 / 100.0));
 
         Assert.That(deactivated, Is.EqualTo(1));
         Assert.That(callbackSawBody, Is.True);
@@ -627,14 +631,14 @@ public class SleepTests
     [TestCase]
     public void IslandActivatedEventIsRaisedAfterSleepingIslandWakes()
     {
-        var world = new World();
+        var world = new World(null);
         world.Gravity = JVector.Zero;
 
         var body = world.CreateRigidBody();
         body.AddShape(new BoxShape(1));
         body.DeactivationTime = TimeSpan.FromSeconds(1);
 
-        Helper.AdvanceWorld(world, 2, (Real)(1.0 / 100.0), false);
+        Helper.AdvanceWorld(world, 2, (Real)(1.0 / 100.0));
         Assert.That(body.IsActive, Is.False);
 
         int activated = 0;
@@ -651,7 +655,7 @@ public class SleepTests
         };
 
         body.SetActivationState(true);
-        world.Step((Real)(1.0 / 100.0), false);
+        world.Step((Real)(1.0 / 100.0));
 
         Assert.That(activated, Is.EqualTo(1));
         Assert.That(callbackSawBody, Is.True);

@@ -7,7 +7,7 @@ public class ConstraintSolverOutcomeTests
     [TestCase]
     public void DistanceLimit_PullsBodiesTowardTargetDistance()
     {
-        var world = new World
+        var world = new World(null)
         {
             Gravity = JVector.Zero,
             AllowDeactivation = false,
@@ -26,7 +26,7 @@ public class ConstraintSolverOutcomeTests
         limit.Initialize(bodyA.Position, bodyB.Position);
         limit.TargetDistance = (Real)2.0;
 
-        Helper.AdvanceWorld(world, 2, 1f / 100f, false);
+        Helper.AdvanceWorld(world, 2, 1f / 100f);
 
         Assert.That(limit.Distance, Is.EqualTo((Real)2.0).Within((Real)0.1));
         world.Dispose();
@@ -35,7 +35,7 @@ public class ConstraintSolverOutcomeTests
     [TestCase]
     public void BallSocket_AlignsAnchorsAfterStepping()
     {
-        var world = new World
+        var world = new World(null)
         {
             Gravity = JVector.Zero,
             AllowDeactivation = false,
@@ -54,7 +54,7 @@ public class ConstraintSolverOutcomeTests
         var socket = world.CreateConstraint<BallSocket>(bodyA, bodyB);
         socket.Initialize(anchor);
 
-        Helper.AdvanceWorld(world, 2, 1f / 100f, false);
+        Helper.AdvanceWorld(world, 2, 1f / 100f);
 
         var delta = socket.Anchor2 - socket.Anchor1;
         Assert.That(delta.Length(), Is.LessThan((Real)0.1));
@@ -66,7 +66,7 @@ public class ConstraintSolverOutcomeTests
     {
         static Real Run(bool withConstraint)
         {
-            var world = new World
+            var world = new World(null)
             {
                 Gravity = JVector.Zero,
                 AllowDeactivation = false,
@@ -87,7 +87,7 @@ public class ConstraintSolverOutcomeTests
             }
 
             bodyB.AngularVelocity = new JVector(0, (Real)8.0, 0);
-            Helper.AdvanceWorld(world, 1, 1f / 100f, false);
+            Helper.AdvanceWorld(world, 1, 1f / 100f);
 
             var result = MathR.Abs(JQuaternion.Dot(bodyA.Orientation, bodyB.Orientation));
             world.Dispose();

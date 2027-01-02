@@ -35,7 +35,7 @@ public class NullBodyTests
     [TestCase]
     public void NullBodyShape_ParticipatesInCollisionAndCanBeRemoved()
     {
-        var world = new World
+        var world = new World(null)
         {
             Gravity = JVector.Zero
         };
@@ -47,12 +47,12 @@ public class NullBodyTests
         body.AddShape(new SphereShape(1));
         body.Position = new JVector(1.5f, 0, 0);
 
-        world.Step(1f / 60f, false);
+        world.Step(1f / 60f);
         Assert.That(body.Contacts, Has.Count.EqualTo(1));
 
         world.NullBody.RemoveShape(staticShape);
-        world.Step(1f / 60f, false);
-        world.Step(1f / 60f, false);
+        world.Step(1f / 60f);
+        world.Step(1f / 60f);
 
         Assert.That(body.Contacts, Is.Empty);
         Assert.That(world.NullBody.Shapes, Is.Empty);

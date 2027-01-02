@@ -26,7 +26,7 @@ public class CcdDiscoveryTests
     [TestCase(4, true)]
     public void FollowsMotionCreatedByContact(int passes, bool multiThread)
     {
-        using var world = new World
+        using var world = new World(multiThread ? JitterThreadPool.Shared : null)
         {
             Gravity = JVector.Zero,
             CcdVelocityThreshold = 0,
@@ -54,7 +54,7 @@ public class CcdDiscoveryTests
             }
             checkedDiscovery = true;
         };
-        world.Step((Real)0.03, multiThread);
+        world.Step((Real)0.03);
 
         Assert.That(checkedDiscovery, Is.True);
         Assert.That(b.EnableCcd, Is.False);
@@ -70,7 +70,7 @@ public class CcdDiscoveryTests
     [TestCase(true, true)]
     public void DiscoversImpactCausedOnlyByRotation(bool multiThread, bool ccdOnRotor)
     {
-        using var world = new World { Gravity = JVector.Zero };
+        using var world = new World(multiThread ? JitterThreadPool.Shared : null) { Gravity = JVector.Zero };
         RigidBody wall = world.CreateRigidBody();
         wall.AddShape(new BoxShape((Real)0.1, 10, 10));
         wall.Position = new JVector((Real)1.6, 0, 0);
@@ -94,7 +94,7 @@ public class CcdDiscoveryTests
             Assert.That(rotor.Position, Is.EqualTo(JVector.Zero));
             discovered = true;
         };
-        world.Step((Real)0.01, multiThread);
+        world.Step((Real)0.01);
         Assert.That(discovered, Is.True);
     }
 
@@ -104,7 +104,7 @@ public class CcdDiscoveryTests
     [TestCase(4, true)]
     public void FollowsRotationCreatedByAnOffCenterImpact(int passes, bool sleepingPanel)
     {
-        using var world = new World
+        using var world = new World(null)
         {
             Gravity = JVector.Zero,
             CcdVelocityThreshold = 0,
@@ -135,7 +135,7 @@ public class CcdDiscoveryTests
             if (passes > 1) Assert.That(resting.Velocity.Length(), Is.GreaterThan((Real)0.1));
             checkedDiscovery = true;
         };
-        world.Step((Real)1 / 30, false);
+        world.Step((Real)1 / 30);
         Assert.That(checkedDiscovery, Is.True);
     }
 
@@ -144,7 +144,7 @@ public class CcdDiscoveryTests
     [TestCase(4, false)]
     public void AddsAnotherCornerAgainstTheSameWall(int passes, bool persistent)
     {
-        using var world = new World
+        using var world = new World(null)
         {
             Gravity = JVector.Zero,
             CcdIterations = passes,
@@ -180,7 +180,7 @@ public class CcdDiscoveryTests
                 maxY = MathR.Max(maxY, contacts[i].Position2.Y);
             }
         };
-        world.Step((Real)0.01, false);
+        world.Step((Real)0.01);
         Assert.That(points, passes > 1 ? Is.GreaterThanOrEqualTo(2) : Is.EqualTo(1));
         if (passes > 1)
         {
@@ -195,7 +195,11 @@ public class CcdDiscoveryTests
     [TestCase(true, true)]
     public void DiscoveryWakesSleepingRecipients(bool multiThread, bool enableRecipients)
     {
-        using var world = new World { Gravity = JVector.Zero, CcdVelocityThreshold = 0 };
+        using var world = new World(multiThread ? JitterThreadPool.Shared : null)
+        {
+            Gravity = JVector.Zero,
+            CcdVelocityThreshold = 0
+        };
         RigidBody a = Sphere(world, 0, 100);
         RigidBody b = Sphere(world, 1);
         RigidBody c = Sphere(world, 2);
@@ -204,7 +208,7 @@ public class CcdDiscoveryTests
         b.EnableCcd = c.EnableCcd = enableRecipients;
         a.EnableCcd = true;
 
-        world.Step((Real)0.03, multiThread);
+        world.Step((Real)0.03);
 
         Assert.That(b.IsActive, Is.True);
         Assert.That(c.IsActive, Is.True);
@@ -229,7 +233,11 @@ public class CcdDiscoveryTests
     [TestCase(true, 0.1)]
     public void SleepingCcdBodiesSkipDiscoveryGeometry(bool multiThread, double threshold)
     {
-        using var world = new World { Gravity = JVector.Zero, CcdVelocityThreshold = (Real)threshold };
+        using var world = new World(multiThread ? JitterThreadPool.Shared : null)
+        {
+            Gravity = JVector.Zero,
+            CcdVelocityThreshold = (Real)threshold
+        };
         RigidBody a = world.CreateRigidBody(), b = world.CreateRigidBody();
         var shapeA = new CountingBox();
         var shapeB = new CountingBox();
@@ -237,12 +245,12 @@ public class CcdDiscoveryTests
         b.AddShape(shapeB);
         b.Position = JVector.UnitX;
         a.EnableCcd = b.EnableCcd = true;
-        world.Step((Real)0.01, multiThread);
+        world.Step((Real)0.01);
         world.ForceSleepIsland(a.Island);
         world.ForceSleepIsland(b.Island);
         shapeA.BoundsCalls = shapeB.BoundsCalls = 0;
 
-        for (int i = 0; i < 3; i++) world.Step((Real)0.01, multiThread);
+        for (int i = 0; i < 3; i++) world.Step((Real)0.01);
 
         Assert.That(shapeA.BoundsCalls + shapeB.BoundsCalls, Is.Zero);
         Assert.That(a.IsActive || b.IsActive, Is.False);
@@ -253,17 +261,17 @@ public class CcdDiscoveryTests
     [TestCase(true)]
     public void IncomingBodyNeedsCcdForItsMotionBounds(bool enableIncoming)
     {
-        using var world = new World { Gravity = JVector.Zero, CcdVelocityThreshold = 0 };
+        using var world = new World(null) { Gravity = JVector.Zero, CcdVelocityThreshold = 0 };
         RigidBody a = Sphere(world, 0);
         RigidBody b = Sphere(world, 4, -100);
         a.EnableCcd = true;
         b.EnableCcd = enableIncoming;
-        world.Step((Real)0.02, false);
+        world.Step((Real)0.02);
         Assert.That(HasContact(world, a, b), Is.False);
 
         bool discovered = false;
         world.PreSubStep += _ => discovered = HasContact(world, a, b);
-        world.Step((Real)0.02, false);
+        world.Step((Real)0.02);
         Assert.That(discovered, Is.EqualTo(enableIncoming));
     }
 
@@ -273,8 +281,8 @@ public class CcdDiscoveryTests
     [TestCase(true, true)]
     public void CrossingProjectilesNeedCcdOnBothBodies(bool enableA, bool enableB)
     {
-        using var world = new World { Gravity = JVector.Zero, CcdVelocityThreshold = 0 };
-        world.Step((Real)0.01, false);
+        using var world = new World(null) { Gravity = JVector.Zero, CcdVelocityThreshold = 0 };
+        world.Step((Real)0.01);
         RigidBody a = Sphere(world, -2, 200);
         RigidBody b = Sphere(world, 2, -200);
         a.EnableCcd = enableA;
@@ -282,7 +290,7 @@ public class CcdDiscoveryTests
 
         bool discovered = false;
         world.PreSubStep += _ => discovered = HasContact(world, a, b);
-        world.Step((Real)0.01, false);
+        world.Step((Real)0.01);
 
         Assert.That(discovered, Is.EqualTo(enableA && enableB));
     }
@@ -297,12 +305,12 @@ public class CcdDiscoveryTests
     [TestCase(true, true, true)]
     public void IncomingBodyVelocityChangeRefreshesBounds(bool useImpulse, bool changeInPreStep, bool enableIncoming)
     {
-        using var world = new World { Gravity = JVector.Zero, CcdVelocityThreshold = 0 };
+        using var world = new World(null) { Gravity = JVector.Zero, CcdVelocityThreshold = 0 };
         RigidBody a = Sphere(world, 0);
         RigidBody b = Sphere(world, 2);
         a.EnableCcd = true;
         b.EnableCcd = enableIncoming;
-        world.Step((Real)0.01, false);
+        world.Step((Real)0.01);
 
         void Launch(TimeStep _)
         {
@@ -319,7 +327,7 @@ public class CcdDiscoveryTests
 
         bool discovered = false;
         world.PreSubStep += _ => discovered = HasContact(world, a, b);
-        world.Step((Real)0.01, false);
+        world.Step((Real)0.01);
         Assert.That(discovered, Is.EqualTo(enableIncoming));
         Assert.That(b.EnableCcd, Is.EqualTo(enableIncoming));
     }
@@ -329,7 +337,7 @@ public class CcdDiscoveryTests
     [TestCase(8)]
     public void DoesNotReplayDiscoveryImpulse(int substeps)
     {
-        using var world = new World { Gravity = JVector.Zero, SubstepCount = substeps };
+        using var world = new World(null) { Gravity = JVector.Zero, SubstepCount = substeps };
         RigidBody wall = Sphere(world, 0);
         wall.MotionType = MotionType.Static;
         RigidBody body = Sphere(world, 1, -100);
@@ -348,7 +356,7 @@ public class CcdDiscoveryTests
             world.GetArbiter(wall.Shapes[0].ShapeId, body.Shapes[0].ShapeId, out var arbiter);
             Assert.That(arbiter!.Handle.Data.Contact0.Impulse, Is.EqualTo(55).Within((Real)1e-4));
         };
-        world.Step((Real)0.01, false);
+        world.Step((Real)0.01);
 
         Assert.That(body.Position.X, Is.GreaterThanOrEqualTo((Real)0.5));
         Assert.That(body.Velocity.X, Is.LessThanOrEqualTo(0));
@@ -365,7 +373,7 @@ public class CcdDiscoveryTests
     [TestCase(2)]
     public void RespectsCollisionFilters(int filter)
     {
-        using var world = new World { Gravity = JVector.Zero };
+        using var world = new World(null) { Gravity = JVector.Zero };
         RigidBody a = Sphere(world, 0, 100);
         RigidBody b = Sphere(world, 1);
         a.EnableCcd = true;
@@ -373,7 +381,7 @@ public class CcdDiscoveryTests
         if (filter == 1) world.BroadPhaseFilter = new RejectPair();
         if (filter == 2) world.NarrowPhaseFilter = new RejectContact();
 
-        world.Step((Real)0.01, false);
+        world.Step((Real)0.01);
 
         Assert.That(HasContact(world, a, b), Is.False);
         Assert.That(a.Velocity.X, Is.EqualTo(100));
@@ -388,10 +396,10 @@ public class CcdDiscoveryTests
     [Test]
     public void DiscoveryIsOptIn()
     {
-        using var world = new World { Gravity = JVector.Zero };
+        using var world = new World(null) { Gravity = JVector.Zero };
         RigidBody a = Sphere(world, 0, 200);
         RigidBody b = Sphere(world, 1);
-        world.Step((Real)0.01, false);
+        world.Step((Real)0.01);
         Assert.That(HasContact(world, a, b), Is.False);
         Assert.That(a.Position.X, Is.GreaterThan(b.Position.X));
         Assert.That(a.Velocity.X, Is.EqualTo(200));
@@ -403,7 +411,7 @@ public class CcdDiscoveryTests
     [TestCase(true, true)]
     public void TogglingCcdUpdatesParticipation(bool enabled, bool inPreStep)
     {
-        using var world = new World { Gravity = JVector.Zero };
+        using var world = new World(null) { Gravity = JVector.Zero };
         RigidBody body = Sphere(world, 0, 100);
         RigidBody wall = Sphere(world, 1);
         wall.MotionType = MotionType.Static;
@@ -426,7 +434,7 @@ public class CcdDiscoveryTests
             Assert.That(HasContact(world, body, wall), Is.EqualTo(enabled));
             checkedDiscovery = true;
         };
-        world.Step((Real)0.02, false);
+        world.Step((Real)0.02);
 
         Assert.That(checkedDiscovery, Is.True);
         Assert.That(body.Position.X, enabled ? Is.LessThan(1) : Is.GreaterThan(1));
@@ -435,7 +443,7 @@ public class CcdDiscoveryTests
     [Test]
     public void EnabledBodyRemainsRegisteredAcrossSteps()
     {
-        using var world = new World { Gravity = JVector.Zero };
+        using var world = new World(null) { Gravity = JVector.Zero };
         RigidBody body = Sphere(world, 0, 100);
         RigidBody wall = Sphere(world, 1);
         wall.MotionType = MotionType.Static;
@@ -447,7 +455,7 @@ public class CcdDiscoveryTests
             foreach (Arbiter arbiter in body.Contacts.ToArray()) world.Remove(arbiter);
             body.Position = JVector.Zero;
             body.Velocity = new JVector(100, 0, 0);
-            world.Step((Real)0.01, false);
+            world.Step((Real)0.01);
             Assert.That(body.Position.X, Is.LessThan(1));
         }
     }
@@ -456,7 +464,7 @@ public class CcdDiscoveryTests
     [TestCase(true)]
     public void RemovedBodiesDoNotRemainRegistered(bool clearWorld)
     {
-        using var world = new World { Gravity = JVector.Zero };
+        using var world = new World(null) { Gravity = JVector.Zero };
         RigidBody body = Sphere(world, 0, 100);
         body.EnableCcd = true;
         if (clearWorld) world.Clear();
@@ -464,17 +472,17 @@ public class CcdDiscoveryTests
 
         body.EnableCcd = false;
         body.EnableCcd = true;
-        Assert.DoesNotThrow(() => world.Step((Real)0.01, false));
+        Assert.DoesNotThrow(() => world.Step((Real)0.01));
     }
 
     [Test]
     public void ImpulseRecipientsAreNotRegisteredForTheNextStep()
     {
-        using var world = new World { Gravity = JVector.Zero, CcdVelocityThreshold = 0 };
+        using var world = new World(null) { Gravity = JVector.Zero, CcdVelocityThreshold = 0 };
         RigidBody source = Sphere(world, 0, 100);
         RigidBody recipient = Sphere(world, 1);
         source.EnableCcd = true;
-        world.Step((Real)0.03, false);
+        world.Step((Real)0.03);
         Assert.That(recipient.Velocity.X, Is.GreaterThan(1));
 
         foreach (Arbiter arbiter in source.Contacts.ToArray()) world.Remove(arbiter);
@@ -487,7 +495,7 @@ public class CcdDiscoveryTests
         wall.MotionType = MotionType.Static;
 
         world.PreSubStep += _ => Assert.That(HasContact(world, recipient, wall), Is.False);
-        world.Step((Real)0.03, false);
+        world.Step((Real)0.03);
         Assert.That(recipient.Position.X, Is.GreaterThan(1));
     }
 
@@ -496,24 +504,24 @@ public class CcdDiscoveryTests
     [TestCase(0.2, true)]
     public void DefaultVelocityThresholdSkipsNearlyStationaryPairs(double speed, bool expectContact)
     {
-        using var world = new World { Gravity = JVector.Zero };
+        using var world = new World(null) { Gravity = JVector.Zero };
         RigidBody a = Sphere(world, 0, (Real)speed);
         RigidBody b = Sphere(world, (Real)0.501);
         b.MotionType = MotionType.Static;
         a.EnableCcd = true;
 
         world.PreSubStep += _ => Assert.That(HasContact(world, a, b), Is.EqualTo(expectContact));
-        world.Step((Real)0.03, false);
+        world.Step((Real)0.03);
     }
 
     [Test]
     public void VelocityThresholdCanSkipSlowPairs()
     {
-        using var world = new World { Gravity = JVector.Zero, CcdVelocityThreshold = 100000 };
+        using var world = new World(null) { Gravity = JVector.Zero, CcdVelocityThreshold = 100000 };
         RigidBody a = Sphere(world, 0, 100);
         RigidBody b = Sphere(world, 1);
         a.EnableCcd = true;
-        world.Step((Real)0.01, false);
+        world.Step((Real)0.01);
         Assert.That(HasContact(world, a, b), Is.False);
     }
 
@@ -528,20 +536,20 @@ public class CcdDiscoveryTests
     [Test]
     public void DeterministicDiscoveryMatchesAcrossThreadingModes()
     {
-        static JVector[] Run(bool multiThread)
+        static JVector[] Run(IParallelExecutor? executor)
         {
-            using var world = new World
+            using var world = new World(executor)
             {
                 Gravity = JVector.Zero,
                 CcdVelocityThreshold = 0
             };
             RigidBody[] chain = [Sphere(world, 0, 100), Sphere(world, 1), Sphere(world, 2), Sphere(world, 3)];
             chain[0].EnableCcd = true;
-            for (int i = 0; i < 10; i++) world.Step((Real)0.03, multiThread);
+            for (int i = 0; i < 10; i++) world.Step((Real)0.03);
             return chain.SelectMany(body => new[] { body.Position, body.Velocity, body.AngularVelocity }).ToArray();
         }
 
-        Assert.That(Run(true), Is.EqualTo(Run(false)));
+        Assert.That(Run(JitterThreadPool.Shared), Is.EqualTo(Run(null)));
     }
 
     [TestCase(false, 1)]
@@ -550,9 +558,9 @@ public class CcdDiscoveryTests
     [TestCase(true, 4)]
     public void ParallelDiscoveryPreservesSelectionAcrossSharedBodies(bool persistent, int passes)
     {
-        JVector[] Run(bool multiThread)
+        JVector[] Run(IParallelExecutor? executor)
         {
-            using var world = new World
+            using var world = new World(null)
             {
                 Gravity = JVector.Zero,
                 AllowDeactivation = false,
@@ -560,7 +568,8 @@ public class CcdDiscoveryTests
                 CcdIterations = passes,
                 PersistentContactManifold = persistent
             };
-            world.Step((Real)0.02, false);
+            world.Step((Real)0.02);
+            world.ParallelExecutor = executor;
             var bodies = new List<RigidBody>();
             for (int row = 0; row < 384; row++)
             {
@@ -601,14 +610,14 @@ public class CcdDiscoveryTests
             };
             for (int step = 0; step < 3; step++)
             {
-                world.Step((Real)0.02, multiThread);
+                world.Step((Real)0.02);
                 foreach (RigidBody body in bodies) states.Add(body.Position);
                 if (step == 1) world.Trim();
             }
             return states.ToArray();
         }
 
-        Assert.That(Run(true), Is.EqualTo(Run(false)));
+        Assert.That(Run(JitterThreadPool.Shared), Is.EqualTo(Run(null)));
     }
 
     private sealed class ThrowingBounds() : BoxShape((Real)0.5)
@@ -630,8 +639,9 @@ public class CcdDiscoveryTests
     [Test]
     public void ParallelDiscoveryRecoversAfterAWorkerThrows()
     {
-        using var world = new World { Gravity = JVector.Zero };
-        world.Step((Real)0.01, false);
+        using var world = new World(null) { Gravity = JVector.Zero };
+        world.Step((Real)0.01);
+        world.ParallelExecutor = JitterThreadPool.Shared;
         var pairs = new List<(RigidBody Body, RigidBody Wall)>();
         ThrowingBounds? throwing = null;
         for (int row = 0; row < 64; row++)
@@ -651,12 +661,12 @@ public class CcdDiscoveryTests
         }
         throwing!.ThrowOnce = true;
 
-        Assert.Throws<InvalidOperationException>(() => world.Step((Real)0.01, true));
+        Assert.Throws<InvalidOperationException>(() => world.Step((Real)0.01));
 
         world.PreSubStep += _ =>
         {
             foreach (var (body, wall) in pairs) Assert.That(HasContact(world, body, wall), Is.True);
         };
-        Assert.DoesNotThrow(() => world.Step((Real)0.01, true));
+        Assert.DoesNotThrow(() => world.Step((Real)0.01));
     }
 }

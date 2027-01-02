@@ -12,6 +12,7 @@ using Jitter2.Collision;
 using Jitter2.Collision.Shapes;
 using Jitter2.Dynamics;
 using Jitter2.LinearMath;
+using Jitter2.Parallelization;
 using Jitter2.Unmanaged;
 
 namespace Jitter2;
@@ -124,15 +125,15 @@ public sealed partial class World
 
     private INarrowPhaseFilter? discreteFilter;
 
-    private void DetectOverlaps(bool multiThread)
+    private void DetectOverlaps(IParallelExecutor? executor)
     {
         // Use the same filter for the whole pass, including both collector callbacks.
         discreteFilter = NarrowPhaseFilter;
         var collector = discreteFilter as INarrowPhaseCollector;
         try
         {
-            collector?.Begin(this, multiThread);
-            DynamicTree.EnumerateOverlaps(detect, multiThread);
+            collector?.Begin(this, executor);
+            DynamicTree.EnumerateOverlaps(detect, executor);
             collector?.Flush(this);
         }
         catch
@@ -246,7 +247,7 @@ public sealed partial class World
     {
         lock (arbiter)
         {
-            memContacts.ResizeLock.EnterReadLock();
+            memContacts.EnterResizeReadLock();
             try
             {
                 if (!PersistentContactManifold) arbiter.Handle.Data.UsageMask = 0;
@@ -255,7 +256,7 @@ public sealed partial class World
             }
             finally
             {
-                memContacts.ResizeLock.ExitReadLock();
+                memContacts.ExitResizeReadLock();
             }
         }
     }
@@ -294,7 +295,7 @@ public sealed partial class World
         lock (arbiter)
         {
             // Do not add contacts while contacts might be resized
-            memContacts.ResizeLock.EnterReadLock();
+            memContacts.EnterResizeReadLock();
 
             try
             {
@@ -313,7 +314,7 @@ public sealed partial class World
             }
             finally
             {
-                memContacts.ResizeLock.ExitReadLock();
+                memContacts.ExitResizeReadLock();
             }
         }
     }

@@ -4,11 +4,7 @@ A `World` contains the bodies, contacts, and constraints in a simulation. Call `
 
 ## World.Step
 
-Advance the simulation by `dt` seconds:
-
-```cs
-Step(float dt, bool multiThread = true)
-```
+`world.Step(dt)` advances the simulation by `dt` seconds.
 
 ### Time step size
 
@@ -50,37 +46,69 @@ public void FixedTimeStep(float dt, int maxSteps = 4)
 
 ### Multithreading
 
-`world.Step` uses multiple threads by default. Jitter2's thread count includes the thread calling `Step`, so a count of four means that thread plus three workers. The default count is calculated by:
+`Step` and `Stabilize` use the executor selected by `world.ParallelExecutor`. Choose it when creating the world or change it between calls. The executor types are in `Jitter2.Parallelization`.
+
+| Constructor | Execution |
+| --- | --- |
+| `new World()` | Uses the built-in `JitterThreadPool.Shared` pool. |
+| `new World(executor: null)` | Runs entirely on the calling thread, skipping dispatches and executor hooks. |
+| `new World(executor)` | Uses a private pool or your engine's implementation of `IParallelExecutor`. |
+
+For example, you can stabilize a restored scene on the calling thread, then resume simulation on the shared pool.
 
 ```cs
-public const float ThreadsPerProcessor = 0.9f;
-public static int ThreadCountSuggestion => Math.Max((int)(Environment.ProcessorCount * ThreadsPerProcessor), 1);
+world.ParallelExecutor = null;
+world.Stabilize(dt, iterations);
+world.ParallelExecutor = JitterThreadPool.Shared;
+world.Step(dt);
 ```
 
-To change the count for the shared thread pool:
+Each call uses the executor it started with. Assigning `ParallelExecutor` during a step or stabilization, including from a callback, throws `InvalidOperationException`. Your application owns any executor it supplies. Replacing it or disposing the world leaves the executor available to other worlds.
+
+#### Sharing a pool
+
+The built-in pool runs one dispatch at a time. Two worlds can run their serial phases concurrently while sharing workers for collision detection, solving and other parallel work. Separate pools can run their dispatches concurrently as well.
 
 ```cs
-Jitter2.Parallelization.ThreadPool.Instance.ChangeThreadCount(4);
+using System.Threading.Tasks;
+using Jitter2;
+using Jitter2.Parallelization;
+
+using var pool = new JitterThreadPool(4);
+using var first = new World(pool);
+using var second = new World(pool);
+
+await Task.WhenAll(
+    Task.Run(() => first.Step(0.01f)),
+    Task.Run(() => second.Step(0.01f)));
 ```
 
-This selects four threads in total.
+The four threads include three background workers and the thread submitting the current dispatch. The pool starts its workers on first use. Dispose private pools after the last world finishes using them. The shared pool lives for the lifetime of the process.
 
-`world.ThreadModel` controls what workers do between steps. The default, `ThreadModelType.Regular`, lets them wait without consuming CPU time. `ThreadModelType.Persistent` keeps them active to reduce the delay before the next step, at the cost of higher CPU usage.
+The shared pool initially uses 90% of the available logical processors, rounded down, with a minimum of one thread. Use `JitterThreadPool.Shared.ChangeThreadCount(4)` to change the total between steps. A pool rejects resizing and disposal while a step or dispatch is active.
+
+By default, the pool pauses workers when it becomes idle. Set `pool.KeepWorkersAwake = true` to reduce wake-up latency at the cost of higher CPU usage. This policy applies to all worlds using that pool.
+
+#### Using your own scheduler
+
+Implement `Jitter2.Parallelization.IParallelExecutor` and supply it to `new World(executor)`. Jitter chooses the work partitions and solver pass order. Your scheduler decides how to execute them.
+
+| Member | Contract |
+| --- | --- |
+| `ThreadCount` | Report the largest number of cooperating workers the executor can provide, including the caller if it participates. Keep it positive and stable during a step. |
+| `DispatchJobs(jobCount, job)` | Run each index from zero through `jobCount - 1` once. Jobs are independent and may run sequentially or in any order. There can be more jobs than threads. |
+| `DispatchWorkers(workerCount, worker)` | Run each index from zero through `workerCount - 1` once. Provide the full group, even when some participants wait at a barrier. Jitter requests at most `ThreadCount` workers. |
+| `BeginStep()` and `EndStep()` | Optional hooks for managing workers. Each successful begin has a matching end on the calling thread, including when a step throws. |
+
+Both dispatch methods wait for completion. If a callback fails, join all started work before propagating the exception. Release all references to the callbacks when the dispatch ends. Jitter immediately reuses the data they access.
+
+The solver runs a sequence of passes inside each worker callback. Each participant waits for all the others after each pass. For example, if four callbacks share three available worker slots, three can reach the barrier while the fourth is still queued. Reserve enough workers for the entire group before starting any participant. A general-purpose loop such as `Parallel.For` can implement independent jobs but gives no guarantee that all cooperating workers can reach a barrier.
+
+An executor shared between concurrently stepped worlds must handle concurrent calls. The built-in pool uses the same lock for both dispatch methods and counts overlapping steps separately. Avoid recursive dispatch to the same pool from a job or worker callback.
 
 #### Threading Contract
 
-Do not step or modify the same world from multiple threads at once. Also avoid reading its state while another thread is stepping or changing it.
-
-To simulate independent worlds in parallel, run each on a separate application thread and use single-threaded stepping:
-
-```cs
-world.Step(dt, multiThread: false);
-world.Stabilize(dt, iterations, multiThread: false);
-```
-
-Multithreaded calls to `Step` and `Stabilize` share one worker pool. If different worlds make these calls at the same time, one runs while the others wait.
-
-Any callbacks shared by worlds running concurrently must be thread-safe. This includes logging, collision filters, and event handlers. The same applies if your application draws debug geometry from multiple threads.
+Do not step or modify the same world from multiple threads at once. Avoid reading its state while another thread is stepping or changing it. Shared callbacks such as logging, collision filters and event handlers must be thread-safe.
 
 ## Solver
 

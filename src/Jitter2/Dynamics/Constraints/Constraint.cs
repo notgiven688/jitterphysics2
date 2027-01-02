@@ -23,7 +23,7 @@ namespace Jitter2.Dynamics.Constraints;
 /// </para>
 /// <para>
 /// The data is valid only while the constraint is registered with the world. Do not cache references
-/// across simulation steps. Not safe to access concurrently with <see cref="World.Step(Real, bool)"/>.
+/// across simulation steps. Not safe to access concurrently with <see cref="World.Step"/>.
 /// </para>
 /// </remarks>
 [StructLayout(LayoutKind.Sequential, Size = Precision.ConstraintSizeSmall)]
@@ -74,7 +74,7 @@ public unsafe struct SmallConstraintData
 /// </para>
 /// <para>
 /// The data is valid only while the constraint is registered with the world. Do not cache references
-/// across simulation steps. Not safe to access concurrently with <see cref="World.Step(Real, bool)"/>.
+/// across simulation steps. Not safe to access concurrently with <see cref="World.Step"/>.
 /// </para>
 /// </remarks>
 [StructLayout(LayoutKind.Sequential, Size = Precision.ConstraintSizeFull)]

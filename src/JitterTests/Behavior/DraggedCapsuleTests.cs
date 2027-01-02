@@ -34,7 +34,7 @@ public class DraggedCapsuleTests
         capsule.Velocity = JVector.Transform(new JVector(1, 0, 0), yaw);
         capsule.AngularVelocity = JVector.Transform(new JVector(0, 0, -4), yaw);
 
-        for (int i = 0; i < 300; i++) world.Step((Real)0.01, true);
+        for (int i = 0; i < 300; i++) world.Step((Real)0.01);
 
         // Grab at the top of the capsule, a bit off center along its axis.
         JVector hit = capsule.Position + new JVector(0, (Real)0.25, 0) + JVector.Transform(new JVector(0, 0, (Real)0.3), yaw);
@@ -51,7 +51,7 @@ public class DraggedCapsuleTests
             capsule.Velocity *= (Real)0.98;
             capsule.AngularVelocity *= (Real)0.98;
 
-            world.Step((Real)0.01, true);
+            world.Step((Real)0.01);
 
             foreach (Arbiter arbiter in capsule.Contacts)
             {

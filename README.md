@@ -76,6 +76,7 @@ JitterDemo includes an LLM-powered scene builder. [See how it works](./other/Sce
 
 - Rigid-body and soft-body dynamics.
 - Single or double precision, selected at compile time.
+- Per-world scheduling with the built-in thread pool or your engine's own [parallel executor](./docfx/docs/documentation/world.md#multithreading).
 - Optional cross-platform deterministic solver for reproducible simulations.
 - Impulse-based solver with a semi-implicit Euler integrator and substepping.
 - Continuous collision detection (CCD) with translation, rotation, and iterative contact discovery to reduce tunneling.

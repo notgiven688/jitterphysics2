@@ -27,7 +27,7 @@ public class SoftBodyLifecycleTests
     [Test]
     public void PinnedFirstVertexKeepsMovingSegmentInBroadPhase()
     {
-        using var world = new World();
+        using var world = new World(null);
         var softBody = new SoftBody(world);
         var pinned = world.CreateRigidBody();
         pinned.MotionType = MotionType.Static;
@@ -37,7 +37,7 @@ public class SoftBodyLifecycleTests
         var segment = new SoftBodySegment(softBody, pinned, moving);
         softBody.AddShape(segment);
 
-        for (int i = 0; i < 30; i++) world.Step((Real)0.01, multiThread: false);
+        for (int i = 0; i < 30; i++) world.Step((Real)0.01);
 
         Assert.That(pinned.IsActive, Is.False);
         Assert.That(moving.IsActive, Is.True);
@@ -46,12 +46,12 @@ public class SoftBodyLifecycleTests
         Assert.That(segment.WorldBoundingBox.Contains(moving.Position), Is.True);
 
         world.ForceSleepIsland(moving.Island);
-        world.Step((Real)0.01, multiThread: false);
+        world.Step((Real)0.01);
         Assert.That(softBody.IsActive, Is.False);
         Assert.That(world.DynamicTree.IsActive(segment), Is.False);
 
         moving.Velocity = JVector.UnitX;
-        world.Step((Real)0.01, multiThread: false);
+        world.Step((Real)0.01);
         Assert.That(softBody.IsActive, Is.True);
         Assert.That(world.DynamicTree.IsActive(segment), Is.True);
     }
@@ -59,12 +59,12 @@ public class SoftBodyLifecycleTests
     [Test]
     public void AddShape_ToSleepingBodyKeepsProxyInactiveUntilWake()
     {
-        using var world = new World();
+        using var world = new World(null);
         world.DynamicTree.Filter = DynamicTreeCollisionFilter.Filter;
         SoftBody softBody = CreateSoftBody(world);
-        world.Step((Real)0.01, multiThread: false);
+        world.Step((Real)0.01);
         foreach (var vertex in softBody.Vertices) world.ForceSleepIsland(vertex.Island);
-        world.Step((Real)0.01, multiThread: false);
+        world.Step((Real)0.01);
         Assert.That(softBody.IsActive, Is.False);
 
         var segment = new SoftBodySegment(softBody, softBody.Vertices[0], softBody.Vertices[1]);
@@ -72,7 +72,7 @@ public class SoftBodyLifecycleTests
         Assert.That(world.DynamicTree.IsActive(segment), Is.False);
 
         softBody.Vertices[0].Velocity = JVector.UnitX;
-        world.Step((Real)0.01, multiThread: false);
+        world.Step((Real)0.01);
         Assert.That(world.DynamicTree.IsActive(segment), Is.True);
     }
 
@@ -95,11 +95,11 @@ public class SoftBodyLifecycleTests
     [Test]
     public void StepAfterWorldClear_CleansUpSoftBody()
     {
-        using var world = new World();
+        using var world = new World(null);
         SoftBody softBody = CreateSoftBody(world);
 
         world.Clear();
-        world.Step((Real)1.0 / 60, multiThread: false);
+        world.Step((Real)1.0 / 60);
 
         Assert.That(softBody.Vertices, Is.Empty);
         Assert.That(softBody.Springs, Is.Empty);

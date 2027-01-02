@@ -10,7 +10,7 @@ public class CcdLeverArmTests
     [TestCase(true, 4)]
     public void RotatingBar_StopsBeforeCrossingTheWall(bool barFirst, int substeps)
     {
-        using World world = new() { Gravity = JVector.Zero, SubstepCount = substeps };
+        using World world = new(null) { Gravity = JVector.Zero, SubstepCount = substeps };
         var bar = world.CreateRigidBody();
         var wall = world.CreateRigidBody();
         wall.MotionType = MotionType.Static;
@@ -24,7 +24,7 @@ public class CcdLeverArmTests
         bar.Damping = (0, 0);
         bar.Friction = bar.Restitution = wall.Friction = wall.Restitution = 0;
 
-        world.Step((Real)0.01, false);
+        world.Step((Real)0.01);
 
         bar.Shapes[0].CalculateBoundingBox(bar.Orientation, bar.Position, out var end);
         Real wallFace = wall.Position.X - (Real)0.05;
@@ -36,7 +36,7 @@ public class CcdLeverArmTests
     [TestCase(true)]
     public void SpinningSphere_ClosesOnlyTheAllowedFractionOfTheGap(bool sphereFirst)
     {
-        using World world = new() { Gravity = JVector.Zero };
+        using World world = new(null) { Gravity = JVector.Zero };
         world.ContactSettings.CcdRelaxationFactor = (Real)0.5;
         var floor = world.CreateRigidBody();
         var sphere = world.CreateRigidBody();
@@ -52,7 +52,7 @@ public class CcdLeverArmTests
         sphere.Damping = (0, 0);
         sphere.Friction = sphere.Restitution = floor.Friction = floor.Restitution = 0;
 
-        world.Step((Real)0.01, false);
+        world.Step((Real)0.01);
 
         // The material point that hits the floor started well above the
         // bottom of the sphere. Spin cannot change the geometric gap of 0.05.
@@ -64,7 +64,7 @@ public class CcdLeverArmTests
     [TestCase(true)]
     public void SpinningCylinder_LandingIsNearlyTorqueFree(bool wheelFirst)
     {
-        using World world = new() { Gravity = JVector.Zero, NarrowPhaseFilter = null };
+        using World world = new(null) { Gravity = JVector.Zero, NarrowPhaseFilter = null };
         const Real radius = (Real)0.47;
         var floor = world.CreateRigidBody();
         floor.MotionType = MotionType.Static;
@@ -83,7 +83,7 @@ public class CcdLeverArmTests
         wheel.Velocity = new JVector(12, -2, 0);
         wheel.AngularVelocity = -12 / radius * JVector.UnitZ;
 
-        world.Step((Real)0.01, false);
+        world.Step((Real)0.01);
 
         Assert.That(wheel.Velocity.Y, Is.Zero.Within((Real)0.03));
         Assert.That(wheel.AngularVelocity.Z, Is.EqualTo(-12 / radius).Within((Real)0.03));
@@ -96,7 +96,7 @@ public class CcdLeverArmTests
         // Only two passes. The second sweep sees the spin induced by the first impulse.
         (Real First, Real Second, Real Speed, Real Spin) Hit(Real sideways)
         {
-            using World world = new() { Gravity = JVector.Zero, CcdIterations = 2 };
+            using World world = new(null) { Gravity = JVector.Zero, CcdIterations = 2 };
             var wall = world.CreateRigidBody();
             var box = world.CreateRigidBody();
             wall.MotionType = MotionType.Static;
@@ -133,7 +133,7 @@ public class CcdLeverArmTests
                     Assert.That(arm, Is.EqualTo(anchor));
                 }
             };
-            world.Step((Real)0.01, false);
+            world.Step((Real)0.01);
             Assert.That(box.Velocity.Y, Is.EqualTo(sideways).Within((Real)0.001));
             Assert.That(first * second, Is.Negative);
             return (first, second, box.Velocity.X, box.AngularVelocity.Z);

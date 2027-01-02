@@ -14,7 +14,14 @@ In this case, a `BroadPhaseFilter` must be implemented and registered (using `wo
 
 ## Enumerate Overlaps
 
-Call `tree.Update` to refresh moving objects and the set of overlapping pairs. `world.Step` does this automatically for `world.DynamicTree`. Use `tree.EnumerateOverlaps` to visit those pairs; overlapping boxes do not necessarily mean the shapes touch.
+Call `tree.Update(dt)` to refresh moving objects and the set of overlapping pairs. Use `tree.EnumerateOverlaps(action)` to visit those pairs. Overlapping boxes do not necessarily mean the shapes touch.
+
+`world.Step` updates `world.DynamicTree` automatically using the [world's executor](world.md#multithreading). Direct calls to the tree run on the calling thread by default. To use the same executor as the world, pass it to each operation. The action may then run concurrently for different pairs.
+
+```cs
+tree.Update(dt, world.ParallelExecutor);
+tree.EnumerateOverlaps(action, world.ParallelExecutor);
+```
 
 After changing a shape's geometry, call `world.DynamicTree.Update(shape)` to refresh it immediately. See [Changing an attached shape](shapes.md#changing-an-attached-shape) for the other updates needed.
 

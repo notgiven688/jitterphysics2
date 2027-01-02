@@ -134,34 +134,34 @@ public class WorldTests
     [TestCase]
     public void Step_NegativeDt_Throws()
     {
-        var world = new World();
-        Assert.Throws<ArgumentException>(() => world.Step(-1f / 60f, false));
+        var world = new World(null);
+        Assert.Throws<ArgumentException>(() => world.Step(-1f / 60f));
         world.Dispose();
     }
 
     [TestCase]
     public void Step_ZeroDt_DoesNotThrow()
     {
-        var world = new World();
-        Assert.DoesNotThrow(() => world.Step(0f, false));
+        var world = new World(null);
+        Assert.DoesNotThrow(() => world.Step(0f));
         world.Dispose();
     }
 
     [TestCase]
     public void Step_NonFiniteDt_Throws()
     {
-        using var world = new World();
+        using var world = new World(null);
 
-        Assert.Throws<ArgumentException>(() => world.Step(Real.NaN, false));
-        Assert.Throws<ArgumentException>(() => world.Step(Real.PositiveInfinity, false));
-        Assert.Throws<ArgumentException>(() => world.Step(Real.NegativeInfinity, false));
+        Assert.Throws<ArgumentException>(() => world.Step(Real.NaN));
+        Assert.Throws<ArgumentException>(() => world.Step(Real.PositiveInfinity));
+        Assert.Throws<ArgumentException>(() => world.Step(Real.NegativeInfinity));
     }
 
     [TestCase]
     public void Step_WithNoBody_DoesNotThrow()
     {
-        var world = new World();
-        Assert.DoesNotThrow(() => world.Step(1f / 60f, false));
+        var world = new World(null);
+        Assert.DoesNotThrow(() => world.Step(1f / 60f));
         world.Dispose();
     }
 
@@ -171,71 +171,71 @@ public class WorldTests
         var world = new World();
         world.PreStep += _ =>
         {
-            Assert.That(Jitter2.Parallelization.ThreadPool.Instance.IsPaused, Is.False);
+            Assert.That(JitterThreadPool.Shared.IsPaused, Is.False);
             throw new InvalidOperationException("Interrupted step.");
         };
 
-        Assert.Throws<InvalidOperationException>(() => world.Step(1f / 60f, true));
+        Assert.Throws<InvalidOperationException>(() => world.Step(1f / 60f));
 
-        Assert.That(Jitter2.Parallelization.ThreadPool.Instance.IsPaused, Is.True);
+        Assert.That(JitterThreadPool.Shared.IsPaused, Is.True);
         world.Dispose();
     }
 
     [TestCase]
     public void Stabilize_NegativeDt_Throws()
     {
-        var world = new World();
-        Assert.Throws<ArgumentException>(() => world.Stabilize(-1f / 60f, 1, 0, false));
+        var world = new World(null);
+        Assert.Throws<ArgumentException>(() => world.Stabilize(-1f / 60f, 1));
         world.Dispose();
     }
 
     [TestCase]
     public void Stabilize_ZeroDt_DoesNotThrow()
     {
-        var world = new World();
-        Assert.DoesNotThrow(() => world.Stabilize(0f, 1, 0, false));
+        var world = new World(null);
+        Assert.DoesNotThrow(() => world.Stabilize(0f, 1));
         world.Dispose();
     }
 
     [TestCase]
     public void Stabilize_NonFiniteDt_Throws()
     {
-        using var world = new World();
+        using var world = new World(null);
 
-        Assert.Throws<ArgumentException>(() => world.Stabilize(Real.NaN, 1, 0, false));
-        Assert.Throws<ArgumentException>(() => world.Stabilize(Real.PositiveInfinity, 1, 0, false));
-        Assert.Throws<ArgumentException>(() => world.Stabilize(Real.NegativeInfinity, 1, 0, false));
+        Assert.Throws<ArgumentException>(() => world.Stabilize(Real.NaN, 1));
+        Assert.Throws<ArgumentException>(() => world.Stabilize(Real.PositiveInfinity, 1));
+        Assert.Throws<ArgumentException>(() => world.Stabilize(Real.NegativeInfinity, 1));
     }
 
     [TestCase]
     public void Stabilize_ZeroDt_StillValidatesIterationCounts()
     {
-        using var world = new World();
+        using var world = new World(null);
 
-        Assert.Throws<ArgumentException>(() => world.Stabilize(0, 0, 0, false));
-        Assert.Throws<ArgumentException>(() => world.Stabilize(0, 1, -1, false));
+        Assert.Throws<ArgumentException>(() => world.Stabilize(0, 0));
+        Assert.Throws<ArgumentException>(() => world.Stabilize(0, 1, -1));
     }
 
     [TestCase]
     public void Stabilize_SolverIterationsBelowOne_Throws()
     {
-        var world = new World();
-        Assert.Throws<ArgumentException>(() => world.Stabilize(1f / 60f, 0, 0, false));
+        var world = new World(null);
+        Assert.Throws<ArgumentException>(() => world.Stabilize(1f / 60f, 0));
         world.Dispose();
     }
 
     [TestCase]
     public void Stabilize_RelaxationIterationsBelowZero_Throws()
     {
-        var world = new World();
-        Assert.Throws<ArgumentException>(() => world.Stabilize(1f / 60f, 1, -1, false));
+        var world = new World(null);
+        Assert.Throws<ArgumentException>(() => world.Stabilize(1f / 60f, 1, -1));
         world.Dispose();
     }
 
     [TestCase]
     public void Stabilize_WhenInterrupted_PausesThreadPool()
     {
-        var world = new World
+        var world = new World(null)
         {
             Gravity = JVector.Zero
         };
@@ -244,24 +244,26 @@ public class WorldTests
         body.AddShape(new BoxShape(1));
         body.DeactivationTime = TimeSpan.Zero;
 
-        world.Step(1f / 60f, false);
+        world.Step(1f / 60f);
 
+        world.ParallelExecutor = JitterThreadPool.Shared;
         world.IslandDeactivated += _ =>
         {
-            Assert.That(Jitter2.Parallelization.ThreadPool.Instance.IsPaused, Is.False);
-            throw new InvalidOperationException("Interrupted stabilize.");
+            Assert.That(JitterThreadPool.Shared.IsPaused, Is.False);
+            world.ParallelExecutor = null;
         };
 
-        Assert.Throws<InvalidOperationException>(() => world.Stabilize(1f / 60f, 1, 0, true));
+        Assert.Throws<InvalidOperationException>(() => world.Stabilize(1f / 60f, 1));
 
-        Assert.That(Jitter2.Parallelization.ThreadPool.Instance.IsPaused, Is.True);
+        Assert.That(world.ParallelExecutor, Is.SameAs(JitterThreadPool.Shared));
+        Assert.That(JitterThreadPool.Shared.IsPaused, Is.True);
         world.Dispose();
     }
 
     [TestCase]
     public void Stabilize_WithConstraintError_SolvesWithoutChangingPositions()
     {
-        var world = new World();
+        var world = new World(null);
         world.AllowDeactivation = false;
         world.Gravity = JVector.Zero;
 
@@ -283,7 +285,7 @@ public class WorldTests
         JVector positionA = bodyA.Position;
         JVector positionB = bodyB.Position;
 
-        world.Stabilize(1f / 60f, 4, 2, false);
+        world.Stabilize(1f / 60f, 4, 2);
 
         Assert.That(bodyA.Position.X, Is.EqualTo(positionA.X).Within(1e-6f));
         Assert.That(bodyA.Position.Y, Is.EqualTo(positionA.Y).Within(1e-6f));
@@ -305,10 +307,10 @@ public class WorldTests
     [TestCase]
     public void PreStep_IsFiredOnStep()
     {
-        var world = new World();
+        var world = new World(null);
         bool fired = false;
         world.PreStep += _ => fired = true;
-        world.Step(1f / 60f, false);
+        world.Step(1f / 60f);
         Assert.That(fired, Is.True);
         world.Dispose();
     }
@@ -316,10 +318,10 @@ public class WorldTests
     [TestCase]
     public void PostStep_IsFiredOnStep()
     {
-        var world = new World();
+        var world = new World(null);
         bool fired = false;
         world.PostStep += _ => fired = true;
-        world.Step(1f / 60f, false);
+        world.Step(1f / 60f);
         Assert.That(fired, Is.True);
         world.Dispose();
     }
@@ -327,11 +329,11 @@ public class WorldTests
     [TestCase]
     public void PreStep_ReceivesCorrectDt()
     {
-        var world = new World();
+        var world = new World(null);
         Real receivedDt = 0;
         world.PreStep += dt => receivedDt = dt.StepDt;
         const Real expectedDt = 1f / 60f;
-        world.Step(expectedDt, false);
+        world.Step(expectedDt);
         Assert.That(receivedDt, Is.EqualTo(expectedDt).Within(1e-6f));
         world.Dispose();
     }
@@ -339,14 +341,14 @@ public class WorldTests
     [TestCase]
     public void Stabilize_DoesNotFireStepEvents()
     {
-        var world = new World();
+        var world = new World(null);
         bool preFired = false;
         bool postFired = false;
 
         world.PreStep += _ => preFired = true;
         world.PostStep += _ => postFired = true;
 
-        world.Stabilize(1f / 60f, 1, 0, false);
+        world.Stabilize(1f / 60f, 1);
 
         Assert.That(preFired, Is.False);
         Assert.That(postFired, Is.False);
@@ -360,12 +362,12 @@ public class WorldTests
     [TestCase]
     public void Gravity_AffectsFallingBody()
     {
-        var world = new World();
+        var world = new World(null);
         world.AllowDeactivation = false;
         var body = world.CreateRigidBody();
         body.AddShape(new SphereShape(1));
         var startY = body.Position.Y;
-        Helper.AdvanceWorld(world, 1, 1f / 100f, false);
+        Helper.AdvanceWorld(world, 1, 1f / 100f);
         Assert.That(body.Position.Y, Is.LessThan(startY));
         world.Dispose();
     }
@@ -373,13 +375,13 @@ public class WorldTests
     [TestCase]
     public void Gravity_Zero_BodyDoesNotFall()
     {
-        var world = new World();
+        var world = new World(null);
         world.AllowDeactivation = false;
         world.Gravity = JVector.Zero;
         var body = world.CreateRigidBody();
         body.AddShape(new SphereShape(1));
         var startY = body.Position.Y;
-        Helper.AdvanceWorld(world, 1, 1f / 100f, false);
+        Helper.AdvanceWorld(world, 1, 1f / 100f);
         Assert.That(body.Position.Y, Is.EqualTo(startY).Within(1e-4f));
         world.Dispose();
     }
@@ -388,13 +390,13 @@ public class WorldTests
     public void AffectedByGravity_False_BodyDoesNotFall()
     {
         // Gravity is on, but the specific body opts out.
-        var world = new World();
+        var world = new World(null);
         world.AllowDeactivation = false;
         var body = world.CreateRigidBody();
         body.AddShape(new SphereShape(1));
         body.AffectedByGravity = false;
         var startY = body.Position.Y;
-        Helper.AdvanceWorld(world, 1, 1f / 100f, false);
+        Helper.AdvanceWorld(world, 1, 1f / 100f);
         Assert.That(body.Position.Y, Is.EqualTo(startY).Within(1e-4f));
         world.Dispose();
     }
@@ -403,7 +405,7 @@ public class WorldTests
     public void AffectedByGravity_OnlyAffectsOptedOutBody()
     {
         // One body opts out; a second body far away still falls.
-        var world = new World();
+        var world = new World(null);
         world.AllowDeactivation = false;
         var floating = world.CreateRigidBody();
         floating.AddShape(new SphereShape(1));
@@ -413,7 +415,7 @@ public class WorldTests
         falling.AddShape(new SphereShape(1));
         falling.Position = new JVector(100, 0, 0);  // far away, no interaction
         var startY = floating.Position.Y;
-        Helper.AdvanceWorld(world, 1, 1f / 100f, false);
+        Helper.AdvanceWorld(world, 1, 1f / 100f);
         Assert.That(floating.Position.Y, Is.EqualTo(startY).Within(1e-4f));
         Assert.That(falling.Position.Y, Is.LessThan(startY));
         world.Dispose();

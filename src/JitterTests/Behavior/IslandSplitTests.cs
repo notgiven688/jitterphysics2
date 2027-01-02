@@ -2,7 +2,7 @@ namespace JitterTests.Behavior;
 
 public class IslandSplitTests
 {
-    private static World NewWorld() => new() { Gravity = JVector.Zero };
+    private static World NewWorld(IParallelExecutor? executor = null) => new(executor) { Gravity = JVector.Zero };
 
     [Test]
     public void BecomingStatic_SplitsIslandIntoAllComponentsAtOnce()
@@ -140,21 +140,21 @@ public class IslandSplitTests
     [Test]
     public void BrokenContacts_SplitTheIslandWithinTheStepThatRetiresThem([Values] bool multiThread)
     {
-        using var world = NewWorld();
+        using var world = NewWorld(multiThread ? JitterThreadPool.Shared : null);
         var left = world.CreateRigidBody();
         left.AddShape(new BoxShape(1));
         var right = world.CreateRigidBody();
         right.AddShape(new BoxShape(1));
         right.Position = new JVector(0.98f, 0, 0);
 
-        world.Step(0.01f, multiThread);
+        world.Step(0.01f);
         Assert.That(left.Island, Is.SameAs(right.Island), "Touching boxes share an island.");
 
         // Moving the body clears its contact cache; the emptied manifold is retired one step
         // after the narrow phase failed to refill it, which splits the island.
         right.Position = new JVector(10, 0, 0);
-        world.Step(0.01f, multiThread);
-        world.Step(0.01f, multiThread);
+        world.Step(0.01f);
+        world.Step(0.01f);
         Assert.That(left.Island, Is.Not.SameAs(right.Island));
         Assert.That(left.Island.Bodies.Count, Is.EqualTo(1));
         Assert.That(right.Island.Bodies.Count, Is.EqualTo(1));

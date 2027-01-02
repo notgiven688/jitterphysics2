@@ -630,7 +630,7 @@ public class ConstraintDebugDrawTests
     [TestCaseSource(nameof(ConstraintCases))]
     public void DrawingUsesFiniteSegmentsAndDoesNotChangePhysics(string name, int range)
     {
-        using World world = new();
+        using World world = new(null);
         RigidBody first = world.CreateRigidBody(), second = world.CreateRigidBody();
         first.Position = new JVector(-4, 2, 1);
         second.Position = new JVector(1, 3, 2);
@@ -648,7 +648,7 @@ public class ConstraintDebugDrawTests
             Assert.That(Snapshot(ref first.Data), Is.EqualTo(firstBefore));
             Assert.That(Snapshot(ref second.Data), Is.EqualTo(secondBefore));
             Assert.That(drawer.Segments, Is.Not.Empty);
-            world.Step((Real)0.01, false);
+            world.Step((Real)0.01);
         }
     }
 
@@ -795,7 +795,7 @@ public class ConstraintDebugDrawTests
     [TestCase(true, true, -2)]
     public void AngularMotorDirectionsMatchEachBodyAxisAndTheDrivenMotion(bool reversed, bool distinctAxes, int velocity)
     {
-        using World world = new();
+        using World world = new(null);
         world.Gravity = JVector.Zero;
         var body = world.CreateRigidBody();
         var other = world.CreateRigidBody();
@@ -821,7 +821,7 @@ public class ConstraintDebugDrawTests
         JVector rotation = (arrow.To - motor.Body2.Position) % (arrow.To - arrow.From);
         Assert.That(MathR.Sign(JVector.Dot(rotation, secondAxis)), Is.EqualTo(Math.Sign(velocity)));
         Assert.That(arrow.Color, Is.EqualTo(Current));
-        world.Step((Real)0.01, false);
+        world.Step((Real)0.01);
         Assert.That(JVector.Dot(rotation, motor.Body2.AngularVelocity), Is.GreaterThan(0));
     }
 
@@ -829,7 +829,7 @@ public class ConstraintDebugDrawTests
     public void AngularMotorRotationGuideMatchesTheRotorWithEitherBodyOrder(
         [Values(0, 1)] int supportKind, [Values(false, true)] bool reversed, [Values(-2, 2)] int velocity)
     {
-        using World world = new();
+        using World world = new(null);
         world.Gravity = JVector.Zero;
         var rotor = world.CreateRigidBody();
         var support = supportKind == 0 ? world.NullBody : world.CreateRigidBody();
@@ -862,7 +862,7 @@ public class ConstraintDebugDrawTests
             AssertVector(after.Segments[i].From, before.Segments[i].From);
             AssertVector(after.Segments[i].To, before.Segments[i].To);
         }
-        world.Step((Real)0.01, false);
+        world.Step((Real)0.01);
         Assert.That(JVector.Dot(arrow.To % (arrow.To - arrow.From), rotor.AngularVelocity), Is.GreaterThan(0));
     }
 

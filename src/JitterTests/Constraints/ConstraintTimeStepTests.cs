@@ -7,7 +7,7 @@ public class ConstraintTimeStepTests
     {
         foreach (int substeps in new[] { 1, 2, 4, 8 })
         {
-            using var world = new World
+            using var world = new World(null)
             {
                 Gravity = new JVector(0, -10, 0),
                 AllowDeactivation = false,
@@ -21,7 +21,7 @@ public class ConstraintTimeStepTests
             joint.Softness = (Real)0.01;
             joint.Bias = (Real)0.2;
 
-            for (int i = 0; i < 200; i++) world.Step((Real)0.01, false);
+            for (int i = 0; i < 200; i++) world.Step((Real)0.01);
 
             // At equilibrium the spring's corrective force balances gravity.
             // With full-step bias scaling its deflection is F * softness * stepDt / bias.

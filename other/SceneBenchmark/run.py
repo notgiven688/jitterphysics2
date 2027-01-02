@@ -83,6 +83,8 @@ def build(spec, root, output, label, env):
     build_command = ["dotnet", "build", str(harness / "SceneBenchmark.csproj"), "-c", "Release",
                      "-p:DoublePrecision=false", f"-p:JitterProject={library / 'Jitter2.csproj'}",
                      "--disable-build-servers", "--nologo", "-v:q"]
+    if not (library / "Parallelization" / "IParallelExecutor.cs").exists():
+        build_command.append("-p:LegacyWorldStep=true")
     spec["buildCommand"] = build_command
     print(f"Building {label}: {spec['requested']} ({spec['commit'][:10]})", flush=True)
     with (output / f"build-{label}.log").open("w") as log:

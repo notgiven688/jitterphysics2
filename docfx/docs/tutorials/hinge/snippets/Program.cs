@@ -60,7 +60,7 @@ while (!WindowShouldClose())
 
     if (!paused)
     {
-        world.Step(1.0f / 100.0f, true);
+        world.Step(1.0f / 100.0f);
     }
 
     BeginDrawing();

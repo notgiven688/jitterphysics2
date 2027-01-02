@@ -84,7 +84,7 @@ public sealed partial class World
     internal bool NeedsCcdBounds(RigidBody body) =>
         body.EnableCcd || (IsDiscoveringCcdContacts && ccdBodySet.Contains(body));
 
-    private void DiscoverCcdContacts(bool multiThread)
+    private void DiscoverCcdContacts(IParallelExecutor? executor)
     {
         if (ccdBodies.Count == 0) return;
 
@@ -116,10 +116,10 @@ public sealed partial class World
                     ccdQueries[i].Shape = ccdShapes[i];
                 }
 
-                if (multiThread && ccdShapes.Count >= 64)
+                if (executor != null && ccdShapes.Count >= 64)
                 {
-                    int tasks = Math.Min(ThreadPool.Instance.ThreadCount * 4, (ccdShapes.Count + 15) / 16);
-                    Parallel.ForBatch(0, ccdShapes.Count, tasks, findCcdHits);
+                    int tasks = (int)Math.Min(executor.ThreadCount * 4L, (ccdShapes.Count + 15) / 16);
+                    batchRunner.Run(executor, ccdShapes.Count, tasks, findCcdHits);
                 }
                 else FindCcdHits(new Parallel.Batch(0, ccdShapes.Count));
 

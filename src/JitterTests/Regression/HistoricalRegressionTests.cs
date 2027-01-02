@@ -7,7 +7,7 @@ public class HistoricalRegressionTests
     [TestCase]
     public void Velocity_SetToZero_OnSleepingBody_DoesNotWakeBody_ButStoresZero()
     {
-        var world = new World
+        var world = new World(null)
         {
             Gravity = JVector.Zero
         };
@@ -18,7 +18,7 @@ public class HistoricalRegressionTests
         body.DeactivationVelocity = ((Real)10.0, (Real)10.0);
         body.Velocity = new JVector(1, 0, 0);
 
-        Helper.AdvanceWorld(world, 2, 1f / 100f, false);
+        Helper.AdvanceWorld(world, 2, 1f / 100f);
         Assert.That(body.IsActive, Is.False);
 
         body.Velocity = JVector.Zero;
@@ -31,7 +31,7 @@ public class HistoricalRegressionTests
     [TestCase]
     public void AngularVelocity_SetToZero_OnSleepingBody_DoesNotWakeBody_ButStoresZero()
     {
-        var world = new World
+        var world = new World(null)
         {
             Gravity = JVector.Zero
         };
@@ -42,7 +42,7 @@ public class HistoricalRegressionTests
         body.DeactivationVelocity = ((Real)10.0, (Real)10.0);
         body.AngularVelocity = new JVector(0, 1, 0);
 
-        Helper.AdvanceWorld(world, 2, 1f / 100f, false);
+        Helper.AdvanceWorld(world, 2, 1f / 100f);
         Assert.That(body.IsActive, Is.False);
 
         body.AngularVelocity = JVector.Zero;

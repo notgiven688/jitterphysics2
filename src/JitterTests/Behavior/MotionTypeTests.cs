@@ -6,7 +6,7 @@ public class MotionTypeTests
     public void BecomingStatic_RemovesDuplicateConnectionsAndSplitsIslands(
         [Values] bool multiThread)
     {
-        using var world = new World { Gravity = JVector.Zero };
+        using var world = new World(multiThread ? JitterThreadPool.Shared : null) { Gravity = JVector.Zero };
         var center = world.CreateRigidBody();
         var left = world.CreateRigidBody();
         var right = world.CreateRigidBody();
@@ -34,13 +34,13 @@ public class MotionTypeTests
             Assert.That(left.Island, Is.SameAs(tail.Island));
             Assert.That(left.Island.Bodies, Has.Count.EqualTo(2));
             Assert.That(center.Constraints, Has.Count.EqualTo(3));
-            world.Step((Real)0.01, multiThread);
+            world.Step((Real)0.01);
 
             center.MotionType = MotionType.Dynamic;
             Assert.That(center.Island, Is.SameAs(left.Island));
             Assert.That(center.Island, Is.SameAs(right.Island));
             Assert.That(center.Island.Bodies, Has.Count.EqualTo(4));
-            world.Step((Real)0.01, multiThread);
+            world.Step((Real)0.01);
         }
     }
 
@@ -49,26 +49,26 @@ public class MotionTypeTests
         [Values] bool multiThread,
         [Values(MotionType.Kinematic, MotionType.Static)] MotionType temporary)
     {
-        using var world = new World { };
+        using var world = new World(multiThread ? JitterThreadPool.Shared : null);
         var body = world.CreateRigidBody();
         body.AddShape(new SphereShape((Real)0.5));
         body.Position = new JVector(0, -2, 0);
 
         var socket = world.CreateConstraint<BallSocket>(world.NullBody, body);
         socket.Initialize(JVector.Zero);
-        Helper.AdvanceWorld(world, 1, (Real)0.01, multiThread);
+        Helper.AdvanceWorld(world, 1, (Real)0.01);
 
         body.MotionType = temporary;
         Assert.That(socket.IsValid, Is.True);
         Assert.That(body.Constraints, Does.Contain(socket));
-        Helper.AdvanceWorld(world, 1, (Real)0.01, multiThread);
+        Helper.AdvanceWorld(world, 1, (Real)0.01);
 
         body.MotionType = MotionType.Dynamic;
         Assert.That(socket.IsValid, Is.True);
         Assert.That(body.Constraints, Does.Contain(socket));
         socket.Softness = (Real)0.001;
 
-        Helper.AdvanceWorld(world, 2, (Real)0.01, multiThread);
+        Helper.AdvanceWorld(world, 2, (Real)0.01);
         Assert.That((body.Position - new JVector(0, -2, 0)).Length(), Is.LessThan((Real)0.05));
     }
 
@@ -76,7 +76,7 @@ public class MotionTypeTests
     public void JointBetweenTwoBodies_SurvivesBothBecomingKinematicAndBack(
         [Values] bool multiThread)
     {
-        using var world = new World { Gravity = JVector.Zero };
+        using var world = new World(multiThread ? JitterThreadPool.Shared : null) { Gravity = JVector.Zero };
         var bodyA = world.CreateRigidBody();
         bodyA.AddShape(new SphereShape((Real)0.5));
         var bodyB = world.CreateRigidBody();
@@ -89,14 +89,14 @@ public class MotionTypeTests
         bodyA.MotionType = MotionType.Kinematic;
         bodyB.MotionType = MotionType.Kinematic;
         Assert.That(distance.IsValid, Is.True);
-        world.Step((Real)0.01, multiThread);
+        world.Step((Real)0.01);
 
         bodyA.MotionType = MotionType.Dynamic;
         bodyB.MotionType = MotionType.Dynamic;
         Assert.That(bodyA.Connections, Does.Contain(bodyB));
         bodyB.Velocity = new JVector(1, 0, 0);
 
-        Helper.AdvanceWorld(world, 1, (Real)0.01, multiThread);
+        Helper.AdvanceWorld(world, 1, (Real)0.01);
         Assert.That((bodyB.Position - bodyA.Position).Length(), Is.EqualTo((Real)2).Within((Real)0.05));
     }
 
@@ -104,7 +104,7 @@ public class MotionTypeTests
     public void MovingKinematicBodyJointedToTheWorld_IsNotDisturbedByTheJoint(
         [Values] bool multiThread)
     {
-        using var world = new World { Gravity = JVector.Zero };
+        using var world = new World(multiThread ? JitterThreadPool.Shared : null) { Gravity = JVector.Zero };
         var body = world.CreateRigidBody();
         body.AddShape(new SphereShape((Real)0.5));
         body.Position = new JVector(0, -2, 0);
@@ -113,7 +113,7 @@ public class MotionTypeTests
 
         body.MotionType = MotionType.Kinematic;
         body.Velocity = new JVector(1, 0, 0);
-        Helper.AdvanceWorld(world, 1, (Real)0.01, multiThread);
+        Helper.AdvanceWorld(world, 1, (Real)0.01);
 
         Assert.That(body.Velocity, Is.EqualTo(JVector.UnitX));
         Assert.That(body.Position.X, Is.EqualTo((Real)1).Within((Real)0.02));
@@ -167,7 +167,7 @@ public class MotionTypeTests
             boxes.Add(box);
         }
 
-        Helper.AdvanceWorld(world, 1, 1.0f / 100.0f, false);
+        Helper.AdvanceWorld(world, 1, 1.0f / 100.0f);
 
         // Static bodies actually do NOT build connections. We will have
         // two islands here.
@@ -186,7 +186,7 @@ public class MotionTypeTests
     [TestCase]
     public void CheckContactGraph()
     {
-        var world = new World();
+        var world = new World(null);
 
         PrepareTwoStack(world, out var platform, out var boxes);
 
@@ -221,7 +221,7 @@ public class MotionTypeTests
         Assert.That(boxes[1].Island, Is.EqualTo(boxes[0].Island));
 
         // Simulate a bit and check that nothing changed
-        Helper.AdvanceWorld(world, 1, 1.0f / 100.0f, false);
+        Helper.AdvanceWorld(world, 1, 1.0f / 100.0f);
 
         // Same as before
         Assert.That(platform.Contacts, Has.Count.EqualTo(1));
@@ -257,7 +257,7 @@ public class MotionTypeTests
     [TestCase]
     public void CheckNoStaticKinematicContacts()
     {
-        var world = new World();
+        var world = new World(null);
 
         PrepareTwoStack(world, out var platform, out var boxes);
 
@@ -275,14 +275,14 @@ public class MotionTypeTests
         Assert.That(boxes[1].Contacts, Has.Count.EqualTo(1));
 
         Assert.That(platform.Island, Is.Not.EqualTo(boxes[0].Island));
-        Helper.AdvanceWorld(world, 1, 1.0f / 100.0f, false);
+        Helper.AdvanceWorld(world, 1, 1.0f / 100.0f);
         Assert.That(platform.Contacts, Is.Empty);
 
         Assert.That(platform.IsActive, Is.False);
         Assert.That(boxes[0].IsActive, Is.True);
         Assert.That(boxes[1].IsActive, Is.True);
 
-        Helper.AdvanceWorld(world, 10, 1.0f / 100.0f, false);
+        Helper.AdvanceWorld(world, 10, 1.0f / 100.0f);
 
         Assert.That(platform.IsActive, Is.False);
         Assert.That(boxes[0].IsActive, Is.False);

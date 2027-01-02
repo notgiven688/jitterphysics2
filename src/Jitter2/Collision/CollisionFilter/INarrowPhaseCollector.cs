@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: MIT
  */
 
+using Jitter2.Parallelization;
+
 namespace Jitter2.Collision;
 
 /// <summary>
@@ -30,9 +32,9 @@ public interface INarrowPhaseCollector : INarrowPhaseFilter
     /// Starts a discrete collision pass. Prepare an empty buffer for this world.
     /// </summary>
     /// <param name="world">The world being stepped.</param>
-    /// <param name="multiThread">Whether this step uses the worker pool.</param>
+    /// <param name="executor">The executor for this pass, or <see langword="null"/> for serial execution.</param>
     [CallbackThread(ThreadContext.MainThread)]
-    void Begin(World world, bool multiThread);
+    void Begin(World world, IParallelExecutor? executor);
 
     /// <summary>
     /// Called once after all discrete filter calls have finished, even if there

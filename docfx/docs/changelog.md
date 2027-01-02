@@ -1,5 +1,19 @@
 # Changelog
 
+### Unreleased
+
+- **Breaking Change** — `World.Step` and `World.Stabilize` no longer take a `multiThread` argument. `world.Step(dt)` works as before. If you passed `true`, just omit it. For single-threaded execution, use `new World(executor: null)` or set `world.ParallelExecutor = null` between steps.
+- Added [custom scheduling](documentation/world.md#multithreading) with `IParallelExecutor`. By default, `new World()` uses the shared pool. Pass your own executor to `new World(executor)` or change `world.ParallelExecutor` between steps.
+
+<details>
+<summary>Other breaking changes in lower-level APIs</summary>
+
+- **Thread pool** — `JitterThreadPool.Shared` replaces `ThreadPool.Instance`. Use `DispatchJobs` instead of `AddTask` and `Execute`. `Parallel` and `ParallelExtensions` are no longer public. If you used `World.ThreadModel` to keep workers awake, set `pool.KeepWorkersAwake = true`. Worlds sharing a pool can overlap their serial phases. Each pool runs one dispatch at a time.
+- **Collision detection** — `DynamicTree.Update(dt, executor)` and `DynamicTree.EnumerateOverlaps(action, executor)` run on the calling thread if you omit the executor. Update collectors to implement `INarrowPhaseCollector.Begin(World world, IParallelExecutor? executor)`.
+- **Buffers** — `ReaderWriterLock` is now internal. For concurrent reads during allocation in a `PartitionedBuffer<T>`, call `EnterResizeReadLock()` and `ExitResizeReadLock()` directly on the buffer.
+
+</details>
+
 ### Jitter 2.16.1 (2027-01-01)
 
 - Fixed restitution overrides in `BeginCollide` being ignored on the first impact.

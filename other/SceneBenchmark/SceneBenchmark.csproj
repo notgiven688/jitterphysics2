@@ -6,6 +6,7 @@
     <Nullable>enable</Nullable>
     <TieredCompilation>false</TieredCompilation>
     <ServerGarbageCollection>false</ServerGarbageCollection>
+    <DefineConstants Condition="'$(LegacyWorldStep)' == 'true'">$(DefineConstants);LEGACY_WORLD_STEP</DefineConstants>
     <JitterProject Condition="'$(JitterProject)' == ''">../../src/Jitter2/Jitter2.csproj</JitterProject>
   </PropertyGroup>
   <ItemGroup>

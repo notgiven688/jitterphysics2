@@ -14,7 +14,7 @@ public class AllowedMotionTests
     private const Real Tolerance = 1e-5f;
 #endif
 
-    private static World CreateWorld() => new()
+    private static World CreateWorld(IParallelExecutor? executor = null) => new(executor)
     {
         Gravity = JVector.Zero,
         AllowDeactivation = false,
@@ -143,7 +143,7 @@ public class AllowedMotionTests
     [TestCase(true)]
     public void ForcesAndGravity_RespectWorldAxesAcrossSubsteps(bool multiThread)
     {
-        using World world = CreateWorld();
+        using World world = CreateWorld(multiThread ? JitterThreadPool.Shared : null);
         world.SubstepCount = 4;
         world.Gravity = new JVector(3, 4, 5);
         RigidBody body = CreateBody(world);
@@ -153,8 +153,8 @@ public class AllowedMotionTests
         body.AddForce(new JVector(2, 4, 6));
         Real dt = (Real)(1.0 / 60.0);
         // Force deltas are prepared at the end of a step and applied in the next step.
-        world.Step(dt, multiThread);
-        world.Step(dt, multiThread);
+        world.Step(dt);
+        world.Step(dt);
 
         Assert.That(body.Velocity.X, Is.EqualTo(4 * dt).Within(Tolerance));
         Assert.That(body.Velocity.Y, Is.Zero);
@@ -173,7 +173,7 @@ public class AllowedMotionTests
         body.MotionType = MotionType.Kinematic;
         Assert.That(body.Data.InverseMassVector, Is.EqualTo(JVector.Zero));
         body.Velocity = new JVector(2, 3, 4);
-        world.Step((Real)0.01, false);
+        world.Step((Real)0.01);
         Assert.That(body.Velocity, Is.EqualTo(new JVector(2, 0, 4)));
         Assert.That(body.Position.Y, Is.Zero);
         body.MotionType = MotionType.Static;
@@ -344,7 +344,7 @@ public class AllowedMotionTests
                 break;
         }
 
-        world.Step((Real)0.01, false);
+        world.Step((Real)0.01);
         Assert.That(body.Velocity.X, Is.Zero);
         Assert.That(body.Velocity.Z, Is.Zero);
         Assert.That(MathR.Abs(body.Velocity.Y), Is.LessThan(Tolerance));
@@ -416,7 +416,7 @@ public class AllowedMotionTests
         body.MotionType = MotionType.Kinematic;
         Assert.That(body.Data.InverseInertiaWorld, Is.EqualTo(JSymmetricMatrix.Zero));
         body.AngularVelocity = new JVector(2, 3, 4);
-        world.Step((Real)0.01, false);
+        world.Step((Real)0.01);
         Assert.That(body.AngularVelocity, Is.EqualTo(new JVector(2, 0, 4)));
         body.MotionType = MotionType.Dynamic;
         full = JSymmetricMatrix.Transform(JSymmetricMatrix.CreateScale(2, 3, 4),
@@ -483,11 +483,11 @@ public class AllowedMotionTests
         JVector torque = new(1, 2, 0);
         body.Torque = torque;
         Real dt = (Real)0.25;
-        world.Step(dt, false);
+        world.Step(dt);
 
         JVector expected = JVector.Transform(torque, body.Data.InverseInertiaWorld) * dt;
         Assert.That(JVector.MaxAbs(body.Data.DeltaAngularVelocity - expected), Is.LessThan(Tolerance));
-        world.Step(dt, false);
+        world.Step(dt);
         Assert.That(JVector.MaxAbs(body.AngularVelocity - (JVector.UnitZ + expected)), Is.LessThan(Tolerance));
     }
 
@@ -495,7 +495,7 @@ public class AllowedMotionTests
     [TestCase(true)]
     public void Torque_RespectsWorldAngularLocksAcrossSubsteps(bool multiThread)
     {
-        using World world = CreateWorld();
+        using World world = CreateWorld(multiThread ? JitterThreadPool.Shared : null);
         world.SubstepCount = 4;
         RigidBody body = CreateBody(world);
         body.SetMassInertia(JSymmetricMatrix.CreateScale(2, 3, 4), 1, true);
@@ -505,8 +505,8 @@ public class AllowedMotionTests
         Real dt = (Real)0.01;
         JVector expected = JVector.Transform(torque, body.Data.InverseInertiaWorld) * dt;
         body.Torque = torque;
-        world.Step(dt, multiThread);
-        world.Step(dt, multiThread);
+        world.Step(dt);
+        world.Step(dt);
         Assert.That(JVector.MaxAbs(body.AngularVelocity - expected), Is.LessThan(Tolerance));
         Assert.That(body.AngularVelocity.Y, Is.Zero);
     }
@@ -522,10 +522,10 @@ public class AllowedMotionTests
         body.AllowedMotion = axes;
         body.AngularVelocity = new JVector(1, 2, 3);
         JVector omega = body.AngularVelocity;
-        world.Step((Real)0.01, false);
+        world.Step((Real)0.01);
         Assert.That(body.AngularVelocity, Is.EqualTo(omega));
         body.AllowedMotion = MotionAxes.All;
-        world.Step((Real)0.01, false);
+        world.Step((Real)0.01);
         Assert.That(JVector.MaxAbs(body.AngularVelocity - omega), Is.GreaterThan(Tolerance));
     }
 
@@ -575,7 +575,7 @@ public class AllowedMotionTests
                 motor.MaximumTorque = 10000;
                 break;
         }
-        world.Step((Real)0.01, false);
+        world.Step((Real)0.01);
         Assert.That(JVector.MaxAbs(body.AngularVelocity), Is.LessThan(Tolerance));
         Assert.That(Real.IsFinite(body.Orientation.LengthSquared()), Is.True);
     }

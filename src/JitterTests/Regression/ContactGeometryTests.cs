@@ -53,7 +53,7 @@ public class ContactGeometryTests
     [Test]
     public void TiltedOverhang_AllSupportIsLeftOfTheCenterOfMass()
     {
-        using World world = new() { Gravity = JVector.Zero, SolverIterations = (16, 4) };
+        using World world = new(null) { Gravity = JVector.Zero, SolverIterations = (16, 4) };
         var floor = world.CreateRigidBody();
         floor.AddShape(new BoxShape(2, 1, 2));
         floor.MotionType = MotionType.Static;
@@ -65,7 +65,7 @@ public class ContactGeometryTests
         body.Velocity = -JVector.UnitY;
         floor.Friction = body.Friction = 0;
 
-        world.Step((Real)0.001, false);
+        world.Step((Real)0.001);
 
         Assert.That(body.AngularVelocity.Z, Is.LessThan((Real)(-0.5)));
         Assert.That(MathR.Abs(body.AngularVelocity.X), Is.LessThan((Real)0.01));
@@ -79,7 +79,7 @@ public class ContactGeometryTests
     [TestCase(40, 0.02, true)]
     public void RotatedFloor_SupportsBothEndsOfCylinder(int side, double angle, bool wheelFirst)
     {
-        using World world = new() { Gravity = JVector.Zero, SolverIterations = (16, 4) };
+        using World world = new(null) { Gravity = JVector.Zero, SolverIterations = (16, 4) };
         var floor = world.CreateRigidBody();
         var wheel = world.CreateRigidBody();
         floor.MotionType = MotionType.Static;
@@ -95,7 +95,7 @@ public class ContactGeometryTests
         wheel.Damping = (0, 0);
         wheel.Friction = wheel.Restitution = floor.Friction = floor.Restitution = 0;
 
-        world.Step((Real)0.001, false);
+        world.Step((Real)0.001);
 
         uint solved = wheel.Contacts.Single().Handle.Data.UsageMask >> 4;
         Assert.That(System.Numerics.BitOperations.PopCount(solved), Is.EqualTo(2));

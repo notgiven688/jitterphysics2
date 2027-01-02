@@ -36,7 +36,7 @@ public class ConstraintLifecycleTests
     [Test]
     public void CreateConstraint_WithRemovedBody_ThrowsAndLeavesTheWorldIntact([Values] bool removedFirst)
     {
-        using var world = new World();
+        using var world = new World(null);
         var removed = world.CreateRigidBody();
         var other = world.CreateRigidBody();
         world.Remove(removed);
@@ -51,7 +51,7 @@ public class ConstraintLifecycleTests
         Assert.That(other.Connections, Is.Empty);
         Assert.That(world.RawData.Constraints.Length, Is.Zero);
         Assert.That(world.RawData.SmallConstraints.Length, Is.Zero);
-        Assert.DoesNotThrow(() => world.Step((Real)(1.0 / 60.0), false));
+        Assert.DoesNotThrow(() => world.Step((Real)(1.0 / 60.0)));
     }
 
     [TestCase]
@@ -186,7 +186,7 @@ public class ConstraintLifecycleTests
     [TestCase]
     public void ActivatingSleepingBody_WakesConstrainedPartnerOnNextStep()
     {
-        var world = new World();
+        var world = new World(null);
         world.Gravity = JVector.Zero;
 
         var bodyA = world.CreateRigidBody();
@@ -200,12 +200,12 @@ public class ConstraintLifecycleTests
 
         world.CreateConstraint<BallSocket>(bodyA, bodyB);
 
-        Helper.AdvanceWorld(world, 2, 1f / 100f, false);
+        Helper.AdvanceWorld(world, 2, 1f / 100f);
         Assert.That(bodyA.IsActive, Is.False);
         Assert.That(bodyB.IsActive, Is.False);
 
         bodyA.SetActivationState(true);
-        world.Step(1f / 100f, false);
+        world.Step(1f / 100f);
 
         Assert.That(bodyA.IsActive, Is.True);
         Assert.That(bodyB.IsActive, Is.True);
@@ -215,7 +215,7 @@ public class ConstraintLifecycleTests
     [TestCase]
     public void ResetWarmStart_ClearsCachedConstraintImpulse()
     {
-        var world = new World();
+        var world = new World(null);
         world.AllowDeactivation = false;
         world.Gravity = JVector.Zero;
 
@@ -234,7 +234,7 @@ public class ConstraintLifecycleTests
         bodyA.AngularVelocity = JVector.Zero;
         bodyB.AngularVelocity = JVector.Zero;
 
-        world.Stabilize(1f / 60f, 4, 2, false);
+        world.Stabilize(1f / 60f, 4, 2);
 
         Assert.That(socket.Impulse.LengthSquared(), Is.GreaterThan((Real)0.0));
 
@@ -250,7 +250,7 @@ public class ConstraintLifecycleTests
         bodyA.Velocity = JVector.Zero;
         bodyB.Velocity = JVector.Zero;
 
-        world.Step(1f / 60f, false);
+        world.Step(1f / 60f);
 
         Assert.That(MathR.Abs(motor.Impulse), Is.GreaterThan((Real)0.0));
 

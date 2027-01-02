@@ -1,34 +1,23 @@
-using ThreadPool = Jitter2.Parallelization.ThreadPool;
-
 namespace JitterTests.Robustness;
 
 [TestFixture, NonParallelizable]
 public class WorkerLoopTests
 {
     private const int Threads = 6;
-    private int previousThreadCount;
+    private JitterThreadPool pool = null!;
     private readonly int[] calls = new int[Threads];
     private Action<int> countCall = null!;
 
-    [OneTimeSetUp]
+    [SetUp]
     public void EnableWorkers()
     {
-        var pool = ThreadPool.Instance;
-        previousThreadCount = pool.ThreadCount;
-        pool.ChangeThreadCount(Threads);
+        pool = new JitterThreadPool(Threads);
+        Array.Clear(calls);
         countCall = worker => Interlocked.Increment(ref calls[worker]);
     }
 
-    [OneTimeTearDown]
-    public void RestoreWorkers()
-    {
-        var pool = ThreadPool.Instance;
-        pool.ChangeThreadCount(previousThreadCount);
-        pool.PauseWorkers();
-    }
-
-    [SetUp]
-    public void ClearCalls() => Array.Clear(calls);
+    [TearDown]
+    public void DisposePool() => pool.Dispose();
 
     private void AssertCalls(int participants, int loops)
     {
@@ -41,94 +30,118 @@ public class WorkerLoopTests
     [TestCase(Threads)]
     public void WorkerLoop_RunsOnceOnEachParticipant(int participants)
     {
-        ThreadPool.Instance.ExecuteWorkerLoop(countCall, participants);
+        int caller = Environment.CurrentManagedThreadId;
+        int[] threads = new int[participants];
+        using var everyone = new Barrier(participants);
+        pool.DispatchWorkers(participants, worker =>
+        {
+            countCall(worker);
+            threads[worker] = Environment.CurrentManagedThreadId;
+            if (!everyone.SignalAndWait(TimeSpan.FromSeconds(10)))
+                throw new TimeoutException("Not all participating workers reached the barrier.");
+        });
         AssertCalls(participants, 1);
+        Assert.That(threads[0], Is.EqualTo(caller));
+        Assert.That(threads, Is.Unique);
+        Assert.That(pool.IsPaused, Is.True);
+    }
+
+    [TestCase(0)]
+    [TestCase(Threads + 1)]
+    public void WorkerLoop_RejectsInvalidCountBeforeStartingAnyParticipants(int participants)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => pool.DispatchWorkers(participants, countCall));
+        AssertCalls(0, 0);
     }
 
     [Test]
-    public void WorkerLoop_ClampsParticipantsToThePool()
+    public void DispatchJobs_JoinsBeforeRethrowingAndCanRunAgain()
     {
-        ThreadPool.Instance.ExecuteWorkerLoop(countCall, Threads + 10);
-        AssertCalls(Threads, 1);
+        var executed = new int[Threads * 3];
+        var failure = new InvalidOperationException();
+        var caught = Assert.Throws<InvalidOperationException>(() => pool.DispatchJobs(executed.Length, i =>
+        {
+            Interlocked.Increment(ref executed[i]);
+            if (i == 1) throw failure;
+        }));
+        Assert.That(caught, Is.SameAs(failure));
+        Assert.That(executed, Is.All.EqualTo(1));
+        Assert.That(pool.IsPaused, Is.True);
+        pool.DispatchJobs(executed.Length, i => Interlocked.Increment(ref executed[i]));
+        Assert.That(executed, Is.All.EqualTo(2));
     }
 
     [Test]
     public void ParkedWorkers_JoinALargerLoop()
     {
-        var pool = ThreadPool.Instance;
-        for (int i = 0; i < 50; i++) pool.ExecuteWorkerLoop(countCall, 2);
+        for (int i = 0; i < 50; i++) pool.DispatchWorkers(2, countCall);
         AssertCalls(2, 50);
 
         Array.Clear(calls);
-        pool.ExecuteWorkerLoop(countCall, Threads);
+        pool.DispatchWorkers(Threads, countCall);
         AssertCalls(Threads, 1);
     }
 
     [Test]
-    public void ParkedWorkers_ReturnForQueuedTasks()
+    public void ParkedWorkers_ReturnForIndependentJobs()
     {
-        var pool = ThreadPool.Instance;
-        pool.ExecuteWorkerLoop(countCall, 1);
+        pool.DispatchWorkers(1, countCall);
 
-        // Tasks that only finish once every thread of the pool is inside one prove that the
+        // Jobs that only finish once every thread of the pool is inside one prove that the
         // parked workers were woken; the caller alone could not complete them.
         using var everyone = new Barrier(Threads);
-        bool allArrived = true;
-        for (int i = 0; i < Threads; i++)
+        pool.DispatchJobs(Threads, _ =>
         {
-            pool.AddTask(_ =>
-            {
-                if (!everyone.SignalAndWait(TimeSpan.FromSeconds(30))) Volatile.Write(ref allArrived, false);
-            }, 0);
-        }
-
-        pool.Execute();
-        Assert.That(allArrived, Is.True);
+            if (!everyone.SignalAndWait(TimeSpan.FromSeconds(30)))
+                throw new TimeoutException("The pool did not wake all parked workers.");
+        });
     }
 
     [Test]
     public void ChangingParticipants_NeverLosesOrRepeatsALoop()
     {
-        var pool = ThreadPool.Instance;
+        pool.KeepWorkersAwake = true;
         var random = new Random(1234);
         int[] expected = new int[Threads];
-        int tasksRun = 0, tasksQueued = 0;
+        int jobsRun = 0, jobsQueued = 0;
 
         for (int i = 0; i < 5000; i++)
         {
             int participants = 1 + random.Next(Threads);
-            pool.ExecuteWorkerLoop(countCall, participants);
+            pool.DispatchWorkers(participants, countCall);
             for (int worker = 0; worker < participants; worker++) expected[worker]++;
 
             if (random.Next(8) == 0)
             {
                 int count = 1 + random.Next(2 * Threads);
-                for (int t = 0; t < count; t++) pool.AddTask(_ => Interlocked.Increment(ref tasksRun), 0);
-                tasksQueued += count;
-                pool.Execute();
+                pool.DispatchJobs(count, _ => Interlocked.Increment(ref jobsRun));
+                jobsQueued += count;
             }
 
             if (random.Next(64) == 0) pool.PauseWorkers();
         }
 
         Assert.That(calls, Is.EqualTo(expected));
-        Assert.That(tasksRun, Is.EqualTo(tasksQueued));
+        Assert.That(jobsRun, Is.EqualTo(jobsQueued));
     }
 
     [Test]
     public void ChangingTheThreadCount_ReleasesParkedWorkers()
     {
-        var pool = ThreadPool.Instance;
-        pool.ExecuteWorkerLoop(countCall, 1);
+        pool.DispatchWorkers(1, countCall);
         pool.ChangeThreadCount(3);
-        try
-        {
-            pool.ExecuteWorkerLoop(countCall, 3);
-            Assert.That(calls[..3], Is.EqualTo(new[] { 2, 1, 1 }));
-        }
-        finally
-        {
-            pool.ChangeThreadCount(Threads);
-        }
+        pool.DispatchWorkers(3, countCall);
+        Assert.That(calls[..3], Is.EqualTo(new[] { 2, 1, 1 }));
+    }
+
+    [Test]
+    public void ChangingTheThreadCount_IsRejectedUntilTheStepEnds()
+    {
+        using var world = new World(pool);
+        world.PreStep += _ => Assert.Throws<InvalidOperationException>(() => pool.ChangeThreadCount(2));
+        world.Step((Real)0.01);
+        Assert.That(pool.ThreadCount, Is.EqualTo(Threads));
+        pool.ChangeThreadCount(2);
+        Assert.That(pool.ThreadCount, Is.EqualTo(2));
     }
 }

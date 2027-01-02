@@ -26,7 +26,7 @@ public class MultiThreadRobustnessTests
 
         for (int i = 0; i < 50; i++)
         {
-            Assert.DoesNotThrow(() => world.Step(1f / 100f, true));
+            Assert.DoesNotThrow(() => world.Step(1f / 100f));
         }
 
         foreach (var body in world.RigidBodies)
@@ -46,9 +46,9 @@ public class MultiThreadRobustnessTests
     [TestCase]
     public void SingleAndMultiThreadedStepping_PreserveBasicSceneInvariants()
     {
-        static (Real topY, int contactCount) Run(bool multiThread)
+        static (Real topY, int contactCount) Run(IParallelExecutor? executor)
         {
-            var world = new World
+            var world = new World(executor)
             {
                 AllowDeactivation = false,
                 Gravity = new JVector(0, -10, 0),
@@ -71,7 +71,7 @@ public class MultiThreadRobustnessTests
 
             for (int i = 0; i < 80; i++)
             {
-                world.Step(1f / 100f, multiThread);
+                world.Step(1f / 100f);
             }
 
             int totalContacts = 0;
@@ -86,8 +86,8 @@ public class MultiThreadRobustnessTests
             return result;
         }
 
-        var single = Run(false);
-        var multi = Run(true);
+        var single = Run(null);
+        var multi = Run(JitterThreadPool.Shared);
 
         Assert.That(single.topY, Is.GreaterThan((Real)0.0));
         Assert.That(multi.topY, Is.GreaterThan((Real)0.0));

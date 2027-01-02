@@ -54,7 +54,7 @@ public class ArbiterCreationTests
     [TestCase(true)]
     public void Removal_OnSteppingThread_RecyclesArbitersForWorkers(bool automaticRemoval)
     {
-        using var world = new World { Gravity = JVector.Zero, AllowDeactivation = false };
+        using var world = new World(null) { Gravity = JVector.Zero, AllowDeactivation = false };
         var body1 = world.CreateRigidBody();
         var body2 = world.CreateRigidBody();
         Arbiter? first = null;
@@ -67,9 +67,9 @@ public class ArbiterCreationTests
             Assert.That(created, Is.SameAs(first));
 
             // Process deferred island registration before removing the arbiter.
-            world.Step((Real)(1.0 / 60.0), multiThread: false);
+            world.Step((Real)(1.0 / 60.0));
             if (automaticRemoval)
-                world.Step((Real)(1.0 / 60.0), multiThread: false);
+                world.Step((Real)(1.0 / 60.0));
             else
                 world.Remove(created);
 
@@ -85,7 +85,7 @@ public class ArbiterCreationTests
     [Test]
     public void RemovingArbiterBeforeFirstStep_CancelsDeferredCreation()
     {
-        using var world = new World { Gravity = JVector.Zero };
+        using var world = new World(null) { Gravity = JVector.Zero };
         var body1 = world.CreateRigidBody();
         var body2 = world.CreateRigidBody();
         int beginCount = 0;
@@ -95,7 +95,7 @@ public class ArbiterCreationTests
         world.Remove(arbiter);
 
         Assert.That(GetField<IEnumerable<Arbiter>>(world, "deferredArbiters"), Is.Empty);
-        Assert.DoesNotThrow(() => world.Step((Real)(1.0 / 60.0), multiThread: false));
+        Assert.DoesNotThrow(() => world.Step((Real)(1.0 / 60.0)));
         Assert.That(beginCount, Is.Zero);
     }
 
@@ -103,7 +103,7 @@ public class ArbiterCreationTests
     [TestCase(SolveMode.Deterministic)]
     public void RemovingPendingArbiter_PreservesDispatchOrder(SolveMode mode)
     {
-        using var world = new World { SolveMode = mode };
+        using var world = new World(null) { SolveMode = mode };
         var a = world.CreateRigidBody();
         var b = world.CreateRigidBody();
         var started = new List<Arbiter>();
@@ -113,7 +113,7 @@ public class ArbiterCreationTests
         world.GetOrCreateArbiter(5, 6, a, b, out var last);
 
         world.Remove(first);
-        world.Step((Real)0.01, multiThread: false);
+        world.Step((Real)0.01);
 
         // The last arbiter takes the vacant slot before deterministic sorting.
         Assert.That(started, Is.EqualTo(mode == SolveMode.Regular ? new[] { last, second } : new[] { second, last }));
@@ -122,7 +122,7 @@ public class ArbiterCreationTests
     [Test]
     public void RemovingBodyBeforeFirstStep_RemovesItsDeferredArbiters()
     {
-        using var world = new World { Gravity = JVector.Zero };
+        using var world = new World(null) { Gravity = JVector.Zero };
         var body1 = world.CreateRigidBody();
         var body2 = world.CreateRigidBody();
         var body3 = world.CreateRigidBody();
@@ -137,7 +137,7 @@ public class ArbiterCreationTests
         Assert.That(world.GetArbiter(1, 2, out _), Is.False);
         Assert.That(world.GetArbiter(3, 4, out _), Is.False);
         Assert.That(GetField<IEnumerable<Arbiter>>(world, "deferredArbiters"), Is.EquivalentTo(new[] { surviving }));
-        Assert.DoesNotThrow(() => world.Step((Real)(1.0 / 60.0), multiThread: false));
+        Assert.DoesNotThrow(() => world.Step((Real)(1.0 / 60.0)));
         Assert.That(survivingBegins, Is.EqualTo(1));
     }
 
@@ -145,7 +145,7 @@ public class ArbiterCreationTests
     [TestCase(true)]
     public void RemovingShapeBeforeFirstStep_RemovesItsDeferredArbiters(bool removeMany)
     {
-        using var world = new World { Gravity = JVector.Zero };
+        using var world = new World(null) { Gravity = JVector.Zero };
         var body1 = world.CreateRigidBody();
         var body2 = world.CreateRigidBody();
         var shape1 = new SphereShape(1);
@@ -162,18 +162,18 @@ public class ArbiterCreationTests
 
         Assert.That(world.GetArbiter(shape1.ShapeId, shape2.ShapeId, out _), Is.False);
         Assert.That(GetField<IEnumerable<Arbiter>>(world, "deferredArbiters"), Is.Empty);
-        Assert.DoesNotThrow(() => world.Step((Real)(1.0 / 60.0), multiThread: false));
+        Assert.DoesNotThrow(() => world.Step((Real)(1.0 / 60.0)));
     }
 
     [Test]
     public void Recycling_IsScopedToTheOwningWorld()
     {
-        using var world1 = new World();
+        using var world1 = new World(null);
         using var world2 = new World();
         var body1 = world1.CreateRigidBody();
         var body2 = world1.CreateRigidBody();
         world1.GetOrCreateArbiter(1, 2, body1, body2, out var recycled);
-        world1.Step((Real)(1.0 / 60.0), multiThread: false);
+        world1.Step((Real)(1.0 / 60.0));
         world1.Remove(recycled);
 
         world2.GetOrCreateArbiter(1, 2, world2.CreateRigidBody(), world2.CreateRigidBody(), out var other);
@@ -190,7 +190,7 @@ public class ArbiterCreationTests
     [Test]
     public void AllocationFailure_ReturnsRentedArbiterAndAllowsRetry()
     {
-        using var world = new World();
+        using var world = new World(null);
         var body1 = world.CreateRigidBody();
         var body2 = world.CreateRigidBody();
         var buffer = GetField<PartitionedBuffer<ContactData>>(world, "memContacts");
@@ -221,7 +221,7 @@ public class ArbiterCreationTests
     [Test]
     public void InitializationFailure_FreesAllocatedContactAndAllowsRetry()
     {
-        using var world = new World();
+        using var world = new World(null);
         var body1 = world.CreateRigidBody();
         var body2 = world.CreateRigidBody();
 
@@ -237,7 +237,7 @@ public class ArbiterCreationTests
     [Test]
     public void PublicationFailure_RemovesDeferredArbiterAndAllowsRetry()
     {
-        using var world = new World();
+        using var world = new World(null);
         var body1 = world.CreateRigidBody();
         var body2 = world.CreateRigidBody();
         var buffer = GetField<PartitionedBuffer<ContactData>>(world, "memContacts");
@@ -294,7 +294,7 @@ public class ArbiterCreationTests
             world.GetOrCreateArbiter(liveKey.Key1, liveKey.Key2, body1, body2, out live);
             Assert.That(buffer.GetIndex(live.Handle), Is.EqualTo(1));
 
-            buffer.ResizeLock.EnterReadLock();
+            buffer.EnterResizeReadLock();
             try
             {
                 ref ContactData data = ref live.Handle.Data;
@@ -308,7 +308,7 @@ public class ArbiterCreationTests
             }
             finally
             {
-                buffer.ResizeLock.ExitReadLock();
+                buffer.ExitResizeReadLock();
             }
         }
         finally
@@ -345,7 +345,7 @@ public class ArbiterCreationTests
         Assert.That(retried, Is.SameAs(recycled));
         Assert.That(arbiterPool, Is.Empty);
         Assert.That(GetField<PartitionedBuffer<ContactData>>(world, "memContacts").Count, Is.EqualTo(1));
-        world.Step((Real)(1.0 / 60.0), multiThread: false);
+        world.Step((Real)(1.0 / 60.0));
         Assert.That(body1.Contacts, Is.EquivalentTo(new[] { retried }));
         Assert.That(body2.Contacts, Is.EquivalentTo(new[] { retried }));
     }

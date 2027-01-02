@@ -23,7 +23,7 @@ namespace Jitter2.Dynamics;
 /// <para>
 /// The <see cref="Handle"/> property provides access to the underlying <see cref="ContactData"/>
 /// stored in unmanaged memory. This data is only valid while the arbiter exists and must not
-/// be accessed concurrently with <see cref="World.Step(Real, bool)"/>.
+/// be accessed concurrently with <see cref="World.Step"/>.
 /// </para>
 /// <para>
 /// Removed arbiters are recycled by their owning world. Do not retain an arbiter after

@@ -146,7 +146,8 @@ public class AddRemoveTests
         world.Remove(body);
 
         Assert.Throws<InvalidOperationException>(() => world.Remove(body));
-        Assert.DoesNotThrow(() => world.Step((Real)1.0 / 60, multiThread: false));
+        world.ParallelExecutor = null;
+        Assert.DoesNotThrow(() => world.Step((Real)1.0 / 60));
     }
 
     [TestCase]
@@ -169,7 +170,8 @@ public class AddRemoveTests
         world.Remove(constraint);
 
         Assert.Throws<InvalidOperationException>(() => world.Remove(constraint));
-        Assert.DoesNotThrow(() => world.Step((Real)1.0 / 60, multiThread: false));
+        world.ParallelExecutor = null;
+        Assert.DoesNotThrow(() => world.Step((Real)1.0 / 60));
     }
 
     [TestCase]

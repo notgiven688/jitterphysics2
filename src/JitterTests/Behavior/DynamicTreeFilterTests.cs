@@ -14,47 +14,34 @@ public class DynamicTreeFilterTests
 
     private static JBoundingBox Box(int x) => new(new JVector(x), new JVector(x + 1));
 
-    [Test, NonParallelizable]
+    [Test]
     public void FailedScanRetriesMovedLeavesWithoutFurtherMotion([Values] bool multiThread)
     {
-        var pool = Jitter2.Parallelization.ThreadPool.Instance;
-        int previous = pool.ThreadCount;
-        if (multiThread) pool.ChangeThreadCount(4);
-        try
-        {
-            var failure = new InvalidOperationException("Filter failed.");
-            Proxy? rejected = null;
-            var tree = new DynamicTree((a, _) => ReferenceEquals(a, rejected) ? throw failure : true);
+        using var pool = multiThread ? new JitterThreadPool(4) : null;
+        var failure = new InvalidOperationException("Filter failed.");
+        Proxy? rejected = null;
+        var tree = new DynamicTree((a, _) => ReferenceEquals(a, rejected) ? throw failure : true);
 
-            // Each moved leaf has one stationary partner, so no other scan can add its pair.
-            const int count = 96;
-            var moving = new Proxy[count];
-            for (int i = 0; i < count; i++)
-            {
-                tree.AddProxy(new Proxy(i * 8));
-                moving[i] = new Proxy(i * 8 + 4);
-                tree.AddProxy(moving[i]);
-                moving[i].WorldBoundingBox = Box(i * 8);
-            }
-
-            rejected = moving[1];
-            Assert.That(Assert.Throws<InvalidOperationException>(() => tree.Update(multiThread, 0)), Is.SameAs(failure));
-            tree.DeactivateProxy(moving[1]);
-            rejected = null;
-            tree.Update(multiThread, 0);
-            Assert.That(tree.HashSetInfo.Count, Is.EqualTo(count));
-            Assert.That(tree.IsActive(moving[1]), Is.False);
-            tree.Update(multiThread, 0);
-            Assert.That(tree.UpdatedProxyCount, Is.Zero);
-        }
-        finally
+        // Each moved leaf has one stationary partner, so no other scan can add its pair.
+        const int count = 96;
+        var moving = new Proxy[count];
+        for (int i = 0; i < count; i++)
         {
-            if (multiThread)
-            {
-                pool.ChangeThreadCount(previous);
-                pool.PauseWorkers();
-            }
+            tree.AddProxy(new Proxy(i * 8));
+            moving[i] = new Proxy(i * 8 + 4);
+            tree.AddProxy(moving[i]);
+            moving[i].WorldBoundingBox = Box(i * 8);
         }
+
+        rejected = moving[1];
+        Assert.That(Assert.Throws<InvalidOperationException>(() => tree.Update(0, pool)), Is.SameAs(failure));
+        tree.DeactivateProxy(moving[1]);
+        rejected = null;
+        tree.Update(0, pool);
+        Assert.That(tree.HashSetInfo.Count, Is.EqualTo(count));
+        Assert.That(tree.IsActive(moving[1]), Is.False);
+        tree.Update(0, pool);
+        Assert.That(tree.UpdatedProxyCount, Is.Zero);
     }
 
     [Test]
@@ -69,9 +56,9 @@ public class DynamicTreeFilterTests
 
         fail = true;
         Assert.Throws<InvalidOperationException>(() => tree.Update(moving));
-        Assert.Throws<InvalidOperationException>(() => tree.Update(false, 0));
+        Assert.Throws<InvalidOperationException>(() => tree.Update(0));
         fail = false;
-        tree.Update(false, 0);
+        tree.Update(0);
 
         Assert.That(tree.HashSetInfo.Count, Is.EqualTo(1));
         Assert.That(tree.IsActive(moving), Is.EqualTo(active));

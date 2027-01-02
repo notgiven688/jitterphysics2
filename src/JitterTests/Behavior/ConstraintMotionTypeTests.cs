@@ -27,7 +27,7 @@ public class ConstraintMotionTypeTests
     public void MotionTypeChanges_PreserveConstraints_AndOnlySolveWithADynamicBody(
         [Values] bool multiThread, [Values] bool small)
     {
-        using var world = new World { Gravity = JVector.Zero };
+        using var world = new World(multiThread ? JitterThreadPool.Shared : null) { Gravity = JVector.Zero };
         var bodyA = world.CreateRigidBody();
         var bodyB = world.CreateRigidBody();
         var constraint = CreateProbe(world, bodyA, bodyB, small);
@@ -41,7 +41,7 @@ public class ConstraintMotionTypeTests
             int previousIterateCount = constraint.Data.IterateCount;
 
             // Several steps let static bodies leave the active body partition.
-            for (int i = 0; i < 10; i++) world.Step(Dt, multiThread);
+            for (int i = 0; i < 10; i++) world.Step(Dt);
 
             Assert.That(constraint.IsValid, Is.True);
             Assert.That(constraint.IsEnabled, Is.True);
@@ -63,7 +63,7 @@ public class ConstraintMotionTypeTests
         [Values(MotionType.Static, MotionType.Kinematic)] MotionType typeA,
         [Values(MotionType.Static, MotionType.Kinematic)] MotionType typeB)
     {
-        using var world = new World { Gravity = JVector.Zero };
+        using var world = new World(multiThread ? JitterThreadPool.Shared : null) { Gravity = JVector.Zero };
         var bodyA = world.CreateRigidBody();
         var bodyB = world.CreateRigidBody();
         bodyA.MotionType = typeA;
@@ -71,13 +71,13 @@ public class ConstraintMotionTypeTests
         var constraint = CreateProbe(world, bodyA, bodyB, small);
 
         AssertBufferCounts(world, small, 0, 1);
-        world.Stabilize(Dt, 2, multiThread: multiThread);
-        for (int i = 0; i < 10; i++) world.Step(Dt, multiThread);
+        world.Stabilize(Dt, 2);
+        for (int i = 0; i < 10; i++) world.Step(Dt);
         Assert.That(constraint.Data.PrepareCount, Is.Zero);
         Assert.That(constraint.Data.IterateCount, Is.Zero);
 
         bodyA.MotionType = MotionType.Dynamic;
-        world.Step(Dt, multiThread);
+        world.Step(Dt);
 
         AssertBufferCounts(world, small, 1, 0);
         Assert.That(constraint.Data.PrepareCount, Is.GreaterThan(0));
@@ -88,20 +88,20 @@ public class ConstraintMotionTypeTests
     public void Stabilize_SuspendsAndRestoresConstraintsWithoutStepping(
         [Values] bool multiThread, [Values] bool small)
     {
-        using var world = new World { };
+        using var world = new World(multiThread ? JitterThreadPool.Shared : null);
         var body = world.CreateRigidBody();
         var constraint = CreateProbe(world, world.NullBody, body, small);
-        world.Stabilize(Dt, 2, multiThread: multiThread);
+        world.Stabilize(Dt, 2);
         int previousPrepareCount = constraint.Data.PrepareCount;
         Assert.That(previousPrepareCount, Is.GreaterThan(0));
 
         body.MotionType = MotionType.Kinematic;
-        world.Stabilize(Dt, 2, multiThread: multiThread);
+        world.Stabilize(Dt, 2);
         AssertBufferCounts(world, small, 0, 1);
         Assert.That(constraint.Data.PrepareCount, Is.EqualTo(previousPrepareCount));
 
         body.MotionType = MotionType.Dynamic;
-        world.Stabilize(Dt, 2, multiThread: multiThread);
+        world.Stabilize(Dt, 2);
         AssertBufferCounts(world, small, 1, 0);
         Assert.That(constraint.Data.PrepareCount, Is.GreaterThan(previousPrepareCount));
     }
@@ -110,7 +110,7 @@ public class ConstraintMotionTypeTests
     public void WakingKinematicIsland_DoesNotReactivateSuspendedConstraint(
         [Values] bool multiThread, [Values] bool small)
     {
-        using var world = new World { Gravity = JVector.Zero };
+        using var world = new World(multiThread ? JitterThreadPool.Shared : null) { Gravity = JVector.Zero };
         var bodyA = world.CreateRigidBody();
         var bodyB = world.CreateRigidBody();
         var constraint = CreateProbe(world, bodyA, bodyB, small);
@@ -119,7 +119,7 @@ public class ConstraintMotionTypeTests
         world.ForceSleepIsland(bodyA.Island);
 
         bodyA.SetActivationState(true);
-        world.Step(Dt, multiThread);
+        world.Step(Dt);
 
         Assert.That(bodyA.IsActive, Is.True);
         Assert.That(bodyB.IsActive, Is.True);
@@ -130,7 +130,7 @@ public class ConstraintMotionTypeTests
         // Already-awake bodies must restore the constraint immediately.
         bodyB.MotionType = MotionType.Dynamic;
         AssertBufferCounts(world, small, 1, 0);
-        world.Step(Dt, multiThread);
+        world.Step(Dt);
         Assert.That(constraint.Data.IterateCount, Is.GreaterThan(0));
     }
 
@@ -139,20 +139,20 @@ public class ConstraintMotionTypeTests
         [Values] bool multiThread, [Values] bool small,
         [Values(MotionType.Static, MotionType.Kinematic)] MotionType temporary)
     {
-        using var world = new World { Gravity = JVector.Zero };
+        using var world = new World(multiThread ? JitterThreadPool.Shared : null) { Gravity = JVector.Zero };
         var body = world.CreateRigidBody();
         var constraint = CreateProbe(world, world.NullBody, body, small);
         world.ForceSleepIsland(body.Island);
 
         body.MotionType = temporary;
-        world.Step(Dt, multiThread);
+        world.Step(Dt);
         AssertBufferCounts(world, small, 0, 1);
         Assert.That(constraint.Data.PrepareCount, Is.Zero);
 
         world.ForceSleepIsland(body.Island);
         body.MotionType = MotionType.Dynamic;
         AssertBufferCounts(world, small, 0, 1);
-        world.Step(Dt, multiThread);
+        world.Step(Dt);
 
         Assert.That(body.IsActive, Is.True);
         AssertBufferCounts(world, small, 1, 0);
@@ -164,14 +164,14 @@ public class ConstraintMotionTypeTests
     public void MotionTypeChange_WakesSleepingDynamicPartner_AndRestoresConstraint(
         [Values] bool multiThread, [Values] bool small)
     {
-        using var world = new World { Gravity = JVector.Zero };
+        using var world = new World(multiThread ? JitterThreadPool.Shared : null) { Gravity = JVector.Zero };
         var bodyA = world.CreateRigidBody();
         var bodyB = world.CreateRigidBody();
         var constraint = CreateProbe(world, bodyA, bodyB, small);
         world.ForceSleepIsland(bodyA.Island);
 
         bodyA.MotionType = MotionType.Kinematic;
-        world.Step(Dt, multiThread);
+        world.Step(Dt);
 
         Assert.That(bodyA.IsActive, Is.True);
         Assert.That(bodyB.IsActive, Is.True);
@@ -183,34 +183,34 @@ public class ConstraintMotionTypeTests
     public void IsEnabled_SurvivesSuspensionAndWake_AndCanChangeWhileSuspended(
         [Values] bool multiThread, [Values] bool small)
     {
-        using var world = new World { Gravity = JVector.Zero };
+        using var world = new World(multiThread ? JitterThreadPool.Shared : null) { Gravity = JVector.Zero };
         var body = world.CreateRigidBody();
         var constraint = CreateProbe(world, world.NullBody, body, small);
         constraint.IsEnabled = false;
 
         body.MotionType = MotionType.Kinematic;
-        world.Step(Dt, multiThread);
+        world.Step(Dt);
         world.ForceSleepIsland(body.Island);
         body.SetActivationState(true);
-        world.Step(Dt, multiThread);
+        world.Step(Dt);
         Assert.That(constraint.IsEnabled, Is.False);
         AssertBufferCounts(world, small, 0, 1);
 
         body.MotionType = MotionType.Dynamic;
-        world.Step(Dt, multiThread);
+        world.Step(Dt);
         Assert.That(constraint.IsEnabled, Is.False);
         Assert.That(constraint.Data.PrepareCount, Is.Zero);
         Assert.That(constraint.Data.IterateCount, Is.Zero);
 
         body.MotionType = MotionType.Kinematic;
         constraint.IsEnabled = true;
-        world.Step(Dt, multiThread);
+        world.Step(Dt);
         Assert.That(constraint.IsEnabled, Is.True);
         AssertBufferCounts(world, small, 0, 1);
         Assert.That(constraint.Data.PrepareCount, Is.Zero);
 
         body.MotionType = MotionType.Dynamic;
-        world.Step(Dt, multiThread);
+        world.Step(Dt);
         Assert.That(constraint.Data.IterateCount, Is.GreaterThan(0));
     }
 

@@ -17,7 +17,7 @@ public class RollingTests
 
     private static World CreateWorld()
     {
-        World world = new()
+        World world = new(null)
         {
             AllowDeactivation = false,
             SolverIterations = (6, 4),
@@ -57,7 +57,7 @@ public class RollingTests
     /// </summary>
     private static Real RollAndMeasureDrift(World world, RigidBody body, Real radius, in JVector spinAxis)
     {
-        Helper.AdvanceWorld(world, 1, Dt, false);
+        Helper.AdvanceWorld(world, 1, Dt);
 
         body.Velocity = new JVector(Speed, 0, 0);
         body.AngularVelocity = spinAxis * (Speed / radius);
@@ -66,7 +66,7 @@ public class RollingTests
         int steps = (int)(Seconds / Dt);
         for (int i = 0; i < steps; i++)
         {
-            world.Step(Dt, false);
+            world.Step(Dt);
             drift = MathR.Max(drift, MathR.Abs(body.Velocity.Length() - Speed));
         }
 

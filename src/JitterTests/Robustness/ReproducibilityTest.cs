@@ -22,29 +22,29 @@ public class ReproducibilityTest
         // Given the exact same input/world construction order, the engine should still produce
         // the same result. The main purpose is to catch hidden state such as uninitialized
         // memory, stale pooled data, or similar history-dependent bugs.
-        var worldA = new World();
+        var worldA = new World(null);
         worldA.SolverIterations = (2, 2);
         var last = Helper.BuildSimpleStack(worldA);
-        Helper.AdvanceWorld(worldA, 10, (Real)(1.0 / 100.0), false);
+        Helper.AdvanceWorld(worldA, 10, (Real)(1.0 / 100.0));
         worldA.Remove(last);
         Helper.BuildSimpleStack(worldA);
-        Helper.AdvanceWorld(worldA, 10, (Real)(1.0 / 100.0), false);
+        Helper.AdvanceWorld(worldA, 10, (Real)(1.0 / 100.0));
         worldA.Clear();
         last = Helper.BuildSimpleStack(worldA);
         last.Velocity = new JVector(10);
-        Helper.AdvanceWorld(worldA, 10, (Real)(1.0 / 100.0), false);
+        Helper.AdvanceWorld(worldA, 10, (Real)(1.0 / 100.0));
 
-        var worldB = new World();
+        var worldB = new World(null);
         worldB.SolverIterations = (2, 2);
         last = Helper.BuildSimpleStack(worldB);
-        Helper.AdvanceWorld(worldB, 10, (Real)(1.0 / 100.0), false);
+        Helper.AdvanceWorld(worldB, 10, (Real)(1.0 / 100.0));
         worldB.Remove(last);
         Helper.BuildSimpleStack(worldB);
-        Helper.AdvanceWorld(worldB, 10, (Real)(1.0 / 100.0), false);
+        Helper.AdvanceWorld(worldB, 10, (Real)(1.0 / 100.0));
         worldB.Clear();
         last = Helper.BuildSimpleStack(worldB);
         last.Velocity = new JVector(10);
-        Helper.AdvanceWorld(worldB, 10, (Real)(1.0 / 100.0), false);
+        Helper.AdvanceWorld(worldB, 10, (Real)(1.0 / 100.0));
 
         var positionsA = worldA.RigidBodies.Select(body => body.Position);
         var positionsB = worldB.RigidBodies.Select(body => body.Position);
@@ -140,18 +140,18 @@ public class ReproducibilityTest
         const Real dt = (Real)(1.0 / 100.0);
         const int totalSteps = 2000;
 
-        using var singleThreadWorld = CreateDeterministicSleepingWorld(mode);
+        using var singleThreadWorld = CreateDeterministicSleepingWorld(mode, null);
         var singleThreadBodies = BuildDeterministicScene(singleThreadWorld);
 
-        using var multiThreadWorld = CreateDeterministicSleepingWorld(mode);
+        using var multiThreadWorld = CreateDeterministicSleepingWorld(mode, JitterThreadPool.Shared);
         var multiThreadBodies = BuildDeterministicScene(multiThreadWorld);
 
         bool sawSleepingBodies = false;
 
         for (int step = 1; step <= totalSteps; step++)
         {
-            singleThreadWorld.Step(dt, false);
-            multiThreadWorld.Step(dt, true);
+            singleThreadWorld.Step(dt);
+            multiThreadWorld.Step(dt);
 
             AssertIslandActivationInvariant(singleThreadWorld, step, "single-thread");
             AssertIslandActivationInvariant(multiThreadWorld, step, "multi-thread");
@@ -184,14 +184,14 @@ public class ReproducibilityTest
         const Real dt = (Real)(1.0 / 100.0);
         const int steps = 600;
 
-        using var freshWorld = new World
+        using var freshWorld = new World(null)
         {
             SolveMode = SolveMode.Deterministic
         };
 
         IReadOnlyList<RigidBody> freshBodies = BuildRagdollDropScene(freshWorld);
 
-        using var rebuiltWorld = new World
+        using var rebuiltWorld = new World(null)
         {
             SolveMode = SolveMode.Deterministic
         };
@@ -202,8 +202,8 @@ public class ReproducibilityTest
 
         for (int i = 0; i < steps; i++)
         {
-            freshWorld.Step(dt, false);
-            rebuiltWorld.Step(dt, false);
+            freshWorld.Step(dt);
+            rebuiltWorld.Step(dt);
         }
 
         Assert.That(HashPositions(rebuiltBodies), Is.EqualTo(HashPositions(freshBodies)));
@@ -371,9 +371,9 @@ public class ReproducibilityTest
         }
     }
 
-    private static World CreateDeterministicSleepingWorld(SolveMode mode)
+    private static World CreateDeterministicSleepingWorld(SolveMode mode, IParallelExecutor? executor)
     {
-        return new World
+        return new World(executor)
         {
             AllowDeactivation = true,
             SolveMode = mode

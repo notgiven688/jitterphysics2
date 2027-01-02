@@ -5,14 +5,14 @@ public class WorldCallbackTests
     [TestCase]
     public void AllCallbacks_ReceiveFullStepAndSubstepTiming()
     {
-        using var world = new World { SubstepCount = 4 };
+        using var world = new World(null) { SubstepCount = 4 };
         List<TimeStep> timings = [];
         world.PreStep += timings.Add;
         world.PostStep += timings.Add;
         world.PreSubStep += timings.Add;
         world.PostSubStep += timings.Add;
 
-        world.Step((Real)0.02, false);
+        world.Step((Real)0.02);
 
         Assert.That(timings, Has.Count.EqualTo(10));
         foreach (var timeStep in timings)
@@ -28,7 +28,7 @@ public class WorldCallbackTests
     [TestCase]
     public void PreAndPostSubStep_FireOncePerSubstep_WithSubstepDt()
     {
-        var world = new World
+        var world = new World(null)
         {
             SubstepCount = 4
         };
@@ -49,7 +49,7 @@ public class WorldCallbackTests
         };
 
         const Real dt = 1f / 60f;
-        world.Step(dt, false);
+        world.Step(dt);
 
         Assert.That(preCount, Is.EqualTo(4));
         Assert.That(postCount, Is.EqualTo(4));
@@ -61,7 +61,7 @@ public class WorldCallbackTests
     [TestCase]
     public void SubStepCallbacks_AreOrderedWithinEachSubstep()
     {
-        var world = new World
+        var world = new World(null)
         {
             SubstepCount = 3
         };
@@ -71,7 +71,7 @@ public class WorldCallbackTests
         world.PreSubStep += _ => events.Add("pre");
         world.PostSubStep += _ => events.Add("post");
 
-        world.Step(1f / 60f, false);
+        world.Step(1f / 60f);
 
         Assert.That(events, Has.Count.EqualTo(6));
 

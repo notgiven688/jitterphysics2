@@ -15,6 +15,7 @@ using Jitter2.DataStructures;
 using Jitter2.Dynamics;
 using Jitter2.Dynamics.Constraints;
 using Jitter2.LinearMath;
+using Jitter2.Parallelization;
 using Jitter2.Unmanaged;
 
 #pragma warning disable CS8618 // Non-nullable field must contain a non-null value when exiting constructor.
@@ -60,33 +61,15 @@ public sealed class SameBodyException : ArgumentException
 /// </summary>
 /// <remarks>
 /// Do not step or modify the same world from multiple threads at once. Different worlds can
-/// run concurrently with <c>multiThread: false</c>. Multithreaded steps share a worker pool
-/// and wait for each other, even when they belong to different worlds.
+/// step concurrently. When sharing an executor, it must support concurrent submissions.
 /// </remarks>
 public sealed partial class World : IDisposable
 {
     /// <summary>
-    /// Controls how internal worker threads behave between calls to <see cref="Step(Real, bool)"/>.
-    /// </summary>
-    public enum ThreadModelType
-    {
-        /// <summary>
-        /// Worker threads may yield when the engine is idle. Lower background CPU usage.
-        /// </summary>
-        Regular,
-
-        /// <summary>
-        /// Worker threads remain active between steps to reduce wake-up latency,
-        /// at the cost of higher background CPU usage.
-        /// </summary>
-        Persistent
-    }
-
-    /// <summary>
     /// Provides direct access to body, contact, and constraint data stored in unmanaged memory.
     /// </summary>
     /// <remarks>
-    /// Do not retain spans across calls to <see cref="Step(Real, bool)"/> or changes to bodies,
+    /// Do not retain spans across calls to <see cref="Step"/> or changes to bodies,
     /// contacts, or constraints: these operations can move or resize the underlying storage.
     /// Do not access the spans while the world is being stepped.
     /// </remarks>
@@ -252,8 +235,7 @@ public sealed partial class World : IDisposable
         }
     }
 
-    private readonly ShardedDictionary<ArbiterKey, Arbiter> arbiters =
-        new(Parallelization.ThreadPool.ThreadCountSuggestion);
+    private readonly ShardedDictionary<ArbiterKey, Arbiter> arbiters;
 
     // Accessed under lock (memContacts) during creation/rollback. Removal is exclusive:
     // either during Step after collision workers finish, or between simulation steps.
@@ -289,27 +271,33 @@ public sealed partial class World : IDisposable
         return (max - count64, max);
     }
 
+    // Assignment and stepping take the same guard, including the executor's lifecycle callbacks.
+    private int stepGuard;
+    private IParallelExecutor? parallelExecutor;
+
     /// <summary>
-    /// Gets or sets the threading model used between calls to <see cref="Step(Real, bool)"/>.
+    /// Gets or sets the executor used by <see cref="Step"/> and <see cref="Stabilize"/>.
+    /// Set to <see langword="null"/> to run on the calling thread only.
     /// </summary>
-    /// <exception cref="ArgumentOutOfRangeException">Thrown when an undefined <see cref="ThreadModelType"/>
-    /// value is assigned.</exception>
-    public ThreadModelType ThreadModel
+    /// <remarks>
+    /// The default is <see cref="JitterThreadPool.Shared"/>. The world borrows the executor
+    /// and never disposes it, even when it is replaced.
+    /// </remarks>
+    /// <exception cref="InvalidOperationException">An assignment was attempted during a step or stabilization.</exception>
+    /// <exception cref="ObjectDisposedException">An assignment was attempted after disposal.</exception>
+    public IParallelExecutor? ParallelExecutor
     {
-        get => threadModel;
+        get => parallelExecutor;
         set
         {
-            if (!Enum.IsDefined(value))
-            {
-                throw new ArgumentOutOfRangeException(nameof(value), value,
-                    "The thread model must be a defined enum value.");
-            }
+            ThrowIfDisposed();
+            if (Interlocked.Exchange(ref stepGuard, 1) != 0)
+                throw new InvalidOperationException("Cannot change the executor while this world is stepping.");
 
-            threadModel = value;
+            parallelExecutor = value;
+            Volatile.Write(ref stepGuard, 0);
         }
     }
-
-    private ThreadModelType threadModel = ThreadModelType.Regular;
 
     /// <summary>
     /// All collision islands in this world.
@@ -398,7 +386,7 @@ public sealed partial class World : IDisposable
     }
 
     /// <summary>
-    /// The number of substeps for each call to <see cref="World.Step(Real, bool)"/>.
+    /// The number of substeps for each call to <see cref="World.Step"/>.
     /// Sub-stepping is deactivated when set to one.
     /// Default value: 1.
     /// </summary>
@@ -448,10 +436,17 @@ public sealed partial class World : IDisposable
     internal Real BroadphaseStepDt => broadphaseStepDt;
 
     /// <summary>
-    /// Creates an instance of the World class.
+    /// Creates a world using <see cref="JitterThreadPool.Shared"/>.
     /// </summary>
-    public unsafe World()
+    public World() : this(JitterThreadPool.Shared) { }
+
+    /// <summary>Creates a world that uses the supplied executor for parallel work.</summary>
+    /// <param name="executor">An application-owned executor, or <see langword="null"/> for serial execution.</param>
+    public unsafe World(IParallelExecutor? executor)
     {
+        parallelExecutor = executor;
+        // The initial thread count is only a sizing hint. Switching executors keeps existing contacts.
+        arbiters = new ShardedDictionary<ArbiterKey, Arbiter>(executor?.ThreadCount ?? 1);
         Logger.Log(LogEvent.WorldCreation);
 
         memRigidBodies = new PartitionedBuffer<RigidBodyData>(aligned64: true);

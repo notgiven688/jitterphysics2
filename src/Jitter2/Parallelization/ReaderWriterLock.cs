@@ -23,7 +23,7 @@ namespace Jitter2.Parallelization;
 /// the lock again while holding it or switch directly between a read lock and a write lock.
 /// </para>
 /// </remarks>
-public sealed class ReaderWriterLock
+internal sealed class ReaderWriterLock
 {
     private const int YieldThreshold = 32;
     private const int SleepThreshold = 128;

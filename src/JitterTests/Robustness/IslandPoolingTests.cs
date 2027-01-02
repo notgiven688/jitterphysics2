@@ -10,7 +10,7 @@ public class IslandPoolingTests
     public void RemovingBridge_SplitsUnequalIslandsAndPreservesPendingWake(
         [Values] bool reverseOrder, [Values] bool sleeping)
     {
-        using var world = new World { Gravity = JVector.Zero };
+        using var world = new World(null) { Gravity = JVector.Zero };
         RigidBody[] left = [world.CreateRigidBody(), world.CreateRigidBody(), world.CreateRigidBody()];
         RigidBody[] right = [world.CreateRigidBody(), world.CreateRigidBody()];
 
@@ -32,7 +32,7 @@ public class IslandPoolingTests
         Assert.That(world.Islands.IsActive(left[0].Island), Is.True);
         Assert.That(world.Islands.IsActive(right[0].Island), Is.True);
 
-        world.Step((Real)0.01, multiThread: false);
+        world.Step((Real)0.01);
 
         Assert.That(left.Concat(right).All(body => body.IsActive), Is.True);
     }
